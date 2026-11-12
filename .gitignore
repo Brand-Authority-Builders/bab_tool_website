@@ -14,3 +14,5 @@
 
 # Local temporary files
 .DS_Store
+.vercel
+.env*

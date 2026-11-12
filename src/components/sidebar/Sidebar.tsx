@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -5,13 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Search,
   List,
-  Phone,
-  CloudUpload,
-  MoreHorizontal,
   Settings,
-  Sparkles,
-  Bell,
-  CircleHelp,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -35,20 +30,29 @@ export default function Sidebar({
   const router = useRouter();
 
   return (
-    <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
+    <aside
+      className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}
+    >
+      {/* BRAND */}
       <div className="sidebar-brand">
         {!collapsed ? (
           <div className="brand-logo">
-            ContactOut<span>👀</span>
+            <span className="brand-name">ContactOut</span>
+            <span className="brand-emoji">👀</span>
           </div>
         ) : (
           <span className="brand-mini">C</span>
         )}
       </div>
 
-      <nav className="sidebar-navigation">
+      {/* NAVIGATION */}
+      <nav id="primary-navigation" className="sidebar-navigation" aria-label="Primary navigation">
+        <div className="sidebar-section-label">
+          {!collapsed && "WORKSPACE"}
+        </div>
+
         <SidebarItem
-          icon={<Search />}
+          icon={<Search size={17} strokeWidth={1.9} />}
           label="Search"
           active={activeSection === "search"}
           collapsed={collapsed}
@@ -56,70 +60,47 @@ export default function Sidebar({
         />
 
         <SidebarItem
-          icon={<List />}
+          icon={<List size={17} strokeWidth={1.9} />}
           label="Lists"
           active={activeSection === "lists"}
           collapsed={collapsed}
           onClick={() => onSectionChange("lists")}
         />
 
-        <SidebarItem
-          icon={<Phone />}
-          label="Dialer"
-          badge="Beta"
-          collapsed={collapsed}
-        />
+        <div className="sidebar-section-label sidebar-settings-label">
+          {!collapsed && "PREFERENCES"}
+        </div>
 
         <SidebarItem
-          icon={<CloudUpload />}
-          label="API"
-          collapsed={collapsed}
-        />
-
-        <SidebarItem
-          icon={<MoreHorizontal />}
-          label="More Tools"
-          collapsed={collapsed}
-        />
-      </nav>
-
-      <div className="sidebar-bottom">
-        <SidebarItem
-          icon={<Settings />}
+          icon={<Settings size={17} strokeWidth={1.9} />}
           label="Settings"
           collapsed={collapsed}
           onClick={() => router.push("/account")}
         />
+      </nav>
 
-        <div className="sidebar-divider" />
-
-        <SidebarItem
-          icon={<Sparkles />}
-          label="Upgrade"
-          collapsed={collapsed}
-        />
-
-        <SidebarItem
-          icon={<Bell />}
-          label="Product Updates"
-          collapsed={collapsed}
-        />
-
-        <SidebarItem
-          icon={<CircleHelp />}
-          label="Help & Support"
-          collapsed={collapsed}
-        />
-
+      {/* BOTTOM */}
+      <div className="sidebar-bottom">
+        <div className="sidebar-bottom-divider" />
         <LogoutButton />
       </div>
 
+      {/* COLLAPSE BUTTON */}
       <button
+        type="button"
         className="collapse-toggle sidebar-toggle"
         onClick={onToggle}
-        aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+        aria-controls="primary-navigation"
+        aria-expanded={!collapsed}
+        aria-label={
+          collapsed ? "Expand navigation" : "Collapse navigation"
+        }
       >
-        {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        {collapsed ? (
+          <ChevronRight size={14} />
+        ) : (
+          <ChevronLeft size={14} />
+        )}
       </button>
     </aside>
   );

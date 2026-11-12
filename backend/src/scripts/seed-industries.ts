@@ -1,29 +1,33 @@
 
-import fs from "fs";
-import path from "path";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import pool from "../config/db";
 
-async function seedIndustries() {
-  const filePath = path.resolve(process.cwd(), "industries.md");
+const EXPECTED_COUNT = 491;
 
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`File not found: ${filePath}`);
+async function seedIndustries() {
+  const filePath = path.resolve(
+    process.cwd(),
+    "src/data/industries.txt"
+  );
+
+  const fileContent = await readFile(filePath, "utf-8");
+
+  const industries = fileContent
+    .split(/\r?\n/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+  // Validate the supplied list before inserting anything.
+  if (industries.length !== EXPECTED_COUNT) {
+    throw new Error(
+      `Expected ${EXPECTED_COUNT} industries, but found ${industries.length}.`
+    );
   }
 
-  const content = fs.readFileSync(filePath, "utf-8");
-
-  // Read one industry per line.
-  const industries = content
-    .replace(/^\uFEFF/, "")
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
-  // Remove duplicates while preserving original order.
-  const uniqueIndustries = [...new Set(industries)];
-
-  if (uniqueIndustries.length === 0) {
-    throw new Error("No industries found in industries.md.");
+  if (industries.some((name) => name.length > 255)) {
+    throw new Error("An industry name exceeds 255 characters.");
   }
 
   const connection = await pool.getConnection();
@@ -31,10 +35,28 @@ async function seedIndustries() {
   try {
     await connection.beginTransaction();
 
-    for (let i = 0; i < uniqueIndustries.length; i += 100) {
-      const batch = uniqueIndustries.slice(i, i + 100);
+    const [existingRows] = await connection.query<any[]>(
+      "SELECT COUNT(*) AS total FROM industries"
+    );
 
-      const placeholders = batch.map(() => "(?, ?)").join(", ");
+    const existingCount = Number(existingRows[0].total);
+
+    if (existingCount > 0) {
+      throw new Error(
+        `The industries table already contains ${existingCount} records. ` +
+        "Import cancelled to prevent duplicate entries."
+      );
+    }
+
+    // Insert in batches of 100.
+    const batchSize = 100;
+
+    for (let i = 0; i < industries.length; i += batchSize) {
+      const batch = industries.slice(i, i + batchSize);
+
+      const placeholders = batch
+        .map(() => "(?, ?, 1)")
+        .join(", ");
 
       const values = batch.flatMap((name, index) => [
         name,
@@ -42,34 +64,26 @@ async function seedIndustries() {
       ]);
 
       await connection.execute(
-        `INSERT INTO industries (name, sort_order)
-         VALUES ${placeholders}
-         ON DUPLICATE KEY UPDATE
-         sort_order = VALUES(sort_order)`,
+        `INSERT INTO industries (name, sort_order, is_active)
+         VALUES ${placeholders}`,
         values
       );
     }
 
     await connection.commit();
 
-    console.log("--------------------------------");
-    console.log("Industries seeded successfully!");
-    console.log(`Total industries in file: ${industries.length}`);
-    console.log(`Unique industries: ${uniqueIndustries.length}`);
-    console.log("--------------------------------");
+    console.log("Industry import completed successfully.");
+    console.log(`Total industries imported: ${industries.length}`);
   } catch (error) {
     await connection.rollback();
     throw error;
   } finally {
     connection.release();
+    await pool.end();
   }
 }
 
-seedIndustries()
-  .catch((error) => {
-    console.error("Industry seeding failed:", error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await pool.end();
-  });
+seedIndustries().catch((error) => {
+  console.error("Industry import failed:", error);
+  process.exitCode = 1;
+});

@@ -1,10 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
-
-export type CompanyFilterMode = "include" | "exclude";
+import {
+  FILTER_CONFLICT_MESSAGE,
+  getIncludeExcludeDuplicates,
+} from "./filterUtils";
+import useDismissOnOutsidePointerDown from "./useDismissOnOutsidePointerDown";
 
 export type CompanyExcludeFilters = Record<string, string[]>;
 
@@ -39,128 +42,59 @@ interface FilterDefinition {
   description?: string;
 }
 
-const signalOptions = [
-  { id: 1, label: "Rapid Growth" },
-  { id: 2, label: "Recently Funded" },
-  { id: 3, label: "New Executive Hires in GTM" },
-  { id: 4, label: "Scaling Product & Engineering" },
-  { id: 5, label: "Freshly Funded & Hiring Fast" },
-  { id: 6, label: "Active M&A & Org Reshuffle" },
-  { id: 7, label: "Leadership Churn / Restructuring" },
-  { id: 8, label: "Recently Acquired" },
-  { id: 9, label: "Financially Healthy" },
-  { id: 10, label: "Cost Optimization Mode" },
-];
+interface ApiOption {
+  id: number;
+  label: string;
+}
 
-const newsOptions = [
-  { id: 1, label: "Leadership" },
-  { id: 2, label: "Acquisition" },
-  { id: 3, label: "Expansion" },
-  { id: 4, label: "New Offering" },
-  { id: 5, label: "Investment" },
-  { id: 6, label: "Cost Cutting" },
-  { id: 7, label: "Partnership" },
-  { id: 8, label: "Recognition" },
-  { id: 9, label: "Contract" },
-  { id: 10, label: "Corporate Challenges" },
-  { id: 11, label: "Relational" },
-  { id: 12, label: "Events" },
-  { id: 13, label: "Risk / Negative Events" },
-];
+const BACKEND_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
+).replace(/\/+$/, "");
+const FILTERS_API_URL = `${BACKEND_URL}/api/filters`;
 
-const companyTypes = [
-  "Privately Held",
-  "Public Company",
-  "Self-Owned",
-  "Self-Employed",
-  "Partnership",
-  "Nonprofit",
-  "Educational",
-  "Government Agency",
-];
+// These endpoints match the filters controller routes in the backend.
+// If your company-options controller uses different type slugs, change only
+// the final path segment for signal/news here.
+const FILTER_OPTION_ENDPOINTS = {
+  companyTypes: "/types",
+  lastFundingRounds: "/last-funding-round-names",
+  fundingRounds: "/funding-rounds-names",
+  seniorities: "/employee-count-seniorities",
+  departments: "/employee-count-departments",
+  ownershipStatuses: "/ownership-statuses",
+  visitGenders: "/visits-breakdown-genders",
+  signalOptions: "/company-options/signals",
+  newsOptions: "/company-options/news",
+  tabs: "/tabs",
+  industries: "/industries",
+} as const;
 
-const ownershipOptions = ["Private", "Public", "Other"];
+function getApiRows<T>(response: any): T[] {
+  if (Array.isArray(response)) return response as T[];
+  if (Array.isArray(response?.data)) return response.data as T[];
+  if (Array.isArray(response?.data?.data)) return response.data.data as T[];
+  return [];
+}
 
-const fundingOptions = [
-  "Pre Seed Round",
-  "Seed Round",
-  "Angel Round",
-  "Venture Round",
-  "Series A",
-  "Series B",
-  "Series C",
-  "Series D",
-  "Series E",
-  "Series F",
-  "Series G",
-  "Series H",
-  "Series I",
-  "Series J",
-  "Private Equity Round",
-  "Corporate Round",
-  "Debt Financing",
-  "Convertible Note",
-  "Grant",
-  "Non Equity Assistance",
-  "Equity Crowdfunding",
-  "Product Crowdfunding",
-  "Initial Coin Offering",
-  "Secondary Market",
-  "IPO and Post-IPO",
-  "Funding Round",
-  "Bankruptcy",
-];
+async function fetchFilterOptions<T>(endpoint: string): Promise<T[]> {
+  const response = await fetch(`${FILTERS_API_URL}${endpoint}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "include",
+    cache: "no-store",
+  });
 
-const seniorityOptions = [
-  "owner",
-  "founder",
-  "clevel",
-  "partner",
-  "vp",
-  "head",
-  "director",
-  "manager",
-  "senior",
-  "mid",
-  "junior",
-  "intern",
-  "specialist",
-  "other_management",
-];
+  if (!response.ok) {
+    throw new Error(`Failed to load ${endpoint} (${response.status})`);
+  }
 
-const departmentOptions = [
-  "medical",
-  "sales",
-  "hr",
-  "legal",
-  "marketing",
-  "finance",
-  "technical",
-  "consulting",
-  "operations",
-  "product",
-  "general_management",
-  "administrative",
-  "customer_service",
-  "project_management",
-  "design",
-  "research",
-  "trades",
-  "real_estate",
-  "education",
-  "other_department",
-];
+  const body = await response.json();
+  if (body?.success === false) {
+    throw new Error(body?.message || `Failed to load ${endpoint}`);
+  }
 
-const genderOptions = ["male", "female"];
-
-const reviewDurationOptions = [
-  "current",
-  "monthly",
-  "quarterly",
-  "yearly",
-];
-
-const reviewDirectionOptions = ["up", "down", "any"];
+  return getApiRows<T>(body);
+}
 
 /**
  * Saleshandy company search filters.
@@ -211,7 +145,6 @@ const filterDefinitions: FilterDefinition[] = [
     key: "type",
     label: "Company Type",
     type: "enum",
-    options: companyTypes,
   },
   {
     key: "sic_codes",
@@ -252,7 +185,6 @@ const filterDefinitions: FilterDefinition[] = [
     key: "last_funding_round_name",
     label: "Last Funding Round Name",
     type: "include",
-    options: fundingOptions,
   },
   {
     key: "last_funding_round_amount_raised",
@@ -272,7 +204,6 @@ const filterDefinitions: FilterDefinition[] = [
     key: "funding_rounds_name",
     label: "Funding Rounds Name",
     type: "include",
-    options: fundingOptions,
   },
   {
     key: "company_funding_amount",
@@ -327,7 +258,6 @@ const filterDefinitions: FilterDefinition[] = [
     key: "ownership_status",
     label: "Ownership Status",
     type: "enum",
-    options: ownershipOptions,
   },
   {
     key: "website",
@@ -480,53 +410,106 @@ const filterDefinitions: FilterDefinition[] = [
   },
 ];
 
-const initialModes: Record<string, CompanyFilterMode> = {};
 
-filterDefinitions.forEach((definition) => {
-  if (definition.type === "include" || definition.type === "exact") {
-    initialModes[definition.key] = "include";
-  }
-});
+// --------------------------------------------------
+// Company filter categories
+// --------------------------------------------------
+
+const filterCategories = [
+  {
+    title: "Company Information",
+
+    keys: [
+      "company_name",
+      "company_hq_location",
+      "company_founded_year",
+      "company_industry",
+      "company_domain",
+      "type",
+      "sic_codes",
+      "naics_codes",
+    ],
+  },
+  {
+    title: "Company Signals & News",
+    
+    keys: ["signalIds", "newsIds"],
+  },
+  {
+    title: "Funding & Financials",
+    
+    keys: [
+      "last_funding_round_name",
+      "last_funding_round_amount_raised",
+      "last_funding_round_announced_date",
+      "funding_rounds_name",
+      "company_funding_amount",
+      "company_funding_date",
+      "company_annual_revenue",
+      "ownership_status",
+    ],
+  },
+  {
+    title: "Employees & Hiring",
+    
+    keys: [
+      "company_size",
+      "employee_count_seniority",
+      "employee_count_department",
+      "base_salary",
+      "active_job_postings_title",
+      "active_job_postings_count",
+    ],
+  },
+  {
+    title: "Technology & Online Presence",
+    
+    keys: [
+      "is_b2b",
+      "is_saas",
+      "technologies_used",
+      "website",
+      "linkedin_url",
+      "followers_count_linkedin",
+      "social_urls",
+    ],
+  },
+  {
+    title: "Website Analytics",
+    
+    keys: [
+      "total_website_visits_monthly",
+      "rank_global",
+      "visits_breakdown_by_country",
+      "visits_breakdown_by_gender",
+    ],
+  },
+  {
+    title: "Reviews & Similar Companies",
+   
+    keys: [
+      "product_reviews_score_change",
+      "product_reviews_aggregate_score",
+      "product_reviews_count",
+      "employee_reviews_total_count",
+      "employee_reviews_aggregate_score",
+      "employee_reviews_business_outlook",
+      "employee_reviews_ceo_approval",
+      "employee_reviews_career_opportunities",
+      "employee_reviews_recommend",
+      "employee_reviews_work_life_balance",
+      "employee_reviews_culture_values",
+      "look_alike_company_name",
+      "keywords",
+    ],
+  },
+];
 
 function splitValues(value: string): string[] {
   return value
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-}
-
-// --------------------------------------------------
-// Include / Exclude selector
-// --------------------------------------------------
-
-function FilterModeSelector({
-  value,
-  onChange,
-}: {
-  value: CompanyFilterMode;
-  onChange: (value: CompanyFilterMode) => void;
-}) {
-  return (
-    <div className="people-filter-mode">
-      <button
-        type="button"
-        className={value === "include" ? "active" : ""}
-        onClick={() => onChange("include")}
-        aria-pressed={value === "include"}
-      >
-        Include
-      </button>
-
-      <button
-        type="button"
-        className={value === "exclude" ? "active" : ""}
-        onClick={() => onChange("exclude")}
-        aria-pressed={value === "exclude"}
-      >
-        Exclude
-      </button>
-    </div>
-  );
 }
 
 // --------------------------------------------------
@@ -670,15 +653,18 @@ function CompanyMultiSelect({
 }: {
   label: string;
   value: string[];
-  options: { id: number; label: string }[];
-  onChange: (value: number[]) => void;
+  options: { id: number | string; label: string }[];
+  onChange: (value: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const selected = value.map(Number);
+  useDismissOnOutsidePointerDown(dropdownRef, open, () => setOpen(false));
+
+  const selected = value.map(String);
 
   return (
-    <div className="company-multi-select">
+    <div className="company-multi-select" ref={dropdownRef}>
       <button
         type="button"
         className={
@@ -703,7 +689,8 @@ function CompanyMultiSelect({
       {open && (
         <div className="company-multi-select-menu">
           {options.map((option) => {
-            const isSelected = selected.includes(option.id);
+            const optionValue = String(option.id);
+            const isSelected = selected.includes(optionValue);
 
             return (
               <button
@@ -715,8 +702,8 @@ function CompanyMultiSelect({
                 }
                 onClick={() => {
                   const next = isSelected
-                    ? selected.filter((id) => id !== option.id)
-                    : [...selected, option.id];
+                    ? selected.filter((id) => id !== optionValue)
+                    : [...selected, optionValue];
 
                   onChange(next);
                 }}
@@ -768,10 +755,123 @@ export default function CompanyFilters({
   onClear,
 }: CompanyFiltersProps) {
   const [values, setValues] = useState<Record<string, any>>({});
+  const [conflictErrors, setConflictErrors] = useState<Record<string, boolean>>({});
 
-  const [modes, setModes] = useState<
-    Record<string, CompanyFilterMode>
-  >(initialModes);
+  const [companyTypeOptions, setCompanyTypeOptions] = useState<ApiOption[]>([]);
+  const [lastFundingRoundOptions, setLastFundingRoundOptions] = useState<ApiOption[]>([]);
+  const [fundingRoundOptions, setFundingRoundOptions] = useState<ApiOption[]>([]);
+  const [seniorityOptions, setSeniorityOptions] = useState<ApiOption[]>([]);
+  const [departmentOptions, setDepartmentOptions] = useState<ApiOption[]>([]);
+  const [ownershipOptions, setOwnershipOptions] = useState<ApiOption[]>([]);
+  const [genderOptions, setGenderOptions] = useState<ApiOption[]>([]);
+  const [signalOptions, setSignalOptions] = useState<ApiOption[]>([]);
+  const [newsOptions, setNewsOptions] = useState<ApiOption[]>([]);
+  const [industryOptions, setIndustryOptions] = useState<ApiOption[]>([]);
+  const [tabOptions, setTabOptions] = useState<ApiOption[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const requests = [
+      ["companyTypes", FILTER_OPTION_ENDPOINTS.companyTypes],
+      ["lastFundingRounds", FILTER_OPTION_ENDPOINTS.lastFundingRounds],
+      ["fundingRounds", FILTER_OPTION_ENDPOINTS.fundingRounds],
+      ["seniorities", FILTER_OPTION_ENDPOINTS.seniorities],
+      ["departments", FILTER_OPTION_ENDPOINTS.departments],
+      ["ownershipStatuses", FILTER_OPTION_ENDPOINTS.ownershipStatuses],
+      ["visitGenders", FILTER_OPTION_ENDPOINTS.visitGenders],
+      ["signalOptions", FILTER_OPTION_ENDPOINTS.signalOptions],
+      ["newsOptions", FILTER_OPTION_ENDPOINTS.newsOptions],
+      ["tabs", FILTER_OPTION_ENDPOINTS.tabs],
+      ["industries", FILTER_OPTION_ENDPOINTS.industries],
+    ] as const;
+
+    async function loadAllOptions() {
+      setOptionsLoading(true);
+      setOptionsError("");
+
+      const results = await Promise.allSettled(
+        requests.map(async ([key, endpoint]) => ({
+          key,
+          rows: await fetchFilterOptions<any>(endpoint),
+        }))
+      );
+
+      if (cancelled) return;
+
+      const failures: string[] = [];
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          failures.push(requests[index][0]);
+          return;
+        }
+
+        const { key, rows } = result.value;
+        const normalized: ApiOption[] = rows
+          .map((row: any) => ({
+            id: Number(row.id),
+            label: String(row.label ?? row.name ?? row.value ?? "").trim(),
+          }))
+          .filter((option: ApiOption) =>
+            Number.isFinite(option.id) && option.label.length > 0
+          );
+
+        switch (key) {
+          case "companyTypes": setCompanyTypeOptions(normalized); break;
+          case "lastFundingRounds": setLastFundingRoundOptions(normalized); break;
+          case "fundingRounds": setFundingRoundOptions(normalized); break;
+          case "seniorities": setSeniorityOptions(normalized); break;
+          case "departments": setDepartmentOptions(normalized); break;
+          case "ownershipStatuses": setOwnershipOptions(normalized); break;
+          case "visitGenders": setGenderOptions(normalized); break;
+          case "signalOptions": setSignalOptions(normalized); break;
+          case "newsOptions": setNewsOptions(normalized); break;
+          case "tabs": setTabOptions(normalized); break;
+          case "industries": setIndustryOptions(normalized); break;
+        }
+      });
+
+      if (failures.length) {
+        setOptionsError(`Some filter options could not be loaded: ${failures.join(", ")}.`);
+      }
+      setOptionsLoading(false);
+    }
+
+    loadAllOptions().catch((err) => {
+      if (!cancelled) {
+        setOptionsError(err instanceof Error ? err.message : "Unable to load filter options.");
+        setOptionsLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const optionsByIncludeKey = useMemo<Record<string, { id: string; label: string }[]>>(
+    () => ({
+      company_industry: industryOptions.map((option) => ({ id: option.label, label: option.label })),
+      last_funding_round_name: lastFundingRoundOptions.map((option) => ({ id: option.label, label: option.label })),
+      funding_rounds_name: fundingRoundOptions.map((option) => ({ id: option.label, label: option.label })),
+    }),
+    [industryOptions, lastFundingRoundOptions, fundingRoundOptions]
+  );
+
+const [openCategories, setOpenCategories] = useState<
+  Record<string, boolean>
+>({
+  "Company Information": true,
+});
+
+  function toggleCategory(category: string) {
+    setOpenCategories((previous) => ({
+      ...previous,
+      [category]: !previous[category],
+    }));
+  }
 
   const [exactMatches, setExactMatches] = useState<
     Record<string, boolean>
@@ -782,19 +882,36 @@ export default function CompanyFilters({
   const [validationError, setValidationError] = useState("");
 
   function updateValue(key: string, value: any) {
-    setValues((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
+    const field = key.endsWith("__exclude")
+      ? key.slice(0, -"__exclude".length)
+      : key;
+    const supportsExclude = filterDefinitions.some(
+      (definition) =>
+        definition.key === field &&
+        (definition.type === "include" || definition.type === "exact")
+    );
+    const nextValues = { ...values, [key]: value };
+
+    if (supportsExclude) {
+      const hasDuplicate = getIncludeExcludeDuplicates(
+        nextValues[field],
+        nextValues[field + "__exclude"]
+      ).length > 0;
+
+      if (hasDuplicate) {
+        nextValues[field] = "";
+        nextValues[field + "__exclude"] = "";
+      }
+
+      setConflictErrors((previous) => ({
+        ...previous,
+        [field]: hasDuplicate,
+      }));
+    }
+
+    setValues(nextValues);
 
     setValidationError("");
-  }
-
-  function updateMode(key: string, mode: CompanyFilterMode) {
-    setModes((previous) => ({
-      ...previous,
-      [key]: mode,
-    }));
   }
 
   function updateExactMatch(key: string, checked: boolean) {
@@ -990,7 +1107,7 @@ export default function CompanyFilters({
     if (
       Array.isArray(payload.signalIds) &&
       payload.signalIds.some(
-        (id: number) => !Number.isInteger(id) || id < 1 || id > 10
+        (id: number) => !signalOptions.some((option) => option.id === id)
       )
     ) {
       setValidationError("Please select valid company signal IDs.");
@@ -1000,7 +1117,7 @@ export default function CompanyFilters({
     if (
       Array.isArray(payload.newsIds) &&
       payload.newsIds.some(
-        (id: number) => !Number.isInteger(id) || id < 1 || id > 13
+        (id: number) => !newsOptions.some((option) => option.id === id)
       )
     ) {
       setValidationError("Please select valid company news IDs.");
@@ -1058,6 +1175,32 @@ export default function CompanyFilters({
 
     setValidationError("");
 
+    const conflictingFields = filterDefinitions.filter((definition) => {
+      if (definition.type !== "include" && definition.type !== "exact") {
+        return false;
+      }
+
+      return getIncludeExcludeDuplicates(
+        values[definition.key],
+        values[definition.key + "__exclude"]
+      ).length > 0;
+    });
+
+    if (conflictingFields.length > 0) {
+      const clearedValues = { ...values };
+      conflictingFields.forEach(({ key }) => {
+        clearedValues[key] = "";
+        clearedValues[key + "__exclude"] = "";
+      });
+      setValues(clearedValues);
+      setConflictErrors((previous) => ({
+        ...previous,
+        ...Object.fromEntries(conflictingFields.map(({ key }) => [key, true])),
+      }));
+      setValidationError("Duplicate Include/Exclude values were found. Both fields were cleared; enter distinct values to search.");
+      return;
+    }
+
     try {
       const payload = buildPayload();
 
@@ -1087,7 +1230,7 @@ export default function CompanyFilters({
 
   function clearFilters() {
     setValues({});
-    setModes({ ...initialModes });
+    setConflictErrors({});
     setExactMatches({});
     setTab("netNew");
     setValidationError("");
@@ -1111,74 +1254,69 @@ export default function CompanyFilters({
     } = definition;
 
     const value = values[key] ?? "";
+    const hasConflicts =
+      (type === "include" || type === "exact") &&
+      (Boolean(conflictErrors[key]) ||
+        getIncludeExcludeDuplicates(
+          value,
+          values[key + "__exclude"]
+        ).length > 0);
+    const includeOptions = optionsByIncludeKey[key] || [];
+    const enumOptions =
+      key === "type"
+        ? companyTypeOptions.map((option) => option.label)
+        : key === "ownership_status"
+          ? ownershipOptions.map((option) => option.label)
+          : options || [];
 
     return (
       <div className="people-filter-field" key={key}>
         <label
           className="people-filter-label"
-          htmlFor={"company-" + key}
+          htmlFor={`company-${key}-include`}
         >
           {label}
         </label>
-
-        {(type === "include" || type === "exact") && (
-          <FilterModeSelector
-            value={modes[key] || "include"}
-            onChange={(mode) => updateMode(key, mode)}
-          />
-        )}
 
         {/* Include / Exclude text filters */}
 
         {type === "include" && (
           <>
-            {options ? (
-              <CompanyMultiSelect
-                label={label}
-                value={splitValues(
-                  String(
-                    modes[key] === "exclude"
-                      ? values[key + "__exclude"] ?? ""
-                      : value
-                  )
-                )}
-                options={options.map((option, index) => ({
-                  id: index + 1,
-                  label: option,
-                }))}
-                onChange={(ids) => {
-                  const selected = ids
-                    .map((id) => options[id - 1])
-                    .filter(Boolean)
-                    .join(", ");
+            <div className="filter-control-pair include-filter-control">
+              {includeOptions.length > 0 ? (
+                <CompanyMultiSelect
+                  label={label}
+                  value={splitValues(String(value))}
+                  options={includeOptions}
+                  onChange={(selected) => updateValue(key, selected.join(", "))}
+                />
+              ) : (
+                <MultiValueInput
+                  id={`company-${key}-include`}
+                  value={String(value)}
+                  placeholder={placeholder}
+                  onChange={(nextValue) => updateValue(key, nextValue)}
+                />
+              )}
+            </div>
 
-                  updateValue(
-                    modes[key] === "exclude"
-                      ? key + "__exclude"
-                      : key,
-                    selected
-                  );
-                }}
-              />
-            ) : (
-              <MultiValueInput
-                id={"company-" + key}
-                value={
-                  modes[key] === "exclude"
-                    ? values[key + "__exclude"] || ""
-                    : String(value)
-                }
-                placeholder={placeholder}
-                onChange={(nextValue) =>
-                  updateValue(
-                    modes[key] === "exclude"
-                      ? key + "__exclude"
-                      : key,
-                    nextValue
-                  )
-                }
-              />
-            )}
+            <div className="filter-control-pair exclude-filter-control">
+              {includeOptions.length > 0 ? (
+                <CompanyMultiSelect
+                  label={`excluded ${label}`}
+                  value={splitValues(String(values[key + "__exclude"] ?? ""))}
+                  options={includeOptions}
+                  onChange={(selected) => updateValue(key + "__exclude", selected.join(", "))}
+                />
+              ) : (
+                <MultiValueInput
+                  id={`company-${key}-exclude`}
+                  value={String(values[key + "__exclude"] ?? "")}
+                  placeholder={`Exclude ${label.toLowerCase()}...`}
+                  onChange={(nextValue) => updateValue(key + "__exclude", nextValue)}
+                />
+              )}
+            </div>
           </>
         )}
 
@@ -1186,23 +1324,23 @@ export default function CompanyFilters({
 
         {type === "exact" && (
           <>
-            <MultiValueInput
-              id={"company-" + key}
-              value={
-                modes[key] === "exclude"
-                  ? values[key + "__exclude"] || ""
-                  : String(value)
-              }
-              placeholder={placeholder}
-              onChange={(nextValue) =>
-                updateValue(
-                  modes[key] === "exclude"
-                    ? key + "__exclude"
-                    : key,
-                  nextValue
-                )
-              }
-            />
+            <div className="filter-control-pair include-filter-control">
+              <MultiValueInput
+                id={`company-${key}-include`}
+                value={String(value)}
+                placeholder={placeholder}
+                onChange={(nextValue) => updateValue(key, nextValue)}
+              />
+            </div>
+
+            <div className="filter-control-pair exclude-filter-control">
+              <MultiValueInput
+                id={`company-${key}-exclude`}
+                value={String(values[key + "__exclude"] ?? "")}
+                placeholder={`Exclude ${label.toLowerCase()}...`}
+                onChange={(nextValue) => updateValue(key + "__exclude", nextValue)}
+              />
+            </div>
 
             <label className="people-filter-toggle">
               <input
@@ -1253,7 +1391,7 @@ export default function CompanyFilters({
           >
             <option value="">Select {label}</option>
 
-            {options?.map((option) => (
+            {enumOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -1321,7 +1459,29 @@ export default function CompanyFilters({
             {description && (
               <small>{description}</small>
             )}
+
+            {key === "employee_count_seniority" && seniorityOptions.length > 0 && (
+              <small>
+                Available groups: {seniorityOptions.map((option) => option.label).join(", ")}
+              </small>
+            )}
+            {key === "employee_count_department" && departmentOptions.length > 0 && (
+              <small>
+                Available departments: {departmentOptions.map((option) => option.label).join(", ")}
+              </small>
+            )}
+            {key === "visits_breakdown_by_gender" && genderOptions.length > 0 && (
+              <small>
+                Available genders: {genderOptions.map((option) => option.label).join(", ")}
+              </small>
+            )}
           </>
+        )}
+
+        {hasConflicts && (
+          <small className="filter-conflict-error" role="alert">
+            {FILTER_CONFLICT_MESSAGE}
+          </small>
         )}
       </div>
     );
@@ -1331,72 +1491,184 @@ export default function CompanyFilters({
   // UI
   // --------------------------------------------------
 
-  return (
-    <form className="people-filters" onSubmit={handleSearch}>
-      {/* Search settings */}
 
-      <div className="people-filter-field">
-        <label className="people-filter-label">
-          Results to Search
-        </label>
+return (
+  <>
+    <form className="people-filters company-filters" onSubmit={handleSearch}>
+      <div className="company-filter-categories">
 
-        <div className="people-filter-mode">
+        {/* Search Settings */}
+        <div className={`company-filter-category ${openCategories["Search Settings"] ? "expanded" : ""}`}>
           <button
             type="button"
-            className={tab === "netNew" ? "active" : ""}
-            onClick={() => setTab("netNew")}
-            aria-pressed={tab === "netNew"}
+            className="company-filter-category-header"
+            onClick={() => toggleCategory("Search Settings")}
+            aria-expanded={!!openCategories["Search Settings"]}
           >
-            Net New
+            <div className="company-filter-category-info">
+              <span className="company-filter-category-title">
+                Search Settings
+              </span>
+              {/* <span className="company-filter-category-description">
+                Configure your search results
+              </span> */}
+            </div>
+
+            <div className="company-filter-category-right">
+              <span className="company-filter-category-count">2</span>
+              <ChevronDown
+                size={16}
+                className={`company-filter-category-chevron ${
+                  openCategories["Search Settings"] ? "rotated" : ""
+                }`}
+              />
+            </div>
           </button>
 
-          <button
-            type="button"
-            className={tab === "total" ? "active" : ""}
-            onClick={() => setTab("total")}
-            aria-pressed={tab === "total"}
-          >
-            Total
-          </button>
+          {openCategories["Search Settings"] && (
+            <div className="company-filter-category-content">
+              <div className="people-filter-field">
+                <label className="people-filter-label">
+                  Results to Search
+                </label>
+
+                <div className="company-search-scope-toggle">
+                  {(tabOptions.length
+                    ? tabOptions
+                    : [
+                        { id: 1, label: "netNew" },
+                        { id: 2, label: "total" },
+                      ]
+                  ).map((option) => {
+                    const normalized = option.label
+                      .replace(/[\s_-]/g, "")
+                      .toLowerCase();
+
+                    const tabValue =
+                      normalized === "netnew"
+                        ? "netNew"
+                        : "total";
+
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={tab === tabValue ? "active" : ""}
+                        onClick={() => setTab(tabValue)}
+                        aria-pressed={tab === tabValue}
+                      >
+                        {normalized === "netnew"
+                          ? "Net New"
+                          : "Total"}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <small>
+                  Net New returns companies not previously revealed.
+                  Total includes previously revealed companies.
+                </small>
+              </div>
+
+              <div className="people-filter-field">
+                <label
+                  className="people-filter-label"
+                  htmlFor="company-page"
+                >
+                  Page
+                </label>
+
+                <input
+                  id="company-page"
+                  className="people-filter-input"
+                  type="number"
+                  min={1}
+                  max={400}
+                  value={values.page ?? "1"}
+                  onChange={(event) =>
+                    updateValue("page", event.target.value)
+                  }
+                />
+
+                <small>Page number between 1 and 400.</small>
+              </div>
+            </div>
+          )}
         </div>
 
-        <small>
-          Net New returns companies not previously revealed.
-          Total includes previously revealed companies.
-        </small>
+        {/* Company Filter Categories */}
+        {filterCategories.map((category) => {
+          const isOpen = !!openCategories[category.title];
+
+          const categoryFilters = filterDefinitions.filter((filter) =>
+            category.keys.includes(filter.key)
+          );
+
+          return (
+            <div
+              key={category.title}
+              className={`company-filter-category ${
+                isOpen ? "expanded" : ""
+              }`}
+            >
+              <button
+                type="button"
+                className="company-filter-category-header"
+                onClick={() => toggleCategory(category.title)}
+                aria-expanded={isOpen}
+              >
+                <div className="company-filter-category-info">
+                  <span className="company-filter-category-title">
+                    {category.title}
+                  </span>
+
+                  <span className="company-filter-category-description">
+                    {category.description}
+                  </span>
+                </div>
+
+                <div className="company-filter-category-right">
+                  <span className="company-filter-category-count">
+                    {categoryFilters.length}
+                  </span>
+
+                  <ChevronDown
+                    size={16}
+                    className={`company-filter-category-chevron ${
+                      isOpen ? "rotated" : ""
+                    }`}
+                  />
+                </div>
+              </button>
+
+              {isOpen && (
+                <div className="company-filter-category-content">
+                  {categoryFilters.map((filter) =>
+                    renderFilter(filter)
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Pagination */}
+      {/* Loading */}
+      {optionsLoading && (
+        <p className="people-filter-help">
+          Loading filter options...
+        </p>
+      )}
 
-      <div className="people-filter-field">
-        <label
-          className="people-filter-label"
-          htmlFor="company-page"
-        >
-          Page
-        </label>
+      {/* Option errors */}
+      {optionsError && (
+        <p className="people-filter-error" role="status">
+          {optionsError}
+        </p>
+      )}
 
-        <input
-          id="company-page"
-          className="people-filter-input"
-          type="number"
-          min={1}
-          max={400}
-          value={values.page ?? "1"}
-          onChange={(event) =>
-            updateValue("page", event.target.value)
-          }
-        />
-
-        <small>Page number between 1 and 400.</small>
-      </div>
-
-      {/* All Saleshandy filters */}
-
-      {filterDefinitions.map(renderFilter)}
-
-      {/* Errors */}
-
+      {/* Validation errors */}
       {(validationError || error) && (
         <p className="people-filter-error" role="alert">
           {validationError || error}
@@ -1404,7 +1676,6 @@ export default function CompanyFilters({
       )}
 
       {/* Actions */}
-
       <div className="people-filter-actions">
         <button
           type="button"
@@ -1420,10 +1691,361 @@ export default function CompanyFilters({
           className="search-button"
           disabled={loading}
         >
-          <Search size={18} />
+          <Search size={16} />
           {loading ? "Searching..." : "Search"}
         </button>
       </div>
     </form>
-  );
+
+    {/* All CompanyFilters styling is contained in this file */}
+    <style jsx global>{`
+      .company-filters {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 12px;
+        background: #ffffff;
+        color: #292929;
+        font-family: inherit;
+      }
+
+      .company-filters *,
+      .company-filters *::before,
+      .company-filters *::after {
+        box-sizing: border-box;
+      }
+
+      .company-filter-categories {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+      }
+
+      /* Category card */
+      .company-filter-category {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #e9e9ed;
+        border-radius: 9px;
+        background: #ffffff;
+        overflow: visible;
+      }
+
+      .company-filter-category.expanded {
+        border-color: #dedee5;
+      }
+
+      /* Category heading */
+
+
+
+
+
+
+
+
+
+      /* Category content */
+      .company-filter-category-content {
+        padding: 3px 11px 12px;
+        border-top: 1px solid #eeeeef;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      /* Individual filter */
+      .company-filters .people-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        width: 100%;
+        margin: 0;
+      }
+
+      .company-filters .people-filter-label {
+        display: block;
+        font-size: 11.5px;
+        line-height: 16px;
+        font-weight: 600;
+        color: #414149;
+        margin: 0;
+      }
+
+      /* Inputs */
+      .company-filters .people-filter-input {
+        width: 100%;
+        min-width: 0;
+        height: 35px;
+        padding: 0 10px;
+        border: 1px solid #e3e3e8;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #33333b;
+        font-size: 11.5px;
+        outline: none;
+        transition: border-color 0.15s ease,
+                    box-shadow 0.15s ease;
+      }
+
+      .company-filters .people-filter-input:focus {
+        border-color: #7771db;
+        box-shadow: 0 0 0 2px rgba(119, 113, 219, 0.1);
+      }
+
+      .company-filters .people-filter-input::placeholder {
+        color: #a4a4ac;
+        font-size: 11px;
+      }
+
+      .company-filters select.people-filter-input {
+        cursor: pointer;
+      }
+
+      .company-filters textarea.people-filter-input {
+        height: auto;
+        min-height: 85px;
+        padding: 9px;
+        resize: vertical;
+        font-family: monospace;
+        line-height: 1.5;
+      }
+
+      /* Include / Exclude */
+
+
+
+      /* Multi-value chips */
+      .company-filters .people-filter-selected-values {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 5px;
+      }
+
+      .company-filters .people-filter-value-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        max-width: 100%;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: #f0effb;
+        color: #504ba4;
+        font-size: 10px;
+        overflow-wrap: anywhere;
+      }
+
+      .company-filters .people-filter-value-chip button {
+        border: none;
+        background: transparent;
+        color: #7771bb;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      /* Exact match */
+      .company-filters .people-filter-toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        color: #73737d;
+        cursor: pointer;
+      }
+
+      .company-filters .people-filter-toggle input {
+        width: 13px;
+        height: 13px;
+        margin: 0;
+        accent-color: #625bc7;
+      }
+
+      /* Multi-select */
+      .company-filters .company-multi-select {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .company-filters .company-multi-select-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .company-filters .company-chevron-open {
+        transform: rotate(180deg);
+      }
+
+      .company-filters .company-multi-select-menu {
+        position: absolute;
+        z-index: 50;
+        top: calc(100% + 5px);
+        left: 0;
+        width: 100%;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 5px;
+        border: 1px solid #e6e6eb;
+        border-radius: 7px;
+        background: #ffffff;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+      }
+
+      .company-filters .company-multi-select-option {
+        width: 100%;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 7px;
+        border: none;
+        border-radius: 5px;
+        background: #ffffff;
+        color: #45454e;
+        text-align: left;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .company-filters .company-multi-select-option:hover {
+        background: #f7f7fa;
+      }
+
+      .company-filters .company-multi-select-option.selected {
+        background: #f1f0fc;
+        color: #514bb5;
+      }
+
+      .company-filters .company-multi-checkbox {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d5d5dc;
+        border-radius: 3px;
+        font-size: 10px;
+      }
+
+      .company-filters .company-multi-checkbox.checked {
+        background: #625bc7;
+        border-color: #625bc7;
+        color: #ffffff;
+      }
+
+      .company-filters .company-multi-select-footer {
+        position: sticky;
+        bottom: -5px;
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 5px 4px;
+        border-top: 1px solid #eeeeef;
+        background: #ffffff;
+      }
+
+      .company-filters .company-multi-select-footer button {
+        padding: 5px 9px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: #625bc7;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* Helper text */
+      .company-filters .people-filter-field small,
+      .company-filters .people-filter-help {
+        color: #92929b;
+        font-size: 10px;
+        line-height: 15px;
+        margin: 0;
+      }
+
+      .company-filters .people-filter-error {
+        padding: 8px;
+        border-radius: 5px;
+        background: #fff1f1;
+        color: #c03939;
+        font-size: 10.5px;
+        line-height: 15px;
+      }
+
+      /* Bottom actions */
+      .company-filters .people-filter-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 0 3px;
+        margin-top: 12px;
+        background: #ffffff;
+        border-top: 1px solid #eeeeef;
+      }
+
+      .company-filters .people-filter-actions button {
+        min-height: 36px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .company-filters .clear-button {
+        flex: 1;
+        border: 1px solid #e2e2e7;
+        background: #ffffff;
+        color: #55555f;
+      }
+
+      .company-filters .clear-button:hover {
+        background: #f7f7f9;
+      }
+
+      .company-filters .search-button {
+        flex: 1.3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 1px solid #625bc7;
+        background: #625bc7;
+        color: #ffffff;
+      }
+
+      .company-filters .search-button:hover {
+        background: #514bb5;
+      }
+
+      .company-filters button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* Scrollbars */
+      .company-filters .company-multi-select-menu::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .company-filters .company-multi-select-menu::-webkit-scrollbar-thumb {
+        background: #d8d8df;
+        border-radius: 5px;
+      }
+    `}</style>
+  </>
+);
+
 }

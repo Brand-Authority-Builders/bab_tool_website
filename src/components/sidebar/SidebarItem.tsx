@@ -1,12 +1,11 @@
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface SidebarItemProps {
   icon: ReactNode;
   label: string;
   active?: boolean;
   collapsed: boolean;
-  badge?: string;
   onClick?: () => void;
 }
 
@@ -15,7 +14,6 @@ export default function SidebarItem({
   label,
   active = false,
   collapsed,
-  badge,
   onClick,
 }: SidebarItemProps) {
   return (
@@ -24,14 +22,12 @@ export default function SidebarItem({
       className={`sidebar-item ${active ? "active" : ""}`}
       title={collapsed ? label : undefined}
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
     >
       <span className="sidebar-icon">{icon}</span>
 
       {!collapsed && (
-        <span className="sidebar-label">
-          {label}
-          {badge && <span className="sidebar-badge">{badge}</span>}
-        </span>
+        <span className="sidebar-label">{label}</span>
       )}
     </button>
   );

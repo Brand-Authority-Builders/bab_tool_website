@@ -54,19 +54,26 @@ async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
         <p>Sign in to your Brand Authority Builders account.</p>
 
         <form onSubmit={handleLogin}>
-          <label>Email address</label>
+          <label htmlFor="login-email">Email address</label>
           <input
+            id="login-email"
             type="email"
             placeholder="Enter your email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
-          <label>Password</label>
+          <div className="auth-label-row">
+            <label htmlFor="login-password">Password</label>
+            <Link href="/forgot-password">Forgot password?</Link>
+          </div>
           <input
+            id="login-password"
             type="password"
             placeholder="Enter your password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -80,7 +87,7 @@ async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
         </form>
 
         <div className="auth-footer">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/signup">Create an account</Link>
         </div>
       </div>

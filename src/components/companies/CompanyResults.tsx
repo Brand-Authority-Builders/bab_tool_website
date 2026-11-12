@@ -228,7 +228,7 @@ export default function CompanyResults({
         {selectedCompanies.length > 0 && (
           <button
             type="button"
-            className="company-save-button"
+            className="results-save-button"
             onClick={handleSaveSelected}
             disabled={!onSaveSelected}
           >

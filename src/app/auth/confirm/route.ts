@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const isPasswordRecovery =
+    searchParams.get("next") === "/reset-password";
 
   if (code) {
     const supabase = await createClient();
@@ -12,9 +14,17 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(`${origin}/`);
+      return NextResponse.redirect(
+        new URL(isPasswordRecovery ? "/reset-password" : "/", origin)
+      );
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=verification_failed`);
+  const failure = isPasswordRecovery
+    ? "password_reset_failed"
+    : "verification_failed";
+
+  return NextResponse.redirect(
+    new URL(`/login?error=${failure}`, origin)
+  );
 }

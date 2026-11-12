@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -26,10 +26,26 @@ type Notice = {
   message: string;
 };
 
+interface CreditBalances {
+  emailCredits: number;
+  phoneCredits: number;
+  userId: string;
+}
+
+function getBackendUrl() {
+  return (
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
+  ).replace(/\/+$/, "");
+}
+
 export default function AccountPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
+  const [creditBalances, setCreditBalances] = useState<CreditBalances | null>(null);
+  const [creditsLoading, setCreditsLoading] = useState(true);
+  const [creditsError, setCreditsError] = useState("");
+  const creditRequestIdRef = useRef(0);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -40,6 +56,74 @@ export default function AccountPage() {
 
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
+    let currentUserId: string | null | undefined;
+
+    async function loadCredits(session: Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"] | null) {
+      const requestId = ++creditRequestIdRef.current;
+      currentUserId = session?.user.id ?? null;
+      setCreditBalances(null);
+      setCreditsError("");
+
+      if (!session?.access_token || !session.user.id) {
+        setCreditsLoading(false);
+        setCreditsError("Sign in to view your credits.");
+        return;
+      }
+
+      setCreditsLoading(true);
+      try {
+        const response = await fetch(`${getBackendUrl()}/api/enrichment/credits`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          cache: "no-store",
+        });
+        const result: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+          const message = result && typeof result === "object" && "message" in result && typeof result.message === "string"
+            ? result.message
+            : "Unable to load credits right now.";
+          throw new Error(message);
+        }
+        if (!result || typeof result !== "object" || !("success" in result) || result.success !== true || !("data" in result) || !result.data || typeof result.data !== "object") {
+          throw new Error("The credits response was empty or invalid.");
+        }
+
+        const data = result.data as Record<string, unknown>;
+        if (
+          (typeof data.userId === "string" && data.userId !== session.user.id) ||
+          typeof data.emailCredits !== "number" || !Number.isFinite(data.emailCredits) ||
+          typeof data.phoneCredits !== "number" || !Number.isFinite(data.phoneCredits)
+        ) {
+          throw new Error("The credits response did not match the signed-in account.");
+        }
+
+        if (!active || requestId !== creditRequestIdRef.current) return;
+        setCreditBalances({
+          userId: session.user.id,
+          emailCredits: data.emailCredits,
+          phoneCredits: data.phoneCredits,
+        });
+      } catch (error) {
+        if (!active || requestId !== creditRequestIdRef.current) return;
+        console.error("Error loading account credits:", error);
+        setCreditBalances(null);
+        setCreditsError(error instanceof Error ? error.message : "Unable to load credits right now.");
+      } finally {
+        if (active && requestId === creditRequestIdRef.current) {
+          setCreditsLoading(false);
+        }
+      }
+    }
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUserId = session?.user.id ?? null;
+      if (event === "INITIAL_SESSION" || nextUserId !== currentUserId) {
+        void loadCredits(session);
+      }
+    });
 
     async function loadAccount() {
       try {
@@ -56,6 +140,12 @@ export default function AccountPage() {
     }
 
     loadAccount();
+
+    return () => {
+      active = false;
+      creditRequestIdRef.current += 1;
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
   async function handlePasswordChange(
@@ -369,6 +459,13 @@ export default function AccountPage() {
             </div>
           </div>
 
+          {creditsError && (
+            <div className="account-notice account-error-notice" role="alert">
+              <AlertCircle size={18} />
+              <span>{creditsError}</span>
+            </div>
+          )}
+
           <div className="account-credit-grid">
 
             {/* Email Credits */}
@@ -381,7 +478,14 @@ export default function AccountPage() {
                 <span>Email credits</span>
               </div>
 
-              <strong>—</strong>
+              <strong aria-label={creditsLoading ? "Loading email credits" : "Email credits"}>
+                {creditsLoading ? (
+                  <span role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#64748b", fontSize: 13, fontWeight: 500, letterSpacing: "normal" }}>
+                    <span aria-hidden="true" style={{ width: 15, height: 15, flex: "0 0 15px", border: "2px solid #dbeafe", borderTopColor: "#2563eb", borderRadius: "50%", animation: "people-spin 0.8s linear infinite" }} />
+                    Loading...
+                  </span>
+                ) : creditBalances ? creditBalances.emailCredits : "Unavailable"}
+              </strong>
 
               <p>Available email credits</p>
             </div>
@@ -396,7 +500,14 @@ export default function AccountPage() {
                 <span>Phone credits</span>
               </div>
 
-              <strong>—</strong>
+              <strong aria-label={creditsLoading ? "Loading phone credits" : "Phone credits"}>
+                {creditsLoading ? (
+                  <span role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#64748b", fontSize: 13, fontWeight: 500, letterSpacing: "normal" }}>
+                    <span aria-hidden="true" style={{ width: 15, height: 15, flex: "0 0 15px", border: "2px solid #dbeafe", borderTopColor: "#2563eb", borderRadius: "50%", animation: "people-spin 0.8s linear infinite" }} />
+                    Loading...
+                  </span>
+                ) : creditBalances ? creditBalances.phoneCredits : "Unavailable"}
+              </strong>
 
               <p>Available phone credits</p>
             </div>

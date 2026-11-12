@@ -1,24 +1,26 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
   GraduationCap,
-  Mail,
-  Phone,
   MapPin,
   ChevronDown,
   ChevronRight,
   Check,
+  BookmarkPlus,
   Users,
   ExternalLink,
   LoaderCircle,
+  Mail,
+  Phone,
 } from "lucide-react";
+import CopyContactButton from "@/components/common/CopyContactButton";
 
-// --------------------------------------------------
+// ==================================================
 // TYPES
-// --------------------------------------------------
+// ==================================================
 
 export interface ContactOutExperience {
   title?: string;
@@ -46,7 +48,6 @@ export interface ContactOutEducation {
 }
 
 export interface ContactOutProfile {
-  // Saleshandy fields
   id?: number;
   full_name?: string;
   picture_url?: string;
@@ -70,7 +71,6 @@ export interface ContactOutProfile {
         city?: string;
       };
 
-  // Legacy ContactOut fields
   li_vanity?: string;
   title?: string;
   headline?: string;
@@ -87,7 +87,6 @@ export interface ContactOutProfile {
   education?: (string | ContactOutEducation)[];
   skills?: string[];
   summary?: string;
-
   followers?: number;
   profile_picture_url?: string;
 
@@ -149,14 +148,22 @@ export interface SelectedPeopleProfile {
   profile: ContactOutProfile;
 }
 
+interface ContactExtractionPendingResult {
+  pending: true;
+  enrichmentId: string;
+  message?: string;
+  status?: string;
+}
+
 interface PeopleResultsProps {
   data: PeopleSearchResponse | null;
   loading?: boolean;
   onPageChange?: (page: number) => void;
   onRevealContact?: (
-    linkedinUrl: string,
-    type: "email" | "phone"
-  ) => void;
+  linkedinUrl: string,
+    type: "email" | "phone",
+    enrichmentId?: string
+  ) => Promise<string[] | ContactExtractionPendingResult | void> | string[] | ContactExtractionPendingResult | void;
   onSaveSelected?: (
     profiles: SelectedPeopleProfile[]
   ) => void;
@@ -170,9 +177,9 @@ interface NormalizedProfile {
   selectionKey: string;
 }
 
-// --------------------------------------------------
+// ==================================================
 // LINKEDIN ICON
-// --------------------------------------------------
+// ==================================================
 
 function LinkedInIcon({ size = 16 }: { size?: number }) {
   return (
@@ -188,9 +195,9 @@ function LinkedInIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-// --------------------------------------------------
+// ==================================================
 // HELPERS
-// --------------------------------------------------
+// ==================================================
 
 function getInitials(name?: string) {
   if (!name) return "?";
@@ -238,10 +245,8 @@ function getExperienceDate(item: ContactOutExperience) {
   return `${start}${start && end ? " - " : ""}${end}`;
 }
 
-function getProfileLinkedInUrl(profile: ContactOutProfile): string {
-  if (profile.linkedin_url) {
-    return profile.linkedin_url;
-  }
+function getProfileLinkedInUrl(profile: ContactOutProfile) {
+  if (profile.linkedin_url) return profile.linkedin_url;
 
   if (profile.li_vanity) {
     return `https://www.linkedin.com/in/${profile.li_vanity}`;
@@ -250,19 +255,19 @@ function getProfileLinkedInUrl(profile: ContactOutProfile): string {
   return "";
 }
 
-function getProfileTitle(profile: ContactOutProfile): string {
+function getProfileTitle(profile: ContactOutProfile) {
   return profile.job_title || profile.title || "";
 }
 
-function getProfilePicture(profile: ContactOutProfile): string {
+function getProfilePicture(profile: ContactOutProfile) {
   return profile.picture_url || profile.profile_picture_url || "";
 }
 
-function getProfileCompany(profile: ContactOutProfile): string {
+function getProfileCompany(profile: ContactOutProfile) {
   return profile.company_name || profile.company?.name || "";
 }
 
-function getProfileLocation(profile: ContactOutProfile): string {
+function getProfileLocation(profile: ContactOutProfile) {
   if (typeof profile.location === "string") {
     return profile.location;
   }
@@ -280,27 +285,20 @@ function getProfileLocation(profile: ContactOutProfile): string {
   return profile.country || "";
 }
 
-/**
- * Supports:
- * 1. Direct Saleshandy response
- * 2. Backend wrapped Saleshandy response
- * 3. Legacy ContactOut response
- */
 function getProfiles(
   response: PeopleSearchResponse | null
 ): NormalizedProfile[] {
   if (!response) return [];
 
-  const saleshandyPayload =
-    response.payload || response.data?.payload;
+  const payload = response.payload || response.data?.payload;
 
   let entries: {
     linkedinUrl: string;
     profile: ContactOutProfile;
   }[] = [];
 
-  if (Array.isArray(saleshandyPayload?.people)) {
-    entries = saleshandyPayload.people.map((profile) => ({
+  if (Array.isArray(payload?.people)) {
+    entries = payload.people.map((profile) => ({
       linkedinUrl: getProfileLinkedInUrl(profile),
       profile,
     }));
@@ -312,8 +310,7 @@ function getProfiles(
   } else if (response.profiles) {
     entries = Object.entries(response.profiles).map(
       ([linkedinUrl, profile]) => ({
-        linkedinUrl:
-          linkedinUrl || getProfileLinkedInUrl(profile),
+        linkedinUrl: linkedinUrl || getProfileLinkedInUrl(profile),
         profile,
       })
     );
@@ -330,9 +327,9 @@ function getProfiles(
   }));
 }
 
-// --------------------------------------------------
+// ==================================================
 // PROFILE CARD
-// --------------------------------------------------
+// ==================================================
 
 function ProfileCard({
   linkedinUrl,
@@ -349,10 +346,23 @@ function ProfileCard({
   selectionKey: string;
   onRevealContact?: (
     url: string,
-    type: "email" | "phone"
-  ) => void;
+    type: "email" | "phone",
+    enrichmentId?: string
+  ) => Promise<string[] | ContactExtractionPendingResult | void> | string[] | ContactExtractionPendingResult | void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [phoneLoading, setPhoneLoading] = useState(false);
+  const [phoneNotice, setPhoneNotice] = useState("");
+  const [extractedPhones, setExtractedPhones] = useState<string[]>([]);
+  const [pendingPhoneEnrichmentId, setPendingPhoneEnrichmentId] = useState<string | null>(null);
+  const [phonePending, setPhonePending] = useState(false);
+  const phoneRequestInProgressRef = useRef(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
+  const [extractedEmails, setExtractedEmails] = useState<string[]>([]);
+  const [pendingEmailEnrichmentId, setPendingEmailEnrichmentId] = useState<string | null>(null);
+  const [emailPending, setEmailPending] = useState(false);
+  const emailRequestInProgressRef = useRef(false);
 
   const experience = profile.experience ?? [];
   const education = profile.education ?? [];
@@ -361,27 +371,15 @@ function ProfileCard({
   const profilePicture = getProfilePicture(profile);
   const profileLocation = getProfileLocation(profile);
   const profileCompany = getProfileCompany(profile);
-
-  const emails = Array.from(
-    new Set([
-      ...(profile.contact_info?.emails ?? []),
-      ...(profile.contact_info?.personal_emails ?? []),
-      ...(profile.contact_info?.work_emails ?? []),
-    ])
-  );
-
+  const emails = Array.from(new Set([
+    ...(profile.contact_info?.emails ?? []),
+    ...(profile.contact_info?.personal_emails ?? []),
+    ...(profile.contact_info?.work_emails ?? []),
+  ]));
   const phones = profile.contact_info?.phones ?? [];
-
-  const hasEmail = Boolean(
-    profile.contact_availability?.personal_email ||
-      profile.contact_availability?.work_email ||
-      emails.length > 0
-  );
-
-  const hasPhone = Boolean(
-    profile.contact_availability?.phone ||
-      phones.length > 0
-  );
+  const displayedEmails = Array.from(new Map<string, string>(
+    [...emails, ...extractedEmails].map((email) => [email.toLowerCase(), email] as [string, string])
+  ).values());
 
   const visibleExperience = expanded
     ? experience
@@ -391,24 +389,134 @@ function ProfileCard({
     ? education
     : education.slice(0, 1);
 
-  // Explicit booleans prevent React from rendering numeric 0.
   const hasSkills = (profile.skills?.length ?? 0) > 0;
 
   const hasMoreDetails = Boolean(
     experience.length > 1 ||
-      education.length > 1 ||
-      profile.summary ||
-      profile.headline ||
-      hasSkills
+    education.length > 1 ||
+    profile.summary ||
+    profile.headline ||
+    hasSkills ||
+    profile.job_function ||
+    profile.seniority
   );
+
+  async function handlePhoneExtraction() {
+    console.info("[Phone Extraction] Button clicked.");
+    console.info("[Phone Extraction] LinkedIn URL:", linkedinUrl || "(missing)");
+
+    if (!linkedinUrl || !onRevealContact || phoneRequestInProgressRef.current) {
+      setPhoneNotice("A LinkedIn profile URL is required to extract a phone number.");
+      return;
+    }
+
+    phoneRequestInProgressRef.current = true;
+    setPhoneLoading(true);
+    setPhoneNotice("");
+    try {
+      const result = await onRevealContact(linkedinUrl, "phone", pendingPhoneEnrichmentId ?? undefined);
+      if (result && !Array.isArray(result) && result.pending) {
+        setPendingPhoneEnrichmentId(result.enrichmentId);
+        setPhonePending(true);
+        setPhoneNotice(result.message || "Phone enrichment is still processing. Check again shortly.");
+        return;
+      }
+      const numbers = Array.from(new Set(
+        (Array.isArray(result) ? result : [])
+          .map((number) => number.trim())
+          .filter(Boolean)
+      ));
+      if (!numbers.length) {
+        setPendingPhoneEnrichmentId(null);
+        setPhonePending(false);
+        console.info("[Phone Extraction] No phone number found for profile:", linkedinUrl);
+        setPhoneNotice("No phone number was found.");
+        return;
+      }
+      console.info("[Phone Extraction] Extracted phone number(s):", numbers);
+      setPendingPhoneEnrichmentId(null);
+      setPhonePending(false);
+      setExtractedPhones((current) => Array.from(new Set([...current, ...numbers])));
+      setPhoneNotice("");
+    } catch (error) {
+      console.error("[Phone Extraction] Request failed for profile:", linkedinUrl, {
+        error,
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
+      setPhoneNotice(error instanceof Error ? error.message : "Phone extraction failed. Please try again.");
+    } finally {
+      phoneRequestInProgressRef.current = false;
+      setPhoneLoading(false);
+    }
+  }
+
+  async function handleEmailExtraction() {
+    console.info("[Email Extraction] Button clicked.");
+    console.info("[Email Extraction] LinkedIn URL:", linkedinUrl || "(missing)");
+
+    if (!linkedinUrl || !onRevealContact || emailRequestInProgressRef.current) {
+      setEmailNotice("A LinkedIn profile URL is required to extract email.");
+      return;
+    }
+
+    emailRequestInProgressRef.current = true;
+    setEmailLoading(true);
+    setEmailNotice("");
+    try {
+      const result = await onRevealContact(linkedinUrl, "email", pendingEmailEnrichmentId ?? undefined);
+      if (result && !Array.isArray(result) && result.pending) {
+        setPendingEmailEnrichmentId(result.enrichmentId);
+        setEmailPending(true);
+        setEmailNotice(result.message || "Email enrichment is still processing. Check again shortly.");
+        return;
+      }
+
+      const addresses = Array.from(new Map<string, string>(
+        (Array.isArray(result) ? result : [])
+          .map((email) => email.trim())
+          .filter(Boolean)
+          .map((email) => [email.toLowerCase(), email] as [string, string])
+      ).values());
+      if (!addresses.length) {
+        setPendingEmailEnrichmentId(null);
+        setEmailPending(false);
+        console.info("[Email Extraction] No email addresses found for profile:", linkedinUrl);
+        setEmailNotice("No email found.");
+        return;
+      }
+
+      console.info("[Email Extraction] Extracted email address(es):", addresses);
+      setPendingEmailEnrichmentId(null);
+      setEmailPending(false);
+      setExtractedEmails(addresses);
+      setEmailNotice("");
+    } catch (error) {
+      console.error("[Email Extraction] Request failed for profile:", linkedinUrl, {
+        error,
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
+      setEmailNotice(error instanceof Error ? error.message : "Email extraction failed. Please try again.");
+    } finally {
+      emailRequestInProgressRef.current = false;
+      setEmailLoading(false);
+    }
+  }
 
   return (
     <article
       className={`people-result-card ${
         selected ? "selected" : ""
-      }`}
+      } ${expanded ? "expanded" : ""}`}
     >
+      {/* MAIN PROFILE GRID */}
       <div className="people-result-main">
+
+        {/* =================================
+            LEFT COLUMN: PROFILE IDENTITY
+        ================================= */}
+
         <div className="people-result-identity">
           <label className="people-result-checkbox">
             <input
@@ -450,20 +558,21 @@ function ProfileCard({
                   title="View LinkedIn profile"
                   aria-label="View LinkedIn profile"
                 >
-                  <LinkedInIcon size={16} />
-                  <ExternalLink size={11} />
+                  <LinkedInIcon size={15} />
+                  <span>LinkedIn</span>
+                  <ExternalLink size={10} />
                 </a>
               )}
             </div>
 
             {profileTitle && (
-              <p className="people-result-title">
+              <p className="people-result-title" title={profileTitle}>
                 {profileTitle}
               </p>
             )}
 
             {(profileCompany || profile.department) && (
-              <div className="people-result-company">
+              <div className="people-result-company" title={[profileCompany, profile.department].filter(Boolean).join(" · ")}>
                 {profile.company_logo_url && (
                   <img
                     src={profile.company_logo_url}
@@ -475,10 +584,8 @@ function ProfileCard({
                   />
                 )}
 
-                <span>
-                  {profileCompany}
-                  {profileCompany && profile.department && " · "}
-                  {profile.department}
+                <span className="people-result-company-name">
+                  {profileCompany}{profileCompany && profile.department ? " · " : ""}{profile.department}
                 </span>
               </div>
             )}
@@ -489,10 +596,35 @@ function ProfileCard({
                 <span>{profileLocation}</span>
               </div>
             )}
+
+            {/* SHOW MORE / LESS - LEFT SIDE BELOW LOCATION */}
+
+            {hasMoreDetails && (
+              <button
+                type="button"
+                className="people-more-button"
+                onClick={() => setExpanded((previous) => !previous)}
+                aria-expanded={expanded}
+              >
+                {expanded ? "Show less" : "Show more"}
+
+                <ChevronDown
+                  size={14}
+                  className={expanded ? "rotated" : ""}
+                />
+              </button>
+            )}
           </div>
         </div>
 
+        {/* =================================
+            RIGHT COLUMN: EXPERIENCE & EDUCATION
+        ================================= */}
+
         <div className="people-result-details">
+
+          {/* EXPERIENCE */}
+
           {experience.length > 0 && (
             <div className="people-detail-row">
               <BriefcaseBusiness size={15} />
@@ -528,7 +660,9 @@ function ProfileCard({
                       )}
 
                       {expanded && item.summary && (
-                        <small>{item.summary}</small>
+                        <small className="people-experience-summary">
+                          {item.summary}
+                        </small>
                       )}
                     </div>
                   );
@@ -536,6 +670,8 @@ function ProfileCard({
               </div>
             </div>
           )}
+
+          {/* EDUCATION */}
 
           {education.length > 0 && (
             <div className="people-detail-row">
@@ -577,7 +713,9 @@ function ProfileCard({
                       )}
 
                       {expanded && item.description && (
-                        <small>{item.description}</small>
+                        <small className="people-experience-summary">
+                          {item.description}
+                        </small>
                       )}
                     </div>
                   );
@@ -586,13 +724,15 @@ function ProfileCard({
             </div>
           )}
 
+          {/* PROFILE TAGS */}
+
           {(profile.total_experience !== undefined ||
             profile.decision_maker !== undefined ||
-            profile.company_is_b2b !== undefined) && (
-            <div className="people-extra-detail">
+            profile.company_is_b2b != null) && (
+            <div className="people-extra-detail people-profile-tags">
               {profile.total_experience !== undefined && (
                 <span>
-                  Total experience: {profile.total_experience}
+                  {profile.total_experience} years experience
                 </span>
               )}
 
@@ -604,157 +744,118 @@ function ProfileCard({
                 </span>
               )}
 
-              {profile.company_is_b2b !== undefined &&
-                profile.company_is_b2b !== null && (
-                  <span>
-                    {profile.company_is_b2b
-                      ? "B2B Company"
-                      : "Non-B2B Company"}
-                  </span>
-                )}
+              {profile.company_is_b2b != null && (
+                <span>
+                  {profile.company_is_b2b
+                    ? "B2B Company"
+                    : "Non-B2B Company"}
+                </span>
+              )}
             </div>
-          )}
-
-          {expanded && (
-            <>
-              {profile.headline && (
-                <div className="people-extra-detail">
-                  <strong>Headline:</strong>
-                  <p>{profile.headline}</p>
-                </div>
-              )}
-
-              {profile.summary && (
-                <div className="people-extra-detail">
-                  <strong>About:</strong>
-                  <p>{profile.summary}</p>
-                </div>
-              )}
-
-              {hasSkills && (
-                <div className="people-extra-detail">
-                  <strong>Skills:</strong>
-
-                  <div className="people-skills">
-                    {profile.skills!.map((skill, index) => (
-                      <span key={`${skill}-${index}`}>
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {(profile.job_function || profile.seniority) && (
-                <div className="people-extra-detail">
-                  {profile.job_function && (
-                    <span>{profile.job_function}</span>
-                  )}
-
-                  {profile.seniority && (
-                    <span>{profile.seniority}</span>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
-          {hasMoreDetails && (
-            <button
-              type="button"
-              className="people-more-button"
-              onClick={() => setExpanded((previous) => !previous)}
-              aria-expanded={expanded}
-            >
-              {expanded ? "Show less" : "Show more"}
-
-              <ChevronDown
-                size={14}
-                className={expanded ? "rotated" : ""}
-              />
-            </button>
           )}
         </div>
-      </div>
 
-      <div className="people-result-contact">
-        {hasEmail && (
-          <div className="people-contact-item">
-            <Mail size={15} />
+        {/* =================================
+            EXPANDED CONTENT
+            Starts at the LEFT EDGE of the
+            EXPERIENCE / EDUCATION COLUMN.
+        ================================= */}
 
-            <div className="people-contact-value">
-              {emails.length > 0 ? (
-                <div>
-                  {emails.slice(0, 2).map((email) => (
-                    <p key={email}>{email}</p>
+        {expanded && (
+          <div className="people-expanded-content">
+
+            {profile.headline && (
+              <div className="people-expanded-section">
+                <strong>Headline</strong>
+                <p>{profile.headline}</p>
+              </div>
+            )}
+
+            {/* ABOUT */}
+
+            {profile.summary && (
+              <div className="people-expanded-section people-about-section">
+                <strong>About</strong>
+                <p>{profile.summary}</p>
+              </div>
+            )}
+
+            {/* SKILLS */}
+
+            {hasSkills && (
+              <div className="people-expanded-section">
+                <strong>Skills</strong>
+
+                <div className="people-skills">
+                  {profile.skills!.map((skill, index) => (
+                    <span key={`${skill}-${index}`}>
+                      {skill}
+                    </span>
                   ))}
                 </div>
-              ) : (
-                <span className="contact-available">
-                  Email available
-                </span>
-              )}
-            </div>
+              </div>
+            )}
 
-            {onRevealContact && (
-              <button
-                type="button"
-                className="people-reveal-button"
-                onClick={() =>
-                  onRevealContact(linkedinUrl, "email")
-                }
-                disabled={!linkedinUrl}
-              >
-                View email
-              </button>
+            {/* JOB FUNCTION / SENIORITY */}
+
+            {(profile.job_function || profile.seniority) && (
+              <div className="people-expanded-section people-expanded-tags">
+                {profile.job_function && (
+                  <span>{profile.job_function}</span>
+                )}
+
+                {profile.seniority && (
+                  <span>{profile.seniority}</span>
+                )}
+              </div>
             )}
           </div>
         )}
 
-        {hasPhone && (
-          <div className="people-contact-item">
-            <Phone size={15} />
-
-            <div className="people-contact-value">
-              {phones.length > 0 ? (
-                phones.map((phone) => (
-                  <p key={phone}>{phone}</p>
-                ))
-              ) : (
-                <span className="contact-available">
-                  Phone available
-                </span>
-              )}
-            </div>
-
-            {onRevealContact && (
-              <button
-                type="button"
-                className="people-reveal-button"
-                onClick={() =>
-                  onRevealContact(linkedinUrl, "phone")
-                }
-                disabled={!linkedinUrl}
-              >
-                View phone
-              </button>
-            )}
-          </div>
-        )}
-
-        {!hasEmail && !hasPhone && (
-          <span className="people-no-contact">
-            No contact information available
-          </span>
-        )}
+        <div className="people-result-contact" aria-label="Contact information">
+          {extractedPhones.length > 0 ? (
+            extractedPhones.map((phone) => (
+              <span className="people-contact-result" key={phone}>
+                {phone}<CopyContactButton value={phone} type="phone" />
+              </span>
+            ))
+          ) : (
+            <button type="button" className="people-reveal-button" onClick={handlePhoneExtraction} disabled={phoneLoading || !linkedinUrl || !onRevealContact}>
+              {phoneLoading ? <LoaderCircle size={14} className="people-loading-spinner" style={{ color: "#2563eb" }} /> : <Phone size={14} />}
+              <span style={phoneNotice === "No phone number was found." ? { color: "#dc2626" } : undefined}>
+                {phoneLoading ? "Extracting..." : phoneNotice === "No phone number was found." ? "No phone number found" : phonePending ? "Check phone status" : "Extract Phone Number"}
+              </span>
+            </button>
+          )}
+          {extractedEmails.length === 0 && (
+            <button type="button" className="people-reveal-button" onClick={handleEmailExtraction} disabled={emailLoading || !linkedinUrl || !onRevealContact}>
+              {emailLoading ? <LoaderCircle size={14} className="people-loading-spinner" style={{ color: "#2563eb" }} /> : <Mail size={14} />}
+              <span style={emailNotice === "No email found." ? { color: "#dc2626" } : undefined}>
+                {emailLoading ? "Extracting..." : emailNotice === "No email found." ? "No email found" : emailPending ? "Check email status" : "Extract Email"}
+              </span>
+            </button>
+          )}
+          {phones.map((phone) => (
+            <span className="people-contact-result" key={phone}>
+              {phone}<CopyContactButton value={phone} type="phone" />
+            </span>
+          ))}
+          {displayedEmails.map((email) => (
+            <span className="people-contact-result" key={email}>
+              {email}<CopyContactButton value={email} type="email" />
+            </span>
+          ))}
+          {phoneNotice && phoneNotice !== "No phone number was found." && <span className="people-contact-result" role="status" aria-live="polite">{phoneNotice}</span>}
+          {emailNotice && emailNotice !== "No email found." && <span className="people-contact-result" role="status" aria-live="polite">{emailNotice}</span>}
+        </div>
       </div>
     </article>
   );
 }
 
-// --------------------------------------------------
+// ==================================================
 // MAIN RESULTS COMPONENT
-// --------------------------------------------------
+// ==================================================
 
 export default function PeopleResults({
   data,
@@ -838,7 +939,9 @@ export default function PeopleResults({
       .map(({ linkedinUrl, profile }) => {
         const recordIdentifier =
           linkedinUrl ||
-          (profile.id != null ? `saleshandy:${profile.id}` : "");
+          (profile.id != null
+            ? `saleshandy:${profile.id}`
+            : "");
 
         return {
           record_identifier: recordIdentifier,
@@ -847,8 +950,6 @@ export default function PeopleResults({
         };
       })
       .filter((item) => Boolean(item.record_identifier));
-
-    console.log("Profiles ready to save:", selectedProfileData);
 
     if (selectedProfileData.length > 0) {
       onSaveSelected?.(selectedProfileData);
@@ -886,12 +987,14 @@ export default function PeopleResults({
     onPageChange?.(page);
   }
 
+  // LOADING STATE
+
   if (loading) {
     return (
       <section className="people-results">
         <div className="people-results-state">
           <LoaderCircle
-            size={24}
+            size={25}
             className="people-loading-spinner"
           />
           <p>Searching Saleshandy profiles...</p>
@@ -899,6 +1002,8 @@ export default function PeopleResults({
       </section>
     );
   }
+
+  // EMPTY STATE
 
   if (!data || profiles.length === 0) {
     return (
@@ -918,7 +1023,9 @@ export default function PeopleResults({
 
   return (
     <section className="people-results">
-      {/* Fixed results header */}
+
+      {/* RESULTS HEADER */}
+
       <div className="people-results-summary">
         <div className="people-results-heading">
           <div className="people-results-icon">
@@ -949,7 +1056,8 @@ export default function PeopleResults({
         </div>
       </div>
 
-      {/* Fixed selection toolbar */}
+      {/* SELECTION TOOLBAR */}
+
       <div className="people-results-toolbar">
         <div className="people-results-selection">
           <label className="people-select-all">
@@ -976,19 +1084,20 @@ export default function PeopleResults({
         </div>
 
         <div className="people-results-actions">
+          {onSaveSelected && (
+            <button
+              type="button"
+              className="results-save-button"
+              onClick={handleSaveSelected}
+              disabled={selectedProfiles.length === 0}
+            >
+              <BookmarkPlus size={16} />
+              <span>Save to List</span>
+            </button>
+          )}
+
           {selectedProfiles.length > 0 && (
             <>
-              {onSaveSelected && (
-                <button
-                  type="button"
-                  className="people-save-button"
-                  onClick={handleSaveSelected}
-                >
-                  <Check size={16} />
-                  <span>Save to List</span>
-                </button>
-              )}
-
               {onExportSelected && (
                 <button
                   type="button"
@@ -1003,7 +1112,8 @@ export default function PeopleResults({
         </div>
       </div>
 
-      {/* Independently scrollable profile list */}
+      {/* PROFILE LIST */}
+
       <div className="people-results-list">
         {profiles.map(
           ({ linkedinUrl, profile, selectionKey }) => (
@@ -1020,7 +1130,8 @@ export default function PeopleResults({
         )}
       </div>
 
-      {/* Fixed pagination */}
+      {/* PAGINATION */}
+
       {totalPages > 1 && (
         <div className="people-results-pagination">
           <span>

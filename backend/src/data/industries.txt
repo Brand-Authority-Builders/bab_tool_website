@@ -1,0 +1,491 @@
+Animal Feed Manufacturing
+Dairy
+Dairy Product Manufacturing
+Farming
+Farming, Ranching, Forestry
+Fisheries
+Forestry and Logging
+Fruit and Vegetable Preserves Manufacturing
+Horticulture
+Meat Products Manufacturing
+Ranching
+Ranching and Fisheries
+Seafood Product Manufacturing
+Agricultural Chemical Manufacturing
+Wholesale Raw Farm Products
+Accounting
+Administrative and Support Services
+Advertising Services
+Business Consulting and Services
+Business Intelligence Platforms
+Business Supplies & Equipment
+Collection Agencies
+Design Services
+Events Services
+Executive Search Services
+Facilities Services
+Fundraising
+Graphic Design
+Human Resources
+Human Resources Services
+Industry Associations
+Janitorial Services
+Landscaping Services
+Market Research
+Marketing Services
+Office Administration
+Operations Consulting
+Outsourcing and Offshoring Consulting
+Outsourcing/Offshoring
+Philanthropic Fundraising Services
+Photography
+Printing Services
+Professional Organizations
+Professional Services
+Professional Training and Coaching
+Public Relations and Communications Services
+Staffing and Recruiting
+Strategic Management Services
+Temporary Help Services
+Translation and Localization
+Writing and Editing
+Civic and Social Organizations
+Community Development and Urban Planning
+Community Services
+Conservation Programs
+Emergency and Relief Services
+Housing and Community Development
+Individual and Family Services
+Non-profit Organization Management
+Non-profit Organizations
+Philanthropy
+Political Organizations
+Program Development
+Religious Institutions
+Think Tanks
+Vocational Rehabilitation Services
+Building Construction
+Building Equipment Contractors
+Building Finishing Contractors
+Building Materials
+Building Structure and Exterior Contractors
+Civil Engineering
+Construction Hardware Manufacturing
+Highway, Street, and Bridge Construction
+Nonresidential Building Construction
+Residential Building Construction
+Specialty Trade Contractors
+Subdivision of Land
+Utility System Construction
+Wholesale Building Materials
+Bars, Taverns, and Nightclubs
+Caterers
+Commercial and Industrial Equipment Rental
+Consumer Goods Rental
+Consumer Services
+Cosmetology and Barber Schools
+Death Care Services
+Equipment Rental Services
+Footwear and Leather Goods Repair
+Funeral Services
+Household Services
+Laundry and Drycleaning Services
+Mobile Food Services
+Personal and Laundry Services
+Personal Care Services
+Pet Services
+Repair and Maintenance
+Reupholstery and Furniture Repair
+Vehicle Repair and Maintenance
+Wellness and Fitness Services
+E-learning
+E-Learning Providers
+Education
+Education Administration Programs
+Education Management
+Fine Arts Schools
+Flight Training
+Higher Education
+Language Schools
+Libraries
+Primary and Secondary Education
+Professional Training and Coaching
+Secretarial Schools
+Sports and Recreation Instruction
+Technical and Vocational Training
+Biomass Electric Power Generation
+Climate Data and Analytics
+Climate Technology Product Manufacturing
+Coal Mining
+Electric Power Generation
+Electric Power Transmission, Control, and Distribution
+Energy Technology
+Environmental Quality Programs
+Environmental Services
+Fossil Fuel Electric Power Generation
+Fuel Cell Manufacturing
+Geothermal Electric Power Generation
+Hydroelectric Power Generation
+Natural Gas Distribution
+Natural Gas Extraction
+Nuclear Electric Power Generation
+Oil and Coal Product Manufacturing
+Oil and Gas
+Oil Extraction
+Oil, Gas, and Mining
+Pipeline Transportation
+Renewable Energy Equipment Manufacturing
+Renewable Energy Power Generation
+Renewable Energy Semiconductor Manufacturing
+Renewables & Environment
+Services for Renewable Energy
+Smart Meter Manufacturing
+Solar Electric Power Generation
+Steam and Air-Conditioning Supply
+Utilities
+Utilities Administration
+Waste Collection
+Waste Treatment and Disposal
+Water Supply and Irrigation Systems
+Water, Waste, Steam, and Air Conditioning Services
+Wind Electric Power Generation
+Wholesale Petroleum and Petroleum Products
+Banking
+Blockchain Services
+Capital Markets
+Claims Adjusting, Actuarial Services
+Credit Intermediation
+Economic Programs
+Financial Services
+Funds and Trusts
+Holding Companies
+Investment Advice
+Investment Banking
+Investment Management
+Loan Brokers
+Pension Funds
+Savings Institutions
+Securities and Commodity Exchanges
+Trusts and Estates
+Venture Capital and Private Equity Principals
+Administration of Justice
+Air, Water, and Waste Program Management
+Armed Forces
+Correctional Institutions
+Courts of Law
+Defense & Space
+Executive Offices
+Fire Protection
+Government Administration
+Government Relations
+Government Relations Services
+Housing Programs
+International Affairs
+Law Enforcement
+Legislative Offices
+Military and International Affairs
+Political Organizations
+Public Assistance Programs
+Public Health
+Public Policy
+Public Policy Offices
+Public Safety
+Public Works
+Transportation Programs
+Utilities Administration
+Alternative Medicine
+Ambulance Services
+Biotechnology
+Biotechnology Research
+Chiropractors
+Dentists
+Family Planning Centers
+Health and Human Services
+Health, Wellness & Fitness
+Home Health Care Services
+Hospitals
+Hospitals and Health Care
+Medical and Diagnostic Laboratories
+Medical Device
+Medical Equipment Manufacturing
+Medical Practices
+Mental Health Care
+Nursing Homes and Residential Care Facilities
+Optometrists
+Outpatient Care Centers
+Personal Care Product Manufacturing
+Pharmaceutical Manufacturing
+Physical, Occupational and Speech Therapists
+Physicians
+Public Health
+Services for the Elderly and Disabled
+Veterinary
+Veterinary Services
+Wholesale Drugs and Sundries
+Accommodation and Food Services
+Amusement Parks and Arcades
+Bed-and-Breakfasts, Hostels, Homestays
+Circuses and Magic Shows
+Dance Companies
+Entertainment
+Entertainment Providers
+Food & Beverages
+Food and Beverage Services
+Gambling Facilities and Casinos
+Golf Courses and Country Clubs
+Historical Sites
+Hospitality
+Hotels and Motels
+Leisure, Travel & Tourism
+Museums
+Museums, Historical Sites, and Zoos
+Music
+Musicians
+Performing Arts
+Performing Arts and Spectator Sports
+Racetracks
+Recreational Facilities
+Restaurants
+Skiing Facilities
+Spectator Sports
+Sports Teams and Clubs
+Theater Companies
+Travel Arrangements
+Zoos and Botanical Gardens
+Insurance
+Insurance Agencies and Brokerages
+Insurance and Employee Benefit Funds
+Insurance Carriers
+Administration of Justice
+Alternative Dispute Resolution
+Courts of Law
+Law Enforcement
+Law Practice
+Legal Services
+Freight and Package Transportation
+Import & Export
+International Trade and Development
+Parts Distribution
+Postal Services
+Transportation, Logistics, Supply Chain and Storage
+Warehousing
+Warehousing and Storage
+Wholesale
+Wholesale Alcoholic Beverages
+Wholesale Apparel and Sewing Supplies
+Wholesale Appliances, Electrical, and Electronics
+Wholesale Chemical and Allied Products
+Wholesale Computer Equipment
+Wholesale Food and Beverage
+Wholesale Footwear
+Wholesale Furniture and Home Furnishings
+Wholesale Hardware, Plumbing, Heating Equipment
+Wholesale Import and Export
+Wholesale Luxury Goods and Jewelry
+Wholesale Machinery
+Wholesale Metals and Minerals
+Wholesale Motor Vehicles and Parts
+Wholesale Paper Products
+Wholesale Photography Equipment and Supplies
+Wholesale Recyclable Materials
+Abrasives and Nonmetallic Minerals Manufacturing
+Accessible Hardware Manufacturing
+Alternative Fuel Vehicle Manufacturing
+Apparel Manufacturing
+Appliances, Electrical, and Electronics Manufacturing
+Architectural and Structural Metal Manufacturing
+Artificial Rubber and Synthetic Fiber Manufacturing
+Audio and Video Equipment Manufacturing
+Automation Machinery Manufacturing
+Baked Goods Manufacturing
+Beverage Manufacturing
+Boilers, Tanks, and Shipping Container Manufacturing
+Chemical Manufacturing
+Chemical Raw Materials Manufacturing
+Clay and Refractory Products Manufacturing
+Communications Equipment Manufacturing
+Computer Hardware Manufacturing
+Computers and Electronics Manufacturing
+Consumer Electronics
+Consumer Goods
+Cutlery and Handtool Manufacturing
+Defense and Space Manufacturing
+Electric Lighting Equipment Manufacturing
+Electrical Equipment Manufacturing
+Engines and Power Transmission Equipment Manufacturing
+Fabricated Metal Products
+Fashion Accessories Manufacturing
+Food and Beverage Manufacturing
+Food Production
+Footwear Manufacturing
+Furniture and Home Furnishings Manufacturing
+Glass Product Manufacturing
+Glass, Ceramics and Concrete Manufacturing
+Household and Institutional Furniture Manufacturing
+Household Appliance Manufacturing
+HVAC and Refrigeration Equipment Manufacturing
+Industrial Machinery Manufacturing
+Leather Product Manufacturing
+Machinery Manufacturing
+Magnetic and Optical Media Manufacturing
+Manufacturing
+Mattress and Blinds Manufacturing
+Measuring and Control Instrument Manufacturing
+Metal Valve, Ball, and Roller Manufacturing
+Metalworking Machinery Manufacturing
+Motor Vehicle Manufacturing
+Motor Vehicle Parts Manufacturing
+Office Furniture and Fixtures Manufacturing
+Packaging & Containers
+Packaging and Containers Manufacturing
+Paint, Coating, and Adhesive Manufacturing
+Paper & Forest Products
+Paper and Forest Product Manufacturing
+Plastics and Rubber Product Manufacturing
+Plastics Manufacturing
+Primary Metal Manufacturing
+Railroad Equipment Manufacturing
+Robot Manufacturing
+Rubber Products Manufacturing
+Semiconductor Manufacturing
+Shipbuilding
+Soap and Cleaning Product Manufacturing
+Sporting Goods Manufacturing
+Spring and Wire Product Manufacturing
+Sugar and Confectionery Product Manufacturing
+Textile Manufacturing
+Tobacco Manufacturing
+Transportation Equipment Manufacturing
+Turned Products and Fastener Manufacturing
+Women's Handbag Manufacturing
+Wood Product Manufacturing
+Animation
+Animation and Post-production
+Blogs
+Book and Periodical Publishing
+Book Publishing
+Broadcast Media Production and Distribution
+Business Content
+Cable and Satellite Programming
+Computer Games
+Fine Art
+Internet Marketplace Platforms
+Internet News
+Internet Publishing
+Media and Telecommunications
+Media Production
+Mobile Gaming Apps
+Movies and Sound Recording
+Movies, Videos, and Sound
+Newspaper Publishing
+Online Audio and Video Media
+Online Media
+Periodical Publishing
+Radio and Television Broadcasting
+Sheet Music Publishing
+Social Networking Platforms
+Sound Recording
+Technology, Information and Internet
+Technology, Information and Media
+Coal Mining
+Metal Ore Mining
+Metal Treatments
+Mining
+Nonmetallic Mineral Mining
+Oil, Gas, and Mining
+Primary Metal Manufacturing
+Wholesale Metals and Minerals
+Accessible Architecture and Design
+Architecture and Planning
+Commercial Real Estate
+Interior Design
+Leasing Non-residential Real Estate
+Leasing Residential Real Estate
+Real Estate
+Real Estate Agents and Brokers
+Real Estate and Equipment Rental Services
+Regenerative Design
+Residential Building Construction
+Subdivision of Land
+Surveying and Mapping Services
+Biotechnology Research
+Climate Data and Analytics
+Data Infrastructure and Analytics
+Data Security Software Products
+Defense & Space
+Engineering Services
+Industrial Automation
+Market Research
+Mechanical Or Industrial Engineering
+Nanotechnology Research
+Research
+Research Services
+Robotics Engineering
+Space Research and Technology
+Think Tanks
+Consumer Goods
+Food and Beverage Retail
+Luxury Goods & Jewelry
+Online and Mail Order Retail
+Retail
+Retail Apparel and Fashion
+Retail Appliances, Electrical, and Electronic Equipment
+Retail Art Dealers
+Retail Art Supplies
+Retail Books and Printed News
+Retail Building Materials and Garden Equipment
+Retail Florists
+Retail Furniture and Home Furnishings
+Retail Gasoline
+Retail Groceries
+Retail Health and Personal Care Products
+Retail Luxury Goods and Jewelry
+Retail Motor Vehicles
+Retail Musical Instruments
+Retail Office Equipment
+Retail Office Supplies and Gifts
+Retail Pharmacies
+Retail Recyclable Materials & Used Merchandise
+Sporting Goods
+Blockchain Services
+Computer and Network Security
+Computer Hardware
+Computer Networking
+Computer Networking Products
+Desktop Computing Software Products
+Digital Accessibility Services
+Embedded Software Products
+Information Services
+Information Technology & Services
+IT Services and IT Consulting
+IT System Custom Software Development
+IT System Data Services
+IT System Design Services
+IT System Installation and Disposal
+IT System Operations and Maintenance
+IT System Testing and Evaluation
+IT System Training and Support
+Mobile Computing Software Products
+Semiconductors
+Software Development
+Communications Equipment Manufacturing
+Media and Telecommunications
+Satellite Telecommunications
+Telecommunications
+Telecommunications Carriers
+Telephone Call Centers
+Wireless Services
+Airlines and Aviation
+Aviation & Aerospace
+Aviation and Aerospace Component Manufacturing
+Ground Passenger Transportation
+Interurban and Rural Bus Services
+Maritime
+Maritime Transportation
+Rail Transportation
+School and Employee Bus Services
+Shuttles and Special Needs Transportation Services
+Sightseeing Transportation
+Taxi and Limousine Services
+Truck Transportation
+Urban Transit Services

@@ -35,15 +35,22 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Login and signup pages
-  const isAuthPage =
-    pathname === "/login" || pathname === "/signup";
+  // Auth forms that must remain reachable before a session exists.
+  const isPublicAuthPage = [
+    "/login",
+    "/signup",
+    "/forgot-password",
+    "/reset-password",
+  ].includes(pathname);
+
+  // Send signed-in users away from the sign-in and sign-up forms.
+  const isSignInPage = pathname === "/login" || pathname === "/signup";
 
   // Email verification callback
   const isAuthCallback = pathname === "/auth/confirm";
 
   // Redirect unauthenticated users to login
-  if (!isAuthenticated && !isAuthPage && !isAuthCallback) {
+  if (!isAuthenticated && !isPublicAuthPage && !isAuthCallback) {
     const url = request.nextUrl.clone();
 
     url.pathname = "/login";
@@ -53,7 +60,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Redirect authenticated users away from login/signup
-  if (isAuthenticated && isAuthPage) {
+  if (isAuthenticated && isSignInPage) {
     const url = request.nextUrl.clone();
 
     url.pathname = "/";

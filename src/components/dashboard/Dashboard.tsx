@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import SavedListsView from "@/components/lists/SavedListsView";
 import Sidebar from "@/components/sidebar/Sidebar";
@@ -10,6 +11,7 @@ import FilterSidebar from "@/components/filters/FilterSidebar";
 // import DashboardHeader from "@/components/header/DashboardHeader";
 
 import { createClient } from "@/lib/supabase/client";
+import { startBulkEnrichment } from "@/lib/bulkEnrichment";
 
 import CompanyResults, {
   type CompanySearchResponse,
@@ -25,6 +27,7 @@ import PeopleResults, {
 
 import SavedListsModal, {
   type SavedList,
+  type ContactSaveOption,
 } from "@/components/filters/SavedListsModal";
 
 import type {
@@ -307,6 +310,14 @@ function applyCompanyExclusions(
 // ==========================================
 
 export default function Dashboard() {
+
+  const [creditBalances, setCreditBalances] = useState<{
+  emailCredits: number;
+  phoneCredits: number;
+} | null>(null);
+
+const [creditsLoading, setCreditsLoading] = useState(true);
+const [creditsError, setCreditsError] = useState("");
   // ==========================================
   // NAVIGATION STATE
   // ==========================================
@@ -338,7 +349,9 @@ export default function Dashboard() {
     setWorkspaceId(id);
   }, []);
 
-  const getWorkspaceHeaders = useCallback(async (): Promise<HeadersInit> => {
+  const getWorkspaceHeaders = useCallback(async (
+    refreshSession = false
+  ): Promise<HeadersInit> => {
     if (!workspaceId) {
       throw new Error(
         "Workspace is still initializing. Please try again."
@@ -347,10 +360,10 @@ export default function Dashboard() {
 
     const supabase = createClient();
 
-    const {
-      data: { session },
-      error,
-    } = await supabase.auth.getSession();
+    const { data, error } = refreshSession
+      ? await supabase.auth.refreshSession()
+      : await supabase.auth.getSession();
+    const session = data.session;
 
     if (error || !session?.access_token) {
       throw new Error("Your session has expired. Please sign in again.");
@@ -362,6 +375,240 @@ export default function Dashboard() {
       Authorization: `Bearer ${session.access_token}`,
     };
   }, [workspaceId]);
+
+
+
+
+  const fetchEnrichmentCredits = useCallback(async () => {
+  if (!workspaceId) return;
+
+  setCreditsLoading(true);
+  setCreditsError("");
+
+  try {
+    const response = await fetch(
+      `${getBackendUrl()}/api/enrichment/credits`,
+      {
+        method: "GET",
+        headers: await getWorkspaceHeaders(),
+        cache: "no-store",
+      }
+    );
+
+    const result: unknown = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const message =
+        result &&
+        typeof result === "object" &&
+        "message" in result &&
+        typeof result.message === "string"
+          ? result.message
+          : "Unable to load credits.";
+
+      throw new Error(message);
+    }
+
+    if (
+      !result ||
+      typeof result !== "object" ||
+      !("success" in result) ||
+      result.success !== true ||
+      !("data" in result) ||
+      !result.data ||
+      typeof result.data !== "object"
+    ) {
+      throw new Error("Invalid credits response.");
+    }
+
+    const data = result.data as Record<string, unknown>;
+
+    if (
+      typeof data.emailCredits !== "number" ||
+      !Number.isFinite(data.emailCredits) ||
+      typeof data.phoneCredits !== "number" ||
+      !Number.isFinite(data.phoneCredits)
+    ) {
+      throw new Error("Invalid credit balances received.");
+    }
+
+    setCreditBalances({
+      emailCredits: data.emailCredits,
+      phoneCredits: data.phoneCredits,
+    });
+  } catch (error) {
+    console.error("Error fetching enrichment credits:", error);
+    setCreditBalances(null);
+    setCreditsError(
+      error instanceof Error
+        ? error.message
+        : "Unable to load credits."
+    );
+  } finally {
+    setCreditsLoading(false);
+  }
+}, [workspaceId, getWorkspaceHeaders]);
+
+
+useEffect(() => {
+  if (workspaceId) {
+    void fetchEnrichmentCredits();
+  }
+}, [workspaceId, fetchEnrichmentCredits]);
+
+
+
+
+
+
+  const handleRevealContact = useCallback(async (
+    linkedinUrl: string,
+    type: "email" | "phone",
+    enrichmentId?: string
+  ): Promise<string[] | { pending: true; enrichmentId: string; message?: string; status?: string } | void> => {
+    const logPrefix = type === "phone" ? "[Phone Extraction]" : "[Email Extraction]";
+    if (!linkedinUrl) throw new Error("A LinkedIn profile URL is required.");
+
+    console.info(`${logPrefix} Button-triggered API request:`, {
+      linkedinUrl,
+      checkingExistingEnrichment: Boolean(enrichmentId),
+      enrichmentId,
+    });
+    try {
+      const requestBody = enrichmentId
+        ? { linkedinUrl, enrichmentId }
+        : { linkedinUrl };
+      const response = await fetch(`${getBackendUrl()}/api/enrichment/fetch-${type}`, {
+        method: "POST",
+        headers: await getWorkspaceHeaders(),
+        body: JSON.stringify(requestBody),
+      });
+
+      // Refresh credits only when starting a new enrichment.
+// Do not refresh again when checking an existing enrichment ID.
+if (!enrichmentId) {
+  void fetchEnrichmentCredits();
+}
+      const responseText = await response.text();
+      let result: unknown;
+      try {
+        result = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        result = responseText;
+      }
+
+      console.info(`${logPrefix} API response status:`, response.status, response.statusText);
+      console.info(`${logPrefix} API response data:`, result);
+
+      // if (
+      //   response.status === 202 &&
+      //   result && typeof result === "object" &&
+      //   "enrichmentId" in result && typeof result.enrichmentId === "string"
+      // ) {
+      //   const pendingResult = result as {
+      //     enrichmentId: string;
+      //     status?: string;
+      //     message?: string;
+      //   };
+      //   console.info(`${logPrefix} Enrichment pending:`, {
+      //     enrichmentId: pendingResult.enrichmentId,
+      //     status: pendingResult.status,
+      //   });
+      //   return {
+      //     pending: true,
+      //     enrichmentId: pendingResult.enrichmentId,
+      //     status: pendingResult.status,
+      //     message: pendingResult.message,
+      //   };
+      // }
+
+
+      if (
+  response.status === 202 &&
+  result &&
+  typeof result === "object" &&
+  "enrichmentId" in result &&
+  typeof result.enrichmentId === "string"
+) {
+  const pendingResult = result as {
+    enrichmentId: string;
+    status?: string;
+    message?: string;
+  };
+
+  const currentStatus = pendingResult.status?.toUpperCase();
+
+  // FAILED is a terminal state, not a pending state.
+  if (
+    currentStatus === "FAILED" ||
+    currentStatus === "CANCELED" ||
+    currentStatus === "CANCELLED"
+  ) {
+    console.info(`${logPrefix} Enrichment completed without a result.`, {
+      enrichmentId: pendingResult.enrichmentId,
+      status: currentStatus,
+    });
+
+    return [];
+  }
+
+  console.info(`${logPrefix} Enrichment still processing:`, {
+    enrichmentId: pendingResult.enrichmentId,
+    status: currentStatus,
+  });
+
+  return {
+    pending: true,
+    enrichmentId: pendingResult.enrichmentId,
+    status: currentStatus,
+    message: pendingResult.message,
+  };
+}
+
+
+      if (!response.ok) {
+        const message = result && typeof result === "object" && "message" in result && typeof result.message === "string"
+          ? result.message
+          : `${type === "phone" ? "Phone" : "Email"} extraction failed. Please try again.`;
+        throw new Error(message);
+      }
+      if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) {
+        const message = result && typeof result === "object" && "message" in result && typeof result.message === "string"
+          ? result.message
+          : `The ${type} extraction response was empty or invalid.`;
+        throw new Error(message);
+      }
+
+      // The backend forwards the enrichment provider body as `data` without
+      // reshaping it, so inspect phone-named fields in that provider payload.
+      const responseData = result as Record<string, unknown>;
+      const resultEnrichmentId = typeof responseData.enrichmentId === "string" ? responseData.enrichmentId : undefined;
+      const status = typeof responseData.status === "string" ? responseData.status : undefined;
+      console.info(`${logPrefix} Enrichment ID and status:`, { enrichmentId: resultEnrichmentId, status });
+      console.info(`${logPrefix} Status API profile result:`, {
+        profileMatched: type === "phone" ? responseData.profileRecordFound === true : undefined,
+        message: typeof responseData.message === "string" ? responseData.message : undefined,
+      });
+
+      const contactValues = type === "phone" ? responseData.phoneNumbers : responseData.emails;
+      const extractedValues = Array.isArray(contactValues)
+        ? Array.from(new Set(contactValues
+            .filter((value): value is string => typeof value === "string")
+            .map((value) => value.trim())
+            .filter(Boolean)))
+        : [];
+      console.info(`${logPrefix} Extracted ${type === "phone" ? "phone number(s)" : "email address(es)"}:`, extractedValues);
+      return extractedValues;
+    } catch (error) {
+      console.error(`${logPrefix} API request failed:`, {
+        linkedinUrl,
+        error,
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
+      throw error;
+    }
+  }, [getWorkspaceHeaders, fetchEnrichmentCredits]);
 
   // ==========================================
   // SAVED LISTS STATE
@@ -383,10 +630,20 @@ export default function Dashboard() {
   const [loadingSavedLists, setLoadingSavedLists] = useState(false);
 
   const [savingProfiles, setSavingProfiles] = useState(false);
+  const saveOperationInProgress = useRef(false);
 
   const [savedListsError, setSavedListsError] = useState("");
 
   const [savedMessage, setSavedMessage] = useState("");
+  useEffect(() => {
+  if (!savedMessage) return;
+
+  const timeoutId = setTimeout(() => {
+    setSavedMessage("");
+  }, 4000);
+
+  return () => clearTimeout(timeoutId);
+}, [savedMessage]);
 
   const [selectionResetKey, setSelectionResetKey] = useState(0);
 
@@ -423,11 +680,18 @@ export default function Dashboard() {
     setSavedListsError("");
 
     try {
-      const response = await fetch(`${getBackendUrl()}/api/lists`, {
+      const requestLists = (headers: HeadersInit) => fetch(`${getBackendUrl()}/api/lists`, {
         method: "GET",
-        headers: await getWorkspaceHeaders(),
+        headers,
         cache: "no-store",
       });
+      let response = await requestLists(await getWorkspaceHeaders());
+
+      // A page can remain open until its access token expires. Refresh it once
+      // and retry so opening the save dialog does not fail on a stale token.
+      if (response.status === 401) {
+        response = await requestLists(await getWorkspaceHeaders(true));
+      }
 
       const result = await readApiResponse(response);
 
@@ -497,7 +761,89 @@ export default function Dashboard() {
   // SAVE SELECTED ITEMS TO A LIST
   // ==========================================
 
-  async function saveSelectedItemsToList(listId: string) {
+  async function saveSelectedItemsToList(
+    listId: string,
+    contactOption?: ContactSaveOption
+  ): Promise<ApiResponse> {
+    const emailEnrichmentByProfileId = new Map<
+      string,
+      { enrichmentId: string; status: string }
+    >();
+    const phoneEnrichmentByProfileId = new Map<
+      string,
+      { enrichmentId: string; status: string }
+    >();
+    let bulkEnrichmentNotice = "";
+
+    if (saveType === "people" && (contactOption === "email" || contactOption === "phone" || contactOption === "both")) {
+      const selectedProfiles = selectedProfilesForSave;
+      const enrichmentProfiles = selectedProfiles.map((selected) => ({
+        profileId: selected.record_identifier,
+        linkedinUrl: selected.linkedin_url?.trim() || "",
+      }));
+      if (!enrichmentProfiles.length || enrichmentProfiles.some((profile) => !profile.linkedinUrl)) {
+        throw new Error("Every selected profile must have a LinkedIn URL to enrich contact information.");
+      }
+
+      const headers = await getWorkspaceHeaders();
+      const startBulkEmail = () => startBulkEnrichment(
+        "email", enrichmentProfiles, getBackendUrl(), headers, "[Bulk Email Enrichment]"
+      );
+      const startBulkPhone = () => startBulkEnrichment(
+        "phone", enrichmentProfiles, getBackendUrl(), headers, "[Bulk Phone Enrichment]"
+      );
+
+      if (contactOption === "both") {
+        const [emailResult, phoneResult] = await Promise.allSettled([
+          startBulkEmail(),
+          startBulkPhone(),
+        ]);
+        const outcomes: string[] = [];
+        if (emailResult.status === "fulfilled") {
+          emailResult.value.byProfileId.forEach((value, profileId) => emailEnrichmentByProfileId.set(profileId, value));
+          if (emailEnrichmentByProfileId.size) outcomes.push("Email enrichment started");
+          if (emailResult.value.failedProfileIds.length) outcomes.push("Email not found");
+        } else {
+          outcomes.push("Email not found");
+        }
+        if (phoneResult.status === "fulfilled") {
+          phoneResult.value.byProfileId.forEach((value, profileId) => phoneEnrichmentByProfileId.set(profileId, value));
+          if (phoneEnrichmentByProfileId.size) outcomes.push("Phone enrichment started");
+          if (phoneResult.value.failedProfileIds.length) outcomes.push("Phone number not found");
+        } else {
+          outcomes.push("Phone number not found");
+        }
+        // Refresh credits if either bulk request succeeded.
+  if (
+    emailResult.status === "fulfilled" ||
+    phoneResult.status === "fulfilled"
+  ) {
+    void fetchEnrichmentCredits();
+  }
+        bulkEnrichmentNotice = outcomes.join(". ");
+      } else if (contactOption === "email") {
+  const result = await startBulkEmail();
+
+  result.byProfileId.forEach((value, profileId) =>
+    emailEnrichmentByProfileId.set(profileId, value)
+  );
+
+  if (result.failedProfileIds.length) bulkEnrichmentNotice = "Email not found";
+
+  void fetchEnrichmentCredits();
+} else if (contactOption === "phone") {
+  const result = await startBulkPhone();
+
+  result.byProfileId.forEach((value, profileId) =>
+    phoneEnrichmentByProfileId.set(profileId, value)
+  );
+
+  if (result.failedProfileIds.length) bulkEnrichmentNotice = "Phone number not found";
+
+  void fetchEnrichmentCredits();
+}
+    }
+
     const profiles =
       saveType === "companies"
         ? selectedCompaniesForSave.map((selected) => {
@@ -530,12 +876,82 @@ export default function Dashboard() {
               profile,
             };
           })
-        : selectedProfilesForSave.map((selected) => ({
-  record_type: "person" as const,
-  record_identifier: selected.record_identifier,
-  linkedin_url: selected.linkedin_url,
-  profile: selected.profile as unknown as ProfileRecord,
-}))
+        : selectedProfilesForSave.map((selected) => {
+            const profile: typeof selected.profile & {
+              email_enrichment?: {
+                enrichmentId: string;
+                status: string;
+                linkedinUrl: string;
+                emails: string[];
+                resultFetched: boolean;
+                associationVerified: boolean;
+              };
+              phone_enrichment?: {
+                enrichmentId: string;
+                status: string;
+                linkedinUrl: string;
+                phoneNumbers: string[];
+                resultFetched: boolean;
+                associationVerified: boolean;
+              };
+            } = { ...selected.profile };
+            const includeEmail = contactOption === "email" || contactOption === "both";
+            const includePhone = contactOption === "phone" || contactOption === "both";
+
+            if (profile.contact_availability) {
+              profile.contact_availability = {
+                ...profile.contact_availability,
+                ...(includeEmail ? {} : { personal_email: false, work_email: false }),
+                ...(includePhone ? {} : { phone: false }),
+              };
+            }
+
+            if (profile.contact_info) {
+              profile.contact_info = {
+                ...profile.contact_info,
+                ...(includeEmail ? {} : {
+                  emails: [],
+                  personal_emails: [],
+                  work_emails: [],
+                  work_email_status: {},
+                }),
+                ...(includePhone ? {} : { phones: [] }),
+              };
+            }
+
+            const linkedinUrl = selected.linkedin_url?.trim() || "";
+            const emailTask = emailEnrichmentByProfileId.get(selected.record_identifier);
+            if (emailTask) {
+              profile.linkedin_url = linkedinUrl;
+              profile.email_enrichment = {
+                enrichmentId: emailTask.enrichmentId,
+                status: emailTask.status,
+                linkedinUrl,
+                emails: [],
+                resultFetched: false,
+                associationVerified: false,
+              };
+            }
+            const phoneTask = phoneEnrichmentByProfileId.get(selected.record_identifier);
+            if (phoneTask) {
+              profile.linkedin_url = linkedinUrl;
+              profile.phone_enrichment = {
+                enrichmentId: phoneTask.enrichmentId,
+                status: phoneTask.status,
+                linkedinUrl,
+                phoneNumbers: [],
+                resultFetched: false,
+                associationVerified: false,
+              };
+            }
+
+            return {
+              record_type: "person" as const,
+              record_identifier: selected.record_identifier,
+              linkedin_url: linkedinUrl || selected.linkedin_url,
+              profile: profile as unknown as ProfileRecord,
+            };
+          })
 
     const response = await fetch(
       `${getBackendUrl()}/api/lists/${encodeURIComponent(listId)}/profiles`,
@@ -546,26 +962,43 @@ export default function Dashboard() {
       }
     );
 
-    return readApiResponse(response);
+    const result = await readApiResponse(response);
+    if (saveType === "people" && contactOption === "email") {
+      console.info("[Bulk Email Enrichment] Profiles saved successfully:", {
+        listId,
+        count: profiles.length,
+      });
+    }
+    if (saveType === "people" && contactOption === "phone") {
+      console.info("[Bulk Phone Enrichment] Profiles saved successfully:", {
+        listId,
+        count: profiles.length,
+      });
+    }
+    return { ...result, enrichmentNotice: bulkEnrichmentNotice };
   }
 
   // ==========================================
   // SAVE TO EXISTING LIST
   // ==========================================
 
-  async function handleSaveToExistingList(listId: string) {
+  async function handleSaveToExistingList(
+    listId: string,
+    contactOption?: ContactSaveOption
+  ) {
     const selectedCount =
       saveType === "companies"
         ? selectedCompaniesForSave.length
         : selectedProfilesForSave.length;
 
-    if (!listId || !selectedCount) return;
+    if (!listId || !selectedCount || saveOperationInProgress.current) return;
 
+    saveOperationInProgress.current = true;
     setSavingProfiles(true);
     setSavedListsError("");
 
     try {
-      const result = await saveSelectedItemsToList(listId);
+      const result = await saveSelectedItemsToList(listId, contactOption);
 
       const savedCount =
         result.data?.saved_count ??
@@ -573,6 +1006,9 @@ export default function Dashboard() {
         selectedCount;
 
       const savedType = saveType;
+      const enrichmentNotice = typeof result.enrichmentNotice === "string" && result.enrichmentNotice
+        ? ` ${result.enrichmentNotice}.`
+        : "";
 
       setSaveModalOpen(false);
       setSelectedProfilesForSave([]);
@@ -583,7 +1019,7 @@ export default function Dashboard() {
       setSavedMessage(
         `${savedCount} ${
           savedType === "companies" ? "company" : "profile"
-        }(s) saved successfully.`
+        }(s) saved successfully.${enrichmentNotice}`
       );
 
       await fetchSavedLists();
@@ -594,6 +1030,7 @@ export default function Dashboard() {
           : "Unable to save items to this list."
       );
     } finally {
+      saveOperationInProgress.current = false;
       setSavingProfiles(false);
     }
   }
@@ -602,7 +1039,10 @@ export default function Dashboard() {
   // CREATE NEW LIST AND SAVE SELECTED ITEMS
   // ==========================================
 
-  async function handleCreateListAndSave(name: string) {
+  async function handleCreateListAndSave(
+    name: string,
+    contactOption?: ContactSaveOption
+  ) {
     const trimmedName = name.trim();
 
     const selectedCount =
@@ -610,8 +1050,9 @@ export default function Dashboard() {
         ? selectedCompaniesForSave.length
         : selectedProfilesForSave.length;
 
-    if (!trimmedName || !selectedCount) return;
+    if (!trimmedName || !selectedCount || saveOperationInProgress.current) return;
 
+    saveOperationInProgress.current = true;
     setSavingProfiles(true);
     setSavedListsError("");
 
@@ -656,7 +1097,7 @@ export default function Dashboard() {
         });
       }
 
-      const saveResult = await saveSelectedItemsToList(newListId);
+      const saveResult = await saveSelectedItemsToList(newListId, contactOption);
 
       const savedCount =
         saveResult.data?.saved_count ??
@@ -664,6 +1105,9 @@ export default function Dashboard() {
         selectedCount;
 
       const savedType = saveType;
+      const enrichmentNotice = typeof saveResult.enrichmentNotice === "string" && saveResult.enrichmentNotice
+        ? ` ${saveResult.enrichmentNotice}.`
+        : "";
 
       setSaveModalOpen(false);
       setSelectedProfilesForSave([]);
@@ -674,7 +1118,7 @@ export default function Dashboard() {
       setSavedMessage(
         `${savedCount} ${
           savedType === "companies" ? "company" : "profile"
-        }(s) saved to "${trimmedName}".`
+        }(s) saved to "${trimmedName}".${enrichmentNotice}`
       );
 
       await fetchSavedLists();
@@ -685,6 +1129,7 @@ export default function Dashboard() {
           : "Unable to create the list and save items."
       );
     } finally {
+      saveOperationInProgress.current = false;
       setSavingProfiles(false);
     }
   }
@@ -898,41 +1343,279 @@ export default function Dashboard() {
   // ==========================================
 
   return (
-    <div className="dashboard">
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggle={() =>
-          setSidebarCollapsed((previous) => !previous)
+    <>
+      <style jsx>{`
+        /* Main dashboard layout */
+        .dashboard {
+          display: flex;
+          width: 100%;
+          height: 100vh;
+          min-height: 0;
+          overflow: hidden;
+          background: #ffffff;
         }
-        activeSection={activeSection}
-        onSectionChange={setActiveSection}
-      />
 
-      <main
-        className={`dashboard-main ${
-          activeSection === "lists" ? "dashboard-main-lists" : ""
-        }`}
-      >
-        {activeSection === "search" ? (
-          <>
-            <div
-              className={`filter-wrapper ${
-                filtersCollapsed ? "filters-collapsed" : ""
-              }`}
-            >
-              <FilterSidebar
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                onPeopleResults={handlePeopleResults}
-                onPeopleSearchPayload={handlePeopleSearchPayload}
-                onPeopleExcludeFilters={handlePeopleExcludeFilters}
-                onCompanySearch={handleCompanySearch}
-                onCompanyExcludeFilters={handleCompanyExcludeFilters}
-                companyLoading={companyLoading}
-                companyError={companyError}
-                onClearCompany={clearCompanySearch}
-              />
+        /* Main content area */
+        .dashboard-main {
+          display: flex;
+          flex: 1;
+          min-width: 0;
+          height: 100%;
+          position: relative;
+          overflow: hidden;
+          background: #ffffff;
+        }
 
+        /* Saved lists page */
+        .dashboard-main-lists {
+          display: block;
+          overflow-y: auto;
+        }
+
+        .filter-wrapper {
+  flex: 0 0 300px;
+  width: 300px;
+  min-width: 300px;
+  max-width: 300px;
+
+  height: 100%;
+  min-height: 0;
+
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  transition:
+    width 0.25s ease,
+    min-width 0.25s ease,
+    flex-basis 0.25s ease;
+}
+
+.filter-wrapper.filters-collapsed {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+}
+
+        /* Results section */
+        .results-section {
+          flex: 1;
+          min-width: 0;
+          height: 100%;
+          overflow-x: hidden;
+          overflow-y: auto;
+          position: relative;
+          background: #ffffff;
+        }
+
+        /* Saved lists results */
+        .saved-lists-results {
+          width: 100%;
+          height: 100%;
+          overflow-y: auto;
+        }
+
+        /* People search error */
+        .people-filter-error {
+          margin: 16px;
+          padding: 12px 16px;
+          border: 1px solid #fecaca;
+          border-radius: 8px;
+          background: #fef2f2;
+          color: #b91c1c;
+          font-size: 13px;
+        }
+
+        /* Success notification */
+        .saved-success-message {
+          position: fixed;
+          right: 24px;
+          bottom: 24px;
+          z-index: 1000;
+
+          display: flex;
+          align-items: center;
+          gap: 16px;
+
+          padding: 12px 16px;
+          border: 1px solid #bbf7d0;
+          border-radius: 8px;
+          background: #f0fdf4;
+          color: #166534;
+          font-size: 13px;
+          font-weight: 500;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .saved-success-message button {
+          border: none;
+          background: transparent;
+          color: #166534;
+          font-size: 20px;
+          cursor: pointer;
+          line-height: 1;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 768px) {
+          .filter-wrapper {
+            width: 280px;
+            min-width: 280px;
+            max-width: 280px;
+            flex-basis: 280px;
+          }
+
+          .filter-wrapper.filters-collapsed {
+            width: 0;
+            min-width: 0;
+            max-width: 0;
+            flex-basis: 0;
+          }
+
+          .saved-success-message {
+            right: 12px;
+            bottom: 12px;
+            left: 12px;
+          }
+        }
+
+
+        .credits-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 14px 22px;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.credits-header-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.credits-header-items {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.credits-header-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.credits-header-label {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.credits-header-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.credits-header-divider {
+  height: 24px;
+  width: 1px;
+  background: #e5e7eb;
+}
+
+.credits-header-error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .credits-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .credits-header-items {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+.credits-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.credits-loading-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #e2e8f0;
+  border-top-color: #64748b;
+  border-radius: 50%;
+  animation: credits-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes credits-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+      `}</style>
+
+      <div className="dashboard">
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          onToggle={() =>
+            setSidebarCollapsed((previous) => !previous)
+          }
+          activeSection={activeSection}
+          onSectionChange={setActiveSection}
+        />
+
+        <main
+  className={`dashboard-main ${
+    activeSection === "lists" ? "dashboard-main-lists" : ""
+  } ${filtersCollapsed ? "filters-is-collapsed" : ""}`}
+>
+          {activeSection === "search" ? (
+            <>
+              {/* FILTER SIDEBAR */}
+              <div
+                className={`filter-wrapper ${
+                  filtersCollapsed ? "filters-collapsed" : ""
+                }`}
+              >
+                <FilterSidebar
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  onPeopleResults={handlePeopleResults}
+                  onPeopleSearchPayload={handlePeopleSearchPayload}
+                  onPeopleExcludeFilters={handlePeopleExcludeFilters}
+                  onCompanySearch={handleCompanySearch}
+                  onCompanyExcludeFilters={handleCompanyExcludeFilters}
+                  companyLoading={companyLoading}
+                  companyError={companyError}
+                  onClearCompany={clearCompanySearch}
+                />
+              </div>
+
+              {/* FILTER COLLAPSE / EXPAND BUTTON */}
               <button
                 type="button"
                 className="filter-collapse-toggle"
@@ -946,38 +1629,94 @@ export default function Dashboard() {
                   filtersCollapsed ? "Expand filters" : "Collapse filters"
                 }
               >
-                {filtersCollapsed ? "›" : "‹"}
-              </button>
-            </div>
-
-            <section className="results-section">
-              {activeTab === "People" ? (
-                hasSearched ? (
-                  <>
-                    {peopleError && (
-                      <p
-                        className="people-filter-error"
-                        role="alert"
-                      >
-                        {peopleError}
-                      </p>
-                    )}
-
-                    <PeopleResults
-                      data={peopleResults}
-                      loading={peopleLoading}
-                      onPageChange={handlePeoplePageChange}
-                      onSaveSelected={handleOpenSaveModal}
-                      selectionResetKey={selectionResetKey}
-                    />
-                  </>
+                {filtersCollapsed ? (
+                  <ChevronRight size={18} />
                 ) : (
-                  <PeopleSearchLanding />
-                )
-              ) : (
-                <>
-                  {/* <DashboardHeader /> */}
+                  <ChevronLeft size={18} />
+                )}
+              </button>
 
+              {/* RESULTS */}
+              <section className="results-section">
+
+                {/* Credits Header */}
+<div className="credits-header">
+  <div className="credits-header-title">
+    Available Credits
+  </div>
+
+  <div className="credits-header-items">
+    <div className="credits-header-item">
+      <span className="credits-header-label">
+        Email Credits
+      </span>
+
+      <span className="credits-header-value">
+  {creditsLoading ? (
+    <span className="credits-loading">
+      <span className="credits-loading-spinner" />
+      Loading...
+    </span>
+  ) : creditBalances ? (
+    creditBalances.emailCredits
+  ) : (
+    "--"
+  )}
+</span>
+    </div>
+
+    <div className="credits-header-divider" />
+
+    <div className="credits-header-item">
+      <span className="credits-header-label">
+        Phone Credits
+      </span>
+
+      <span className="credits-header-value">
+  {creditsLoading ? (
+    <span className="credits-loading">
+      <span className="credits-loading-spinner" />
+      Loading...
+    </span>
+  ) : creditBalances ? (
+    creditBalances.phoneCredits
+  ) : (
+    "--"
+  )}
+</span>
+    </div>
+  </div>
+
+  {creditsError && (
+    <span className="credits-header-error">
+      {creditsError}
+    </span>
+  )}
+</div>
+
+
+                {activeTab === "People" ? (
+                  hasSearched ? (
+                    <>
+                      {peopleError && (
+                        <p className="people-filter-error" role="alert">
+                          {peopleError}
+                        </p>
+                      )}
+
+                      <PeopleResults
+                        data={peopleResults}
+                        loading={peopleLoading}
+                        onPageChange={handlePeoplePageChange}
+                        onRevealContact={handleRevealContact}
+                        onSaveSelected={handleOpenSaveModal}
+                        selectionResetKey={selectionResetKey}
+                      />
+                    </>
+                  ) : (
+                    <PeopleSearchLanding />
+                  )
+                ) : (
                   <CompanyResults
                     data={companyHasSearched ? companyResults : null}
                     loading={companyLoading}
@@ -986,63 +1725,66 @@ export default function Dashboard() {
                     onSaveSelected={handleOpenCompanySaveModal}
                     selectionResetKey={selectionResetKey}
                   />
-                </>
-              )}
+                )}
+              </section>
+            </>
+          ) : (
+            /* SAVED LISTS */
+            <section className="results-section saved-lists-results">
+              <SavedListsView
+                lists={savedLists}
+                loading={loadingSavedLists}
+                error={savedListsError}
+                backendUrl={getBackendUrl()}
+                workspaceId={workspaceId}
+                onRefresh={fetchSavedLists}
+              />
             </section>
-          </>
-        ) : (
-          <section className="results-section saved-lists-results">
-            <SavedListsView
-              lists={savedLists}
-              loading={loadingSavedLists}
-              error={savedListsError}
-              backendUrl={getBackendUrl()}
-              workspaceId={workspaceId}
-              onRefresh={fetchSavedLists}
-            />
-          </section>
-        )}
+          )}
 
-        {/* SAVED LISTS SUCCESS MESSAGE */}
-        {savedMessage && (
-          <div
-            role="status"
-            className="saved-success-message"
-          >
-            <span>{savedMessage}</span>
-
-            <button
-              type="button"
-              onClick={() => setSavedMessage("")}
-              aria-label="Dismiss notification"
+          {/* SAVED LISTS SUCCESS MESSAGE */}
+          {savedMessage && (
+            <div
+              role="status"
+              className="saved-success-message"
             >
-              ×
-            </button>
-          </div>
-        )}
+              <span>{savedMessage}</span>
 
-        {/* SAVED LISTS MODAL */}
-        <SavedListsModal
-          open={saveModalOpen}
-          lists={savedLists}
-          selectedCount={
-            saveType === "companies"
-              ? selectedCompaniesForSave.length
-              : selectedProfilesForSave.length
-          }
-          loadingLists={loadingSavedLists}
-          saving={savingProfiles}
-          error={savedListsError}
-          onClose={() => {
-            if (!savingProfiles) {
-              setSaveModalOpen(false);
-              setSavedListsError("");
+              <button
+                type="button"
+                onClick={() => setSavedMessage("")}
+                aria-label="Dismiss notification"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {/* SAVED LISTS MODAL */}
+          <SavedListsModal
+            open={saveModalOpen}
+            lists={savedLists}
+            selectedCount={
+              saveType === "companies"
+                ? selectedCompaniesForSave.length
+                : selectedProfilesForSave.length
             }
-          }}
-          onSaveExisting={handleSaveToExistingList}
-          onCreateAndSave={handleCreateListAndSave}
-        />
-      </main>
-    </div>
+            isCompanySave={saveType === "companies"}
+            loadingLists={loadingSavedLists}
+            saving={savingProfiles}
+            error={savedListsError}
+            onClose={() => {
+              if (!savingProfiles) {
+                setSaveModalOpen(false);
+                setSavedListsError("");
+              }
+            }}
+            onSaveExisting={handleSaveToExistingList}
+            onCreateAndSave={handleCreateListAndSave}
+          />
+        </main>
+      </div>
+    </>
   );
+
 }

@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, FolderPlus, Bookmark, LoaderCircle } from "lucide-react";
+import { X, FolderPlus, Bookmark, LoaderCircle, Mail, Phone, UserRound } from "lucide-react";
 
 export interface SavedList {
   id: string;
@@ -10,22 +9,32 @@ export interface SavedList {
   profile_count?: number;
 }
 
+export type ContactSaveOption = "phone" | "email" | "both";
+
 interface SavedListsModalProps {
   open: boolean;
   lists: SavedList[];
   selectedCount: number;
+  isCompanySave: boolean;
   loadingLists: boolean;
   saving: boolean;
   error: string;
   onClose: () => void;
-  onSaveExisting: (listId: string) => void;
-  onCreateAndSave: (name: string) => void;
+  onSaveExisting: (listId: string, contactOption?: ContactSaveOption) => void;
+  onCreateAndSave: (name: string, contactOption?: ContactSaveOption) => void;
 }
+
+const contactOptions: { value: ContactSaveOption; label: string; description: string; icon: typeof Phone }[] = [
+  { value: "phone", label: "Phone number", description: "Save phone contact details", icon: Phone },
+  { value: "email", label: "Email", description: "Save email contact details", icon: Mail },
+  { value: "both", label: "Phone and email", description: "Save both contact details", icon: UserRound },
+];
 
 export default function SavedListsModal({
   open,
   lists,
   selectedCount,
+  isCompanySave,
   loadingLists,
   saving,
   error,
@@ -36,345 +45,100 @@ export default function SavedListsModal({
   const [mode, setMode] = useState<"existing" | "new">("existing");
   const [selectedListId, setSelectedListId] = useState("");
   const [newListName, setNewListName] = useState("");
+  const [contactOption, setContactOption] = useState<ContactSaveOption | "">("");
 
   useEffect(() => {
     if (open) {
       setMode("existing");
       setSelectedListId("");
       setNewListName("");
+      setContactOption("");
     }
   }, [open]);
 
   if (!open) return null;
 
   function handleSubmit() {
+    if (!isCompanySave && !contactOption) return;
     if (mode === "existing") {
-      if (!selectedListId) return;
-
-      onSaveExisting(selectedListId);
+      if (selectedListId) onSaveExisting(selectedListId, contactOption || undefined);
       return;
     }
-
-    if (!newListName.trim()) return;
-
-    onCreateAndSave(newListName.trim());
+    if (newListName.trim()) onCreateAndSave(newListName.trim(), contactOption || undefined);
   }
 
-  const canSubmit =
-    !saving &&
-    !loadingLists &&
-    (mode === "existing"
-      ? Boolean(selectedListId)
-      : Boolean(newListName.trim()));
+  const hasTarget = mode === "existing" ? Boolean(selectedListId) : Boolean(newListName.trim());
+  const canSubmit = !saving && !loadingLists && hasTarget && (isCompanySave || Boolean(contactOption));
 
   return (
     <div
+      className="saved-list-modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) {
-          onClose();
-        }
-      }}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 20,
-        background: "rgba(15, 23, 42, 0.48)",
+        if (event.target === event.currentTarget && !saving) onClose();
       }}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="saved-list-modal-title"
-        style={{
-          width: "100%",
-          maxWidth: 460,
-          background: "#fff",
-          borderRadius: 16,
-          padding: 24,
-          boxShadow: "0 24px 70px rgba(0,0,0,0.2)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: 16,
-          }}
-        >
-          <div>
-            <h2
-              id="saved-list-modal-title"
-              style={{
-                margin: 0,
-                fontSize: 20,
-                fontWeight: 700,
-                color: "#111827",
-              }}
-            >
-              Save to a list
-            </h2>
-
-            <p
-              style={{
-                margin: "7px 0 0",
-                color: "#6b7280",
-                fontSize: 14,
-              }}
-            >
-              Save {selectedCount} selected{" "}
-              {selectedCount === 1 ? "item" : "items"}.
-            </p>
+      <section className="saved-list-modal" role="dialog" aria-modal="true" aria-labelledby="saved-list-modal-title">
+        <header className="saved-list-modal-header">
+          <div className="saved-list-modal-heading-icon"><Bookmark size={18} /></div>
+          <div className="saved-list-modal-heading">
+            <h2 id="saved-list-modal-title">Save to a list</h2>
+            <p>Save {selectedCount} selected {selectedCount === 1 ? "item" : "items"}.</p>
           </div>
+          <button type="button" className="saved-list-modal-close" onClick={onClose} disabled={saving} aria-label="Close"><X size={19} /></button>
+        </header>
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            aria-label="Close"
-            style={{
-              border: 0,
-              background: "transparent",
-              color: "#6b7280",
-              cursor: saving ? "not-allowed" : "pointer",
-              padding: 4,
-            }}
-          >
-            <X size={20} />
-          </button>
+        <div className="saved-list-modal-tabs" role="tablist" aria-label="List destination">
+          <button type="button" role="tab" aria-selected={mode === "existing"} className={mode === "existing" ? "active" : ""} onClick={() => setMode("existing")} disabled={saving}>Existing list</button>
+          <button type="button" role="tab" aria-selected={mode === "new"} className={mode === "new" ? "active" : ""} onClick={() => setMode("new")} disabled={saving}>Create new list</button>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            marginTop: 24,
-            padding: 4,
-            background: "#f3f4f6",
-            borderRadius: 10,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setMode("existing")}
-            disabled={saving}
-            style={{
-              flex: 1,
-              padding: "10px 12px",
-              border: 0,
-              borderRadius: 8,
-              background: mode === "existing" ? "#fff" : "transparent",
-              color: mode === "existing" ? "#111827" : "#6b7280",
-              fontWeight: 600,
-              cursor: saving ? "not-allowed" : "pointer",
-              boxShadow:
-                mode === "existing"
-                  ? "0 1px 3px rgba(0,0,0,0.08)"
-                  : "none",
-            }}
-          >
-            Existing list
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMode("new")}
-            disabled={saving}
-            style={{
-              flex: 1,
-              padding: "10px 12px",
-              border: 0,
-              borderRadius: 8,
-              background: mode === "new" ? "#fff" : "transparent",
-              color: mode === "new" ? "#111827" : "#6b7280",
-              fontWeight: 600,
-              cursor: saving ? "not-allowed" : "pointer",
-              boxShadow:
-                mode === "new"
-                  ? "0 1px 3px rgba(0,0,0,0.08)"
-                  : "none",
-            }}
-          >
-            Create new list
-          </button>
-        </div>
-
-        <div style={{ marginTop: 22 }}>
+        <div className="saved-list-modal-content">
           {mode === "existing" ? (
             <>
-              <label
-                htmlFor="saved-list-select"
-                style={{
-                  display: "block",
-                  marginBottom: 8,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: "#374151",
-                }}
-              >
-                Choose a list
-              </label>
-
-              {loadingLists ? (
-                <p style={{ color: "#6b7280", fontSize: 14 }}>
-                  Loading your lists...
-                </p>
-              ) : lists.length === 0 ? (
-                <p style={{ color: "#6b7280", fontSize: 14 }}>
-                  You don't have any saved lists yet. Create your first list.
-                </p>
+              <label className="saved-list-modal-label" htmlFor="saved-list-select">Choose a list</label>
+              {loadingLists ? <p className="saved-list-modal-hint">Loading your lists...</p> : lists.length === 0 ? (
+                <p className="saved-list-modal-hint">You don’t have any saved lists yet. Create your first list.</p>
               ) : (
-                <select
-                  id="saved-list-select"
-                  value={selectedListId}
-                  onChange={(event) =>
-                    setSelectedListId(event.target.value)
-                  }
-                  disabled={saving}
-                  style={{
-                    width: "100%",
-                    padding: 12,
-                    border: "1px solid #d1d5db",
-                    borderRadius: 9,
-                    background: "#fff",
-                    color: "#111827",
-                    fontSize: 14,
-                  }}
-                >
+                <select id="saved-list-select" className="saved-list-modal-field" value={selectedListId} onChange={(event) => setSelectedListId(event.target.value)} disabled={saving}>
                   <option value="">Select a list</option>
-
-                  {lists.map((list) => (
-                    <option key={list.id} value={list.id}>
-                      {list.name}
-                      {typeof list.profile_count === "number"
-                        ? ` (${list.profile_count} items)`
-                        : ""}
-                    </option>
-                  ))}
+                  {lists.map((list) => <option key={list.id} value={list.id}>{list.name}{typeof list.profile_count === "number" ? ` (${list.profile_count} items)` : ""}</option>)}
                 </select>
               )}
             </>
           ) : (
             <>
-              <label
-                htmlFor="new-saved-list-name"
-                style={{
-                  display: "block",
-                  marginBottom: 8,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: "#374151",
-                }}
-              >
-                New list name
-              </label>
-
-              <input
-                id="new-saved-list-name"
-                type="text"
-                value={newListName}
-                onChange={(event) =>
-                  setNewListName(event.target.value)
-                }
-                maxLength={150}
-                placeholder="e.g. Marketing Managers"
-                disabled={saving}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && canSubmit) {
-                    handleSubmit();
-                  }
-                }}
-                style={{
-                  width: "100%",
-                  boxSizing: "border-box",
-                  padding: 12,
-                  border: "1px solid #d1d5db",
-                  borderRadius: 9,
-                  fontSize: 14,
-                  color: "#111827",
-                }}
-              />
+              <label className="saved-list-modal-label" htmlFor="new-saved-list-name">New list name</label>
+              <input id="new-saved-list-name" className="saved-list-modal-field" type="text" value={newListName} onChange={(event) => setNewListName(event.target.value)} maxLength={150} placeholder="e.g. Marketing Managers" disabled={saving} onKeyDown={(event) => { if (event.key === "Enter" && canSubmit) handleSubmit(); }} />
             </>
+          )}
+
+          {!isCompanySave && (
+            <fieldset className="saved-list-contact-options" disabled={saving}>
+              <legend>Contact details to include <span>Required</span></legend>
+              <p className="saved-list-modal-hint">Choose what contact information to save with these people.</p>
+              <div className="saved-list-contact-option-list">
+                {contactOptions.map(({ value, label, description, icon: Icon }) => (
+                  <label key={value} className={`saved-list-contact-option${contactOption === value ? " selected" : ""}`}>
+                    <input type="radio" name="saved-list-contact-option" value={value} checked={contactOption === value} onChange={() => setContactOption(value)} />
+                    <span className="saved-list-contact-option-icon"><Icon size={16} /></span>
+                    <span className="saved-list-contact-option-copy"><strong>{label}</strong><small>{description}</small></span>
+                    <span className="saved-list-contact-radio" aria-hidden="true" />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
         </div>
 
-        {error && (
-          <p
-            role="alert"
-            style={{
-              margin: "14px 0 0",
-              color: "#dc2626",
-              fontSize: 13,
-            }}
-          >
-            {error}
-          </p>
-        )}
+        {error && <p className="saved-list-modal-error" role="alert">{error}</p>}
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: 10,
-            marginTop: 26,
-          }}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            style={{
-              padding: "11px 16px",
-              border: "1px solid #d1d5db",
-              borderRadius: 9,
-              background: "#fff",
-              color: "#374151",
-              fontWeight: 600,
-              cursor: saving ? "not-allowed" : "pointer",
-            }}
-          >
-            Cancel
+        <footer className="saved-list-modal-footer">
+          <button type="button" className="saved-list-modal-cancel" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="saved-list-modal-submit" onClick={handleSubmit} disabled={!canSubmit}>
+            {saving ? <><LoaderCircle size={16} className="animate-spin" /> Saving...</> : <>{mode === "new" ? <FolderPlus size={16} /> : <Bookmark size={16} />} Save items</>}
           </button>
-
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "11px 17px",
-              border: 0,
-              borderRadius: 9,
-              background: canSubmit ? "#ff5b4d" : "#fca5a5",
-              color: "#fff",
-              fontWeight: 600,
-              cursor: canSubmit ? "pointer" : "not-allowed",
-            }}
-          >
-            {saving ? (
-              <>
-                <LoaderCircle size={16} className="animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                {mode === "new" ? (
-                  <FolderPlus size={16} />
-                ) : (
-                  <Bookmark size={16} />
-                )}
-                Save items
-              </>
-            )}
-          </button>
-        </div>
+        </footer>
       </section>
     </div>
   );

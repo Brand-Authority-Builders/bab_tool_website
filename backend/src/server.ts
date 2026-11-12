@@ -7,6 +7,7 @@ import peopleRoutes from "./routes/people.routes";
 import companyRoutes from "./routes/company.routes";
 import filtersRoutes from "./routes/filters.routes";
 import listsRoutes from "./routes/lists.routes";
+import enrichmentRoutes from "./routes/enrichment.routes";
 
 dotenv.config();
 
@@ -14,12 +15,17 @@ const app = express();
 
 const PORT = process.env.PORT || 5001;
 
+const configuredFrontendOrigins = [
+  ...(process.env.FRONTEND_URL || "").split(","),
+  ...(process.env.FRONTEND_URLS || "").split(","),
+].map((origin) => origin.trim()).filter(Boolean);
+
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
   "http://127.0.0.1:3000",
   "http://127.0.0.1:3001",
-  process.env.FRONTEND_URL,
+  ...configuredFrontendOrigins,
 ].filter(Boolean) as string[];
 
 app.use(
@@ -55,13 +61,20 @@ app.use("/api/people", peopleRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/filters", filtersRoutes);
 app.use("/api/lists", listsRoutes);
+app.use("/api/enrichment", enrichmentRoutes);
 
-// Local development only.
-// Vercel handles incoming requests through the exported Express app.
-if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`Backend running at http://localhost:${PORT}`);
-  });
-}
+// // Local development only.
+// // Vercel handles incoming requests through the exported Express app.
+// if (!process.env.VERCEL) {
+//   app.listen(PORT, () => {
+//     console.log(`Backend running at http://localhost:${PORT}`);
+//   });
+// }
+
+// export default app;
+
+app.listen(PORT, () => {
+  console.log(`Backend running on port ${PORT}`);
+});
 
 export default app;

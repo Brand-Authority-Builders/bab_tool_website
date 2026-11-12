@@ -76,37 +76,45 @@ export default function SignupPage() {
         <p>Join Brand Authority Builders and access your portal.</p>
 
         <form onSubmit={handleSignup}>
-          <label>Full name</label>
+          <label htmlFor="signup-name">Full name</label>
           <input
+            id="signup-name"
             type="text"
             placeholder="Enter your full name"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
 
-          <label>Email address</label>
+          <label htmlFor="signup-email">Email address</label>
           <input
+            id="signup-email"
             type="email"
             placeholder="Enter your email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="signup-password">Password</label>
           <input
+            id="signup-password"
             type="password"
             placeholder="Create a password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
-          <label>Confirm password</label>
+          <label htmlFor="signup-confirm-password">Confirm password</label>
           <input
+            id="signup-confirm-password"
             type="password"
             placeholder="Confirm your password"
+            autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required

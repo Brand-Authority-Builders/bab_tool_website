@@ -439,6 +439,12 @@ export async function saveProfiles(
       normalizedProfiles.push({
         record_type: recordType,
         record_identifier: recordIdentifier.trim(),
+        linkedin_url:
+          typeof item.linkedin_url === "string"
+            ? item.linkedin_url
+            : typeof item.profile.linkedin_url === "string"
+              ? item.profile.linkedin_url
+              : undefined,
         profile: item.profile,
       });
     }

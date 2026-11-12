@@ -266,11 +266,18 @@ function mapSaleshandyCompany(company: SaleshandyCompany) {
 export async function searchSaleshandyCompanies(
   payload: SaleshandyCompanySearchPayload
 ) {
-  const apiKey = process.env.SALESHANDY_API_KEY;
+  // const apiKey = process.env.SALESHANDY_API_KEY;
 
-  if (!apiKey) {
-    throw new Error("SALESHANDY_API_KEY is not configured");
-  }
+  // if (!apiKey) {
+  //   throw new Error("SALESHANDY_API_KEY is not configured");
+  // }
+
+  // Using the existing ContactOut API token from .env
+const apiKey = process.env.CONTACTOUT_API_TOKEN;
+
+if (!apiKey) {
+  throw new Error("CONTACTOUT_API_TOKEN is not configured");
+}
 
   const response = await fetch(
     SALESHANDY_COMPANY_API_URL,

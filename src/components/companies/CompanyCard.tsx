@@ -10,6 +10,8 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   DollarSign,
+  Mail,
+  Phone,
 } from "lucide-react";
 
 export interface Company {
@@ -120,81 +122,90 @@ export default function CompanyCard({ company }: CompanyCardProps) {
   return (
     <article className="company-card">
       <div className="company-card-main">
-        <div className="company-card-logo">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={`${company.name || "Company"} logo`}
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
-            />
-          ) : (
-            <span>{logoText}</span>
-          )}
-        </div>
-
-        <div className="company-card-content">
-          <div className="company-card-heading">
-            <h3>{company.name || "Unknown company"}</h3>
-
-            <div className="company-card-links">
-              {website && (
-                <a
-                  href={formatExternalUrl(website)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Visit website"
-                  aria-label="Visit company website"
-                >
-                  <ExternalLink size={15} />
-                </a>
-              )}
-
-              {linkedinUrl && (
-                <a
-                  href={formatExternalUrl(linkedinUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="View LinkedIn profile"
-                  aria-label="View LinkedIn company profile"
-                >
-                  <LinkedInIcon />
-                </a>
-              )}
-            </div>
+        <div className="company-card-identity">
+          <div className="company-card-logo">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={`${company.name || "Company"} logo`}
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <span>{logoText}</span>
+            )}
           </div>
 
-          {location && (
-            <div className="company-card-location">
-              <MapPin size={13} />
-              <span>{location}</span>
+          <div className="company-card-content">
+            <div className="company-card-heading">
+              <h3 title={company.name || "Unknown company"}>
+                {company.name || "Unknown company"}
+              </h3>
+
+              <div className="company-card-links">
+                {website && (
+                  <a
+                    href={formatExternalUrl(website)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Visit website"
+                    aria-label="Visit company website"
+                  >
+                    <ExternalLink size={15} />
+                  </a>
+                )}
+
+                {linkedinUrl && (
+                  <a
+                    className="company-card-link-linkedin"
+                    href={formatExternalUrl(linkedinUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="View LinkedIn profile"
+                    aria-label="View LinkedIn company profile"
+                  >
+                    <LinkedInIcon />
+                  </a>
+                )}
+              </div>
             </div>
-          )}
 
-          {description && (
-            <div className="company-card-description">
-              <p>
-                {expanded || !hasLongDescription
-                  ? description
-                  : `${description.slice(0, 160)}...`}
-              </p>
+            {location && (
+              <div className="company-card-location" title={location}>
+                <MapPin size={13} />
+                <span>{location}</span>
+              </div>
+            )}
 
-              {hasLongDescription && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded((value) => !value)}
-                >
-                  {expanded ? "Show less" : "Show more"}
-                  <ChevronDown
-                    size={13}
-                    className={expanded ? "rotated" : ""}
-                  />
-                </button>
-              )}
-            </div>
-          )}
+            {description && (
+              <div className="company-card-description">
+                <p>
+                  {expanded || !hasLongDescription
+                    ? description
+                    : `${description.slice(0, 160)}...`}
+                </p>
 
+                {hasLongDescription && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((value) => !value)}
+                    aria-expanded={expanded}
+                  >
+                    {expanded ? "Show less" : "Show more"}
+                    <ChevronDown
+                      size={13}
+                      className={expanded ? "rotated" : ""}
+                    />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="company-card-info">
           <div className="company-card-details">
             {company.industry && (
               <span>
@@ -240,6 +251,27 @@ export default function CompanyCard({ company }: CompanyCardProps) {
                 )}
               </div>
             )}
+        </div>
+
+        <div className="company-card-contact" aria-label="Company contact actions">
+          <button
+            type="button"
+            className="company-contact-button"
+            disabled
+            title="Contact extraction is not available for company results"
+          >
+            <Phone size={14} />
+            Extract Phone Number
+          </button>
+          <button
+            type="button"
+            className="company-contact-button"
+            disabled
+            title="Contact extraction is not available for company results"
+          >
+            <Mail size={14} />
+            Extract Email
+          </button>
         </div>
       </div>
     </article>
