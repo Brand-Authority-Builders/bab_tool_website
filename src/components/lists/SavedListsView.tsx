@@ -14,7 +14,6 @@ import {
   UserRound,
   Building2,
   RefreshCw,
-  LoaderCircle,
   Search,
   ExternalLink,
   MapPin,
@@ -26,6 +25,7 @@ import {
   Phone,
   ChevronDown,
 } from "lucide-react";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 // ==========================================
 // TYPES
@@ -1885,8 +1885,7 @@ export default function SavedListsView({
         <ErrorMessage />
         {loadingProfiles ? (
           <div className="bab-lv-state">
-            <LoaderCircle className="bab-lv-spinner" size={26} />
-            <p>Loading saved records...</p>
+            <BlueCircleLoader size={20} label="Loading saved records" />
           </div>
         ) : profileError ? (
           <div className="bab-lv-error" role="alert">
@@ -1966,7 +1965,7 @@ export default function SavedListsView({
                 )}
                 {startingEnrichment && (
                   <span className="bab-lv-enrichment-starting">
-                    <LoaderCircle size={14} className="bab-lv-spinner" /> Starting…
+                    <BlueCircleLoader size={12} label="Starting enrichment" />
                   </span>
                 )}
               </div>
@@ -1982,18 +1981,9 @@ export default function SavedListsView({
                   onClick={handleDeleteSelected}
                   disabled={selectedCount === 0 || deletingSelected || startingEnrichment}
                 >
-                  {deletingSelected ? (
-                    <LoaderCircle
-                      size={16}
-                      className="bab-lv-spinner"
-                    />
-                  ) : (
-                    <Trash2 size={16} />
-                  )}
-
                   {deletingSelected
-                    ? "Deleting..."
-                    : `Delete selected${selectedCount ? ` (${selectedCount})` : ""}`}
+                    ? <BlueCircleLoader size={14} label="Deleting selected records" />
+                    : <><Trash2 size={16} />Delete selected{selectedCount ? ` (${selectedCount})` : ""}</>}
                 </button>
               </div>
             </div>
@@ -2098,10 +2088,7 @@ export default function SavedListsView({
                       title="Remove from list"
                     >
                       {isDeleting ? (
-                        <LoaderCircle
-                          size={17}
-                          className="bab-lv-spinner"
-                        />
+                        <BlueCircleLoader size={14} label="Removing record" />
                       ) : (
                         <X size={17} />
                       )}
@@ -2159,7 +2146,7 @@ export default function SavedListsView({
                       )}
                     </div>
 
-                    {!isCompany && (profile.email_enrichment?.enrichmentId || savedEmailStates[recordId]?.state === "not_found") && (() => {
+                    {/* {!isCompany && (profile.email_enrichment?.enrichmentId || savedEmailStates[recordId]?.state === "not_found") && (() => {
                       const emailState = savedEmailStates[recordId || ""] || {
                         state: "loading" as const,
                         emails: [],
@@ -2168,9 +2155,9 @@ export default function SavedListsView({
                         <aside className="bab-lv-contact-info" aria-live="polite">
                           <span className="bab-lv-contact-label"><Mail size={13} /> Email</span>
                           {emailState.state === "loading" && (
-                            <span className="bab-lv-contact-muted"><LoaderCircle size={13} className="bab-lv-spinner" /> Fetching email…</span>
+                          <span className="bab-lv-contact-muted"><BlueCircleLoader size={11} label="Fetching email" /></span>
                           )}
-                          {emailState.state === "pending" && <span className="bab-lv-contact-muted"><LoaderCircle size={13} className="bab-lv-spinner" /> Fetching email…</span>}
+                          {emailState.state === "pending" && <span className="bab-lv-contact-muted"><BlueCircleLoader size={11} label="Fetching email" /></span>}
                           {emailState.state === "not_found" && <span className="bab-lv-contact-muted">Email not found</span>}
                           {emailState.emails.map((email) => (
                             <span key={email} className="bab-lv-contact-value">
@@ -2191,7 +2178,7 @@ export default function SavedListsView({
                         <aside className="bab-lv-contact-info bab-lv-phone-info" aria-live="polite">
                           <span className="bab-lv-contact-label"><Phone size={13} /> Phone</span>
                           {(phoneState.state === "loading" || phoneState.state === "pending") && (
-                            <span className="bab-lv-contact-muted"><LoaderCircle size={13} className="bab-lv-spinner" /> Fetching phone…</span>
+                            <span className="bab-lv-contact-muted"><BlueCircleLoader size={11} label="Fetching phone" /></span>
                           )}
                           {phoneState.state === "not_found" && <span className="bab-lv-contact-muted">Phone number not found</span>}
                           {phoneState.phoneNumbers.map((phoneNumber) => (
@@ -2202,7 +2189,176 @@ export default function SavedListsView({
                           ))}
                         </aside>
                       );
-                    })()}
+                    })()} */}
+
+                    {!isCompany &&
+  (() => {
+    const emailState = savedEmailStates[recordId || ""] || {
+      state: "loading" as const,
+      emails: [],
+    };
+
+    const phoneState = savedPhoneStates[recordId || ""] || {
+      state: "loading" as const,
+      phoneNumbers: [],
+    };
+
+    const contactInfo = profile.contact_info || {};
+
+    // Include contacts saved directly by CSV upload.
+    // Also include contacts retrieved through existing enrichment.
+    const emails = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(contactInfo.emails)
+            ? contactInfo.emails
+            : []),
+          ...(Array.isArray(contactInfo.personal_emails)
+            ? contactInfo.personal_emails
+            : []),
+          ...(Array.isArray(contactInfo.work_emails)
+            ? contactInfo.work_emails
+            : []),
+          ...(emailState.emails || []),
+        ]
+          .filter(
+            (value): value is string =>
+              typeof value === "string" && value.trim().length > 0
+          )
+          .map((value) => value.trim())
+      )
+    );
+
+    const phones = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(contactInfo.phones)
+            ? contactInfo.phones
+            : []),
+          ...(phoneState.phoneNumbers || []),
+        ]
+          .filter(
+            (value): value is string =>
+              typeof value === "string" && value.trim().length > 0
+          )
+          .map((value) => value.trim())
+      )
+    );
+
+    const hasEmailEnrichment = Boolean(
+      profile.email_enrichment?.enrichmentId
+    );
+
+    const hasPhoneEnrichment = Boolean(
+      profile.phone_enrichment?.enrichmentId
+    );
+
+    const showEmailLoading =
+      emails.length === 0 &&
+      hasEmailEnrichment &&
+      (emailState.state === "loading" ||
+        emailState.state === "pending");
+
+    const showPhoneLoading =
+      phones.length === 0 &&
+      hasPhoneEnrichment &&
+      (phoneState.state === "loading" ||
+        phoneState.state === "pending");
+
+    const showEmailNotFound =
+      emails.length === 0 &&
+      hasEmailEnrichment &&
+      emailState.state === "not_found";
+
+    const showPhoneNotFound =
+      phones.length === 0 &&
+      hasPhoneEnrichment &&
+      phoneState.state === "not_found";
+
+    const hasContacts =
+      emails.length > 0 ||
+      phones.length > 0 ||
+      showEmailLoading ||
+      showPhoneLoading ||
+      showEmailNotFound ||
+      showPhoneNotFound;
+
+    if (!hasContacts) return null;
+
+    return (
+      <aside className="bab-lv-contact-info" aria-live="polite">
+        <span className="bab-lv-contact-label">
+          <Mail size={13} />
+          Email
+        </span>
+
+        {emails.map((email) => (
+          <span key={`email-${email}`} className="bab-lv-contact-value">
+            <a
+              href={`mailto:${email}`}
+              className="bab-lv-contact-email"
+            >
+              {email}
+            </a>
+
+            <CopyContactButton value={email} type="email" />
+          </span>
+        ))}
+
+        {showEmailLoading && (
+          <span className="bab-lv-contact-muted">
+            <BlueCircleLoader size={11} label="Fetching email" />
+          </span>
+        )}
+
+        {showEmailNotFound && (
+          <span className="bab-lv-contact-muted">
+            Email not found
+          </span>
+        )}
+
+        {phones.length > 0 && (
+          <>
+            <span className="bab-lv-contact-label">
+              <Phone size={13} />
+              Phone
+            </span>
+
+            {phones.map((phoneNumber) => (
+              <span
+                key={`phone-${phoneNumber}`}
+                className="bab-lv-contact-value"
+              >
+                <a
+                  href={`tel:${phoneNumber}`}
+                  className="bab-lv-contact-email"
+                >
+                  {phoneNumber}
+                </a>
+
+                <CopyContactButton
+                  value={phoneNumber}
+                  type="phone"
+                />
+              </span>
+            ))}
+          </>
+        )}
+
+        {showPhoneLoading && (
+          <span className="bab-lv-contact-muted">
+            <BlueCircleLoader size={11} label="Fetching phone" />
+          </span>
+        )}
+
+        {showPhoneNotFound && (
+          <span className="bab-lv-contact-muted">
+            Phone number not found
+          </span>
+        )}
+      </aside>
+    );
+  })()}
                   </article>
                 );
               })}
@@ -2247,8 +2403,7 @@ export default function SavedListsView({
 
       {loading ? (
         <div className="bab-lv-state">
-          <LoaderCircle className="bab-lv-spinner" size={26} />
-          <p>Loading your lists...</p>
+          <BlueCircleLoader size={20} label="Loading saved lists" />
         </div>
       ) : error ? (
         <div className="bab-lv-error" role="alert">
@@ -2381,10 +2536,7 @@ export default function SavedListsView({
                           )}
                         >
                           {downloadingListId === list.id ? (
-                            <LoaderCircle
-                              size={19}
-                              className="bab-lv-spinner"
-                            />
+                            <BlueCircleLoader size={15} label="Downloading list" />
                           ) : (
                             <Download size={19} />
                           )}
@@ -2403,10 +2555,7 @@ export default function SavedListsView({
                           )}
                         >
                           {deletingListId === list.id ? (
-                            <LoaderCircle
-                              size={18}
-                              className="bab-lv-spinner"
-                            />
+                            <BlueCircleLoader size={14} label="Deleting list" />
                           ) : (
                             <Trash2 size={17} />
                           )}
@@ -3309,16 +3458,6 @@ const styles = `
     line-height: 1.6;
   }
 
-  .bab-lv-spinner {
-    animation: bab-lv-spin 1s linear infinite;
-  }
-
-  @keyframes bab-lv-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   /* =====================================
      ERROR
   ===================================== */
@@ -3420,6 +3559,183 @@ const styles = `
 
     .bab-lv-detail-heading {
       align-items: flex-start;
+    }
+  }
+
+  /* Clearer type hierarchy and calmer table styling */
+  .bab-lv-page {
+    color: #172033;
+  }
+
+  .bab-lv-heading {
+    margin-bottom: 22px;
+    align-items: flex-start;
+  }
+
+  .bab-lv-heading h1 {
+    color: #172033;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    line-height: 1.2;
+  }
+
+  .bab-lv-heading p {
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .bab-lv-refresh {
+    height: 40px;
+    padding: 0 14px;
+    border-color: #d7dee8;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .bab-lv-refresh:hover:not(:disabled) {
+    border-color: #aebbd0;
+    background: #f8fafc;
+  }
+
+  .bab-lv-table-wrapper {
+    border-color: #dfe5ed;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
+  }
+
+  .bab-lv-table thead {
+    background: #f8fafc;
+  }
+
+  .bab-lv-table th {
+    height: 48px;
+    color: #526176;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    border-bottom-color: #e5eaf1;
+  }
+
+  .bab-lv-table-row {
+    height: 68px;
+  }
+
+  .bab-lv-table-row:hover {
+    background: #f8fafc;
+  }
+
+  .bab-lv-table td {
+    height: 68px;
+    color: #475569;
+    font-size: 14px;
+    border-bottom-color: #edf1f5;
+  }
+
+  .bab-lv-list-name-button {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .bab-lv-list-name-button:hover {
+    color: #1d4ed8;
+  }
+
+  .bab-lv-profile-count,
+  .bab-lv-date {
+    color: #526176;
+    font-size: 14px;
+  }
+
+  .bab-lv-profile-count {
+    font-weight: 600;
+  }
+
+  .bab-lv-sharing {
+    min-height: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+  }
+
+  .bab-lv-download,
+  .bab-lv-delete-list {
+    width: 34px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+  }
+
+  .bab-lv-download:hover:not(:disabled) {
+    border-color: #dbeafe;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .bab-lv-delete-list:hover:not(:disabled) {
+    border-color: #fee2e2;
+    background: #fef2f2;
+  }
+
+  .bab-lv-profile-card {
+    border-color: #dfe5ed;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
+  }
+
+  .bab-lv-profile-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgb(15 23 42 / 6%);
+  }
+
+  .bab-lv-record-title h3 {
+    color: #172033;
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .bab-lv-profile-info > p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .bab-lv-contact-info {
+    color: #334155;
+    font-size: 13px;
+  }
+
+  .bab-lv-empty,
+  .bab-lv-state {
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #64748b;
+  }
+
+  .bab-lv-empty h3 {
+    color: #172033;
+    font-size: 19px;
+    font-weight: 650;
+  }
+
+  .bab-lv-empty p {
+    max-width: 480px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 600px) {
+    .bab-lv-heading h1 {
+      font-size: 24px;
     }
   }
 `;

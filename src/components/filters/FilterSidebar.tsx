@@ -1,6 +1,12 @@
 
 "use client";
 
+// import PeopleFilters, {
+//   type PeopleSearchPayload,
+//   type PeopleExcludeFilters,
+// } from "./PeopleFilters";
+
+// import PeopleFilters from "./PeopleFilters";
 import PeopleFilters, {
   type PeopleSearchPayload,
   type PeopleExcludeFilters,
@@ -19,6 +25,8 @@ interface FilterSidebarProps {
 
   onPeopleResults: (data: PeopleSearchResponse) => void;
   onPeopleSearchPayload: (payload: PeopleSearchPayload) => void;
+  onPeopleSearchError: (code: string | null) => void;
+  onPeopleSearchFailure: (message: string, code?: string) => void;
   onPeopleExcludeFilters: (filters: PeopleExcludeFilters) => void;
 
   onCompanySearch: (payload: CompanySearchPayload) => void;
@@ -27,6 +35,9 @@ interface FilterSidebarProps {
   companyLoading: boolean;
   companyError: string;
   onClearCompany: () => void;
+  restoredPeoplePayload?: PeopleSearchPayload | null;
+  restoredCompanyPayload?: CompanySearchPayload | null;
+  restorationKey?: number;
 }
 
 export default function FilterSidebar({
@@ -34,12 +45,17 @@ export default function FilterSidebar({
   onTabChange,
   onPeopleResults,
   onPeopleSearchPayload,
+  onPeopleSearchError,
+  onPeopleSearchFailure,
   onPeopleExcludeFilters,
   onCompanySearch,
   onCompanyExcludeFilters,
   companyLoading,
   companyError,
   onClearCompany,
+  restoredPeoplePayload,
+  restoredCompanyPayload,
+  restorationKey,
 }: FilterSidebarProps) {
   return (
     <>
@@ -188,7 +204,11 @@ export default function FilterSidebar({
               <PeopleFilters
                 onResults={onPeopleResults}
                 onSearchPayload={onPeopleSearchPayload}
+                onSearchError={onPeopleSearchError}
+                onSearchFailure={onPeopleSearchFailure}
                 onExcludeFilters={onPeopleExcludeFilters}
+                restoredPayload={restoredPeoplePayload}
+                restorationKey={restorationKey}
               />
             ) : (
               <CompanyFilters
@@ -197,6 +217,8 @@ export default function FilterSidebar({
                 onClear={onClearCompany}
                 loading={companyLoading}
                 error={companyError}
+                restoredPayload={restoredCompanyPayload}
+                restorationKey={restorationKey}
               />
             )}
           </div>

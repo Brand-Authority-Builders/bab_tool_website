@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
+import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LogoutButton() {
@@ -37,7 +39,8 @@ export default function LogoutButton() {
       onClick={handleLogout}
       disabled={isLoggingOut}
     >
-      {isLoggingOut ? "Signing out..." : "Logout"}
+      <LogOut size={17} aria-hidden="true" />
+      {isLoggingOut ? <BlueCircleLoader size={13} label="Signing out" /> : <span>Logout</span>}
     </button>
   );
 }

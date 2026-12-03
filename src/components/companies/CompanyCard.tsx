@@ -12,12 +12,19 @@ import {
   DollarSign,
   Mail,
   Phone,
+  UserRound,
 } from "lucide-react";
 
 export interface Company {
+  // Blitz identifiers
   id?: number;
+  linkedin_id?: number | string;
+  linkedin_url?: string;
+
+  // Basic information
   name?: string;
-  address?: string; // Add this
+  about?: string | null;
+  specialties?: string[] | null;
 
   // Links
   url?: string;
@@ -25,29 +32,40 @@ export interface Company {
   email_domain?: string;
   website?: string;
 
-  // Description
-  overview?: string;
-  description?: string;
-
   // Company details
   type?: string;
-  size?: number;
+  size?: string | number;
   employees?: number;
+  employees_on_linkedin?: number;
   country?: string;
   revenue?: number;
-  founded_at?: number;
+  revenue_range?: string | null;
+  founded_at?: number | null;
+  founded_year?: number | null;
   industry?: string;
+
+  // Headquarters
   headquarter?: string;
   location?: string;
+  address?: string;
+
+  hq?: {
+    city?: string | null;
+    state?: string | null;
+    country_code?: string | null;
+    country_name?: string | null;
+    region?: string | null;
+    continent?: string | null;
+  } | null;
 
   // Logo
   logo_url?: string;
   logo?: string;
 
-  specialties?: string[];
+  // Additional information
+  followers?: number | null;
   technologies?: string[];
   locations?: string[];
-  followers?: number;
 
   funding?: {
     total_funding_usd?: number;
@@ -55,10 +73,33 @@ export interface Company {
     latest_date?: string;
     number_of_funding_rounds?: number;
   };
+
+  [key: string]: unknown;
 }
+
+export type CompanyContactExtractionResult =
+  | string[]
+  | {
+      pending: true;
+      enrichmentId: string;
+      message?: string;
+      status?: string;
+    }
+  | void;
+
+export type CompanyContactExtractor = (
+  linkedinUrl: string,
+  type: "email" | "phone",
+  enrichmentId?: string
+) =>
+  | Promise<CompanyContactExtractionResult>
+  | CompanyContactExtractionResult;
 
 interface CompanyCardProps {
   company: Company;
+  emailCredits: number | null;
+  phoneCredits: number | null;
+  onRevealContact?: CompanyContactExtractor;
 }
 
 function formatRevenue(value?: number) {
@@ -93,20 +134,80 @@ function LinkedInIcon() {
   );
 }
 
-export default function CompanyCard({ company }: CompanyCardProps) {
+export default function CompanyCard({
+  company,
+  emailCredits,
+  phoneCredits,
+  onRevealContact,
+}: CompanyCardProps) {
   const [expanded, setExpanded] = useState(false);
 
-  const description =
-    company.overview || company.description || "";
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [phoneLoading, setPhoneLoading] = useState(false);
+
+  const [extractedEmails, setExtractedEmails] = useState<string[]>([]);
+  const [extractedPhones, setExtractedPhones] = useState<string[]>([]);
+
+  const [pendingEmailEnrichmentId, setPendingEmailEnrichmentId] = useState("");
+  const [pendingPhoneEnrichmentId, setPendingPhoneEnrichmentId] = useState("");
+
+  const [emailNotice, setEmailNotice] = useState("");
+  const [phoneNotice, setPhoneNotice] = useState("");
+
+  // Blitz description
+  const description = [
+  company.about,
+  company.overview,
+  company.description,
+].find(
+  (value): value is string =>
+    typeof value === "string" && value.trim().length > 0
+) ?? "";
+const hasLongDescription = description.length > 160;
+
+  // Blitz headquarters
+  const blitzLocation = [
+    company.hq?.city,
+    company.hq?.state,
+    company.hq?.country_name,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   const location =
+    blitzLocation ||
     company.headquarter ||
     company.location ||
     company.address ||
-    company.country;
+    company.country ||
+    "";
 
-  const website = company.website;
-  const linkedinUrl = company.url;
+  const website = company.website || company.domain || "";
+
+  const linkedinUrl =
+    company.linkedin_url ||
+    company.url ||
+    "";
+
+  const employeeCount =
+    company.employees_on_linkedin ??
+    company.employees ??
+    undefined;
+
+  const employeeRange =
+    typeof company.size === "string"
+      ? company.size
+      : undefined;
+
+  const revenueRange = company.revenue_range;
+
+  const foundedYear =
+    company.founded_year ??
+    company.founded_at;
+
+  const specialties = Array.isArray(company.specialties)
+    ? company.specialties
+    : [];
 
   const logoText =
     company.logo && !company.logo.startsWith("http")
@@ -115,9 +216,98 @@ export default function CompanyCard({ company }: CompanyCardProps) {
 
   const logoUrl =
     company.logo_url ||
-    (company.logo?.startsWith("http") ? company.logo : undefined);
+    (company.logo?.startsWith("http")
+      ? company.logo
+      : undefined);
 
-  const hasLongDescription = description.length > 160;
+    async function handleEmailExtraction() {
+    if (!linkedinUrl || !onRevealContact || emailLoading) return;
+
+    setEmailLoading(true);
+    setEmailNotice("");
+
+    try {
+      let result = await onRevealContact(
+        linkedinUrl,
+        "email",
+        pendingEmailEnrichmentId || undefined
+      );
+
+      while (
+        result &&
+        !Array.isArray(result) &&
+        "pending" in result &&
+        result.pending
+      ) {
+        const enrichmentId = result.enrichmentId;
+
+        setPendingEmailEnrichmentId(enrichmentId);
+
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        result = await onRevealContact(
+          linkedinUrl,
+          "email",
+          enrichmentId
+        );
+      }
+
+      setPendingEmailEnrichmentId("");
+
+      if (Array.isArray(result) && result.length > 0) {
+        setExtractedEmails(result);
+      } else {
+        setEmailNotice("No email found.");
+      }
+    } catch (error) {
+      setEmailNotice(
+        error instanceof Error ? error.message : "Email extraction failed."
+      );
+    } finally {
+      setEmailLoading(false);
+    }
+  }
+
+  async function handlePhoneExtraction() {
+    if (!linkedinUrl || !onRevealContact || phoneLoading) return;
+
+    setPhoneLoading(true);
+    setPhoneNotice("");
+
+    try {
+      const result = await onRevealContact(
+        linkedinUrl,
+        "phone",
+        pendingPhoneEnrichmentId || undefined
+      );
+
+      if (
+        result &&
+        !Array.isArray(result) &&
+        "pending" in result &&
+        result.pending
+      ) {
+        setPendingPhoneEnrichmentId(result.enrichmentId);
+        setPhoneNotice("Phone extraction is still processing.");
+        return;
+      }
+
+      setPendingPhoneEnrichmentId("");
+
+      if (Array.isArray(result) && result.length > 0) {
+        setExtractedPhones(result);
+      } else {
+        setPhoneNotice("No phone number found.");
+      }
+    } catch (error) {
+      setPhoneNotice(
+        error instanceof Error ? error.message : "Phone extraction failed."
+      );
+    } finally {
+      setPhoneLoading(false);
+    }
+  }
+      
 
   return (
     <article className="company-card">
@@ -173,7 +363,10 @@ export default function CompanyCard({ company }: CompanyCardProps) {
             </div>
 
             {location && (
-              <div className="company-card-location" title={location}>
+              <div
+                className="company-card-location"
+                title={location}
+              >
                 <MapPin size={13} />
                 <span>{location}</span>
               </div>
@@ -190,7 +383,9 @@ export default function CompanyCard({ company }: CompanyCardProps) {
                 {hasLongDescription && (
                   <button
                     type="button"
-                    onClick={() => setExpanded((value) => !value)}
+                    onClick={() =>
+                      setExpanded((value) => !value)
+                    }
                     aria-expanded={expanded}
                   >
                     {expanded ? "Show less" : "Show more"}
@@ -214,65 +409,169 @@ export default function CompanyCard({ company }: CompanyCardProps) {
               </span>
             )}
 
-            {(company.employees !== undefined ||
-              company.size !== undefined) && (
+            {employeeRange && (
               <span>
                 <Users size={13} />
-                {(company.employees ?? company.size)?.toLocaleString()} employees
+                {employeeRange} employees
               </span>
             )}
 
-            {company.revenue !== undefined && (
+            {!employeeRange && employeeCount !== undefined && (
+              <span>
+                <Users size={13} />
+                {employeeCount.toLocaleString("en-US")} employees
+              </span>
+            )}
+
+            {revenueRange && (
+              <span>
+                <DollarSign size={13} />
+                {revenueRange}
+              </span>
+            )}
+
+            {!revenueRange && company.revenue !== undefined && (
               <span>
                 <DollarSign size={13} />
                 {formatRevenue(company.revenue)}
               </span>
             )}
 
-            {company.founded_at && (
+            {foundedYear && (
               <span>
                 <CalendarDays size={13} />
-                Founded {company.founded_at}
+                Founded {foundedYear}
               </span>
             )}
+
+            {company.followers !== undefined &&
+              company.followers !== null && (
+                <span>
+                  <UserRound size={13} />
+                  {company.followers.toLocaleString("en-US")} followers
+                </span>
+              )}
           </div>
 
-          {company.technologies &&
-            company.technologies.length > 0 && (
-              <div className="company-card-technologies">
-                {company.technologies.slice(0, 5).map((technology) => (
-                  <span key={technology}>{technology}</span>
-                ))}
+          {specialties.length > 0 && (
+            <div className="company-card-technologies">
+              {specialties.slice(0, 5).map((specialty, index) => (
+                <span key={`${specialty}-${index}`}>
+                  {specialty}
+                </span>
+              ))}
 
-                {company.technologies.length > 5 && (
-                  <span className="company-more-technologies">
-                    +{company.technologies.length - 5}
-                  </span>
-                )}
-              </div>
-            )}
+              {specialties.length > 5 && (
+                <span className="company-more-technologies">
+                  +{specialties.length - 5}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="company-card-contact" aria-label="Company contact actions">
-          <button
-            type="button"
-            className="company-contact-button"
-            disabled
-            title="Contact extraction is not available for company results"
-          >
+        <div
+  className="company-card-contact"
+  aria-label="Company contact actions"
+>
+  {extractedPhones.length > 0 ? (
+    extractedPhones.map((phone) => (
+      <span className="company-contact-button" key={phone}>
+        <Phone size={14} />
+        {phone}
+      </span>
+    ))
+  ) : (
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+      <button
+        type="button"
+        className="company-contact-button"
+        onClick={handlePhoneExtraction}
+        disabled={
+          phoneLoading ||
+          !linkedinUrl ||
+          !onRevealContact ||
+          (phoneCredits !== null &&
+            phoneCredits <= 0 &&
+            !pendingPhoneEnrichmentId)
+        }
+      >
+        {phoneLoading ? (
+          "Checking..."
+        ) : (
+          <>
             <Phone size={14} />
-            Extract Phone Number
-          </button>
-          <button
-            type="button"
-            className="company-contact-button"
-            disabled
-            title="Contact extraction is not available for company results"
-          >
+            {pendingPhoneEnrichmentId
+              ? "Check Phone Status"
+              : "Extract Phone Number"}
+          </>
+        )}
+      </button>
+
+      {phoneCredits !== null &&
+        phoneCredits <= 0 &&
+        !pendingPhoneEnrichmentId && (
+          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+            Not enough phone credits
+          </small>
+        )}
+
+      {phoneNotice && (
+        <small style={{ color: "#dc2626", fontSize: "11px" }}>
+          {phoneNotice}
+        </small>
+      )}
+    </div>
+  )}
+
+  {extractedEmails.length > 0 ? (
+    extractedEmails.map((email) => (
+      <span className="company-contact-button" key={email}>
+        <Mail size={14} />
+        {email}
+      </span>
+    ))
+  ) : (
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+      <button
+        type="button"
+        className="company-contact-button"
+        onClick={handleEmailExtraction}
+        disabled={
+          emailLoading ||
+          !linkedinUrl ||
+          !onRevealContact ||
+          (emailCredits !== null &&
+            emailCredits <= 0 &&
+            !pendingEmailEnrichmentId)
+        }
+      >
+        {emailLoading ? (
+          "Checking..."
+        ) : (
+          <>
             <Mail size={14} />
             Extract Email
-          </button>
-        </div>
+          </>
+        )}
+      </button>
+
+      {emailCredits !== null &&
+        emailCredits <= 0 &&
+        !pendingEmailEnrichmentId && (
+          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+            Not enough email credits
+          </small>
+        )}
+
+      {emailNotice && (
+        <small style={{ color: "#dc2626", fontSize: "11px" }}>
+          {emailNotice}
+        </small>
+      )}
+    </div>
+  )}
+</div>
       </div>
     </article>
   );

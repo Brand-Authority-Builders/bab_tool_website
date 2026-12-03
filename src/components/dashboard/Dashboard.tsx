@@ -4,7 +4,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+
 import SavedListsView from "@/components/lists/SavedListsView";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 import Sidebar from "@/components/sidebar/Sidebar";
 import FilterSidebar from "@/components/filters/FilterSidebar";
 
@@ -23,6 +25,7 @@ import PeopleSearchLanding from "@/components/people/PeopleSearchLanding";
 import PeopleResults, {
   type PeopleSearchResponse,
   type SelectedPeopleProfile,
+  type BulkCreditEligibility,
 } from "@/components/filters/PeopleResults";
 
 import SavedListsModal, {
@@ -47,10 +50,12 @@ import type {
 type ProfileRecord = Record<string, unknown>;
 
 type ActiveSection = "search" | "lists";
+interface CreditBalances { emailCredits: number; phoneCredits: number; }
 
 interface ApiResponse {
   success?: boolean;
   message?: string;
+  code?: string;
   data?: any;
   [key: string]: any;
 }
@@ -59,6 +64,62 @@ function getBackendUrl() {
   return (
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
   ).replace(/\/+$/, "");
+}
+
+function encodeSearchPayload(payload: unknown): string {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+
+  let binary = "";
+
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function decodeSearchPayload(encoded: string): unknown {
+  const base64 = encoded
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const padded = base64.padEnd(
+    Math.ceil(base64.length / 4) * 4,
+    "="
+  );
+
+  const binary = atob(padded);
+
+  const bytes = Uint8Array.from(
+    binary,
+    (character) => character.charCodeAt(0)
+  );
+
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function updateSearchUrl(
+  searchType: "people" | "companies",
+  payload: unknown | null
+) {
+  const url = new URL(window.location.href);
+
+  if (!payload) {
+    url.searchParams.delete("search");
+    url.searchParams.delete("filters");
+  } else {
+    url.searchParams.set("search", searchType);
+    url.searchParams.set(
+      "filters",
+      encodeSearchPayload(payload)
+    );
+  }
+
+  window.history.replaceState({}, "", url.toString());
 }
 
 // ==========================================
@@ -93,217 +154,7 @@ function normalize(value: unknown): string {
 // COMPANY EXCLUSION HELPERS
 // ==========================================
 
-function getCompanyValues(
-  company: ProfileRecord,
-  filterKey: string
-): string[] {
-  const values: Record<string, unknown[]> = {
-    name: [company.name],
-    domain: [company.domain],
-    size: [company.size],
-    location: [
-      company.location,
-      company.country,
-      company.headquarter,
-    ],
-    industry: [company.industry],
-    technologies: Array.isArray(company.technologies)
-      ? company.technologies
-      : [],
-  };
 
-  return (values[filterKey] ?? [])
-    .map(normalize)
-    .filter(Boolean);
-}
-
-function parseRevenue(value: unknown): number | null {
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? value : null;
-  }
-
-  if (typeof value !== "string" || !value.trim()) return null;
-
-  const cleaned = value
-    .replace(/,/g, "")
-    .replace(/usd/gi, "")
-    .replace(/[$€£]/g, "")
-    .trim()
-    .toLowerCase();
-
-  const match = cleaned.match(/^(-?\d+(?:\.\d+)?)\s*([kmb])?$/);
-
-  if (!match) return null;
-
-  const amount = Number(match[1]);
-
-  if (!Number.isFinite(amount)) return null;
-
-  const multiplier =
-    match[2] === "k"
-      ? 1_000
-      : match[2] === "m"
-        ? 1_000_000
-        : match[2] === "b"
-          ? 1_000_000_000
-          : 1;
-
-  return amount * multiplier;
-}
-
-function parseSelectedRange(
-  selectedValue: string
-): { min: number; max: number } | null {
-  const parts = selectedValue.split(":");
-
-  if (parts.length !== 2) return null;
-
-  const min = parts[0].trim()
-    ? Number(parts[0])
-    : Number.NEGATIVE_INFINITY;
-
-  const max = parts[1].trim()
-    ? Number(parts[1])
-    : Number.POSITIVE_INFINITY;
-
-  if (Number.isNaN(min) || Number.isNaN(max) || min > max) {
-    return null;
-  }
-
-  return { min, max };
-}
-
-function matchesRevenueExclusion(
-  company: ProfileRecord,
-  selectedValues: string[]
-): boolean {
-  const revenue = parseRevenue(company.revenue);
-
-  if (revenue === null) return false;
-
-  return selectedValues.some((selectedValue) => {
-    const range = parseSelectedRange(selectedValue);
-
-    return !!range && revenue >= range.min && revenue <= range.max;
-  });
-}
-
-function matchesFoundedYearExclusion(
-  company: ProfileRecord,
-  selectedValues: string[]
-): boolean {
-  const foundedValue = company.founded_at;
-
-  if (foundedValue === null || foundedValue === undefined) {
-    return false;
-  }
-
-  const yearMatch = String(foundedValue).match(/\b(19|20)\d{2}\b/);
-
-  if (!yearMatch) return false;
-
-  const foundedYear = Number(yearMatch[0]);
-
-  return selectedValues.some((selectedValue) => {
-    const range = parseSelectedRange(selectedValue);
-
-    return (
-      !!range &&
-      foundedYear >= range.min &&
-      foundedYear <= range.max
-    );
-  });
-}
-
-function matchesHeadquarterExclusion(
-  company: ProfileRecord
-): boolean {
-  const headquarter = company.headquarter;
-
-  if (typeof headquarter === "boolean") return headquarter;
-
-  if (headquarter && typeof headquarter === "object") {
-    const record = headquarter as ProfileRecord;
-
-    const explicitFlag =
-      record.is_headquarter ?? record.isHeadquarter;
-
-    if (typeof explicitFlag === "boolean") return explicitFlag;
-  }
-
-  return false;
-}
-
-function matchesCompanyExclusion(
-  company: ProfileRecord,
-  filterKey: string,
-  selectedValues: string[]
-): boolean {
-  if (!Array.isArray(selectedValues) || !selectedValues.length) {
-    return false;
-  }
-
-  if (filterKey === "revenue") {
-    return matchesRevenueExclusion(company, selectedValues);
-  }
-
-  if (filterKey === "founded_at") {
-    return matchesFoundedYearExclusion(company, selectedValues);
-  }
-
-  if (filterKey === "hq_only") {
-    return (
-      selectedValues.includes("true") &&
-      matchesHeadquarterExclusion(company)
-    );
-  }
-
-  const companyValues = getCompanyValues(company, filterKey);
-
-  if (!companyValues.length) return false;
-
-  const normalizedSelections = selectedValues
-    .map(normalize)
-    .filter(Boolean);
-
-  return normalizedSelections.some((selectedValue) =>
-    companyValues.some((companyValue) =>
-      companyValue.includes(selectedValue)
-    )
-  );
-}
-
-function applyCompanyExclusions(
-  data: CompanySearchResponse,
-  exclusions: CompanyExcludeFilters
-): CompanySearchResponse {
-  if (
-    !Array.isArray(data.companies) ||
-    Object.keys(exclusions).length === 0
-  ) {
-    return data;
-  }
-
-  const filteredCompanies = data.companies.filter((company) => {
-    if (!company || typeof company !== "object") return true;
-
-    const companyRecord = company as unknown as ProfileRecord;
-
-    return !Object.entries(exclusions).some(
-      ([filterKey, selectedValues]) =>
-        matchesCompanyExclusion(
-          companyRecord,
-          filterKey,
-          selectedValues
-        )
-    );
-  });
-
-  return {
-    ...data,
-    companies: filteredCompanies,
-  };
-}
 
 // ==========================================
 // DASHBOARD COMPONENT
@@ -311,10 +162,7 @@ function applyCompanyExclusions(
 
 export default function Dashboard() {
 
-  const [creditBalances, setCreditBalances] = useState<{
-  emailCredits: number;
-  phoneCredits: number;
-} | null>(null);
+  const [creditBalances, setCreditBalances] = useState<CreditBalances | null>(null);
 
 const [creditsLoading, setCreditsLoading] = useState(true);
 const [creditsError, setCreditsError] = useState("");
@@ -322,12 +170,21 @@ const [creditsError, setCreditsError] = useState("");
   // NAVIGATION STATE
   // ==========================================
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const [filtersCollapsed, setFiltersCollapsed] = useState(false);
 
   const [activeSection, setActiveSection] =
     useState<ActiveSection>("search");
+
+  useEffect(() => {
+    const requestedSection = new URLSearchParams(
+      window.location.search
+    ).get("section");
+    if (requestedSection === "search" || requestedSection === "lists") {
+      setActiveSection(requestedSection);
+    }
+  }, []);
 
   const [activeTab, setActiveTab] =
     useState<"People" | "Companies">("People");
@@ -379,8 +236,8 @@ const [creditsError, setCreditsError] = useState("");
 
 
 
-  const fetchEnrichmentCredits = useCallback(async () => {
-  if (!workspaceId) return;
+  const fetchEnrichmentCredits = useCallback(async (): Promise<CreditBalances> => {
+  if (!workspaceId) throw new Error("Workspace is still initializing. Please try again.");
 
   setCreditsLoading(true);
   setCreditsError("");
@@ -391,6 +248,7 @@ const [creditsError, setCreditsError] = useState("");
       {
         method: "GET",
         headers: await getWorkspaceHeaders(),
+
         cache: "no-store",
       }
     );
@@ -432,27 +290,38 @@ const [creditsError, setCreditsError] = useState("");
       throw new Error("Invalid credit balances received.");
     }
 
-    setCreditBalances({
+    const balances = {
       emailCredits: data.emailCredits,
       phoneCredits: data.phoneCredits,
-    });
+    };
+    setCreditBalances(balances);
+    return balances;
   } catch (error) {
     console.error("Error fetching enrichment credits:", error);
     setCreditBalances(null);
-    setCreditsError(
-      error instanceof Error
+    const message = error instanceof Error
         ? error.message
-        : "Unable to load credits."
-    );
+        : "Unable to load credits.";
+    setCreditsError(message);
+    throw new Error(message);
   } finally {
     setCreditsLoading(false);
   }
 }, [workspaceId, getWorkspaceHeaders]);
 
+  const validateBulkSelectionCredits = useCallback(async (requestedCount: number): Promise<BulkCreditEligibility> => {
+    const balances = await fetchEnrichmentCredits();
+    return {
+      canSaveEmail: balances.emailCredits >= requestedCount,
+      canSavePhone: balances.phoneCredits >= requestedCount,
+      requestedCount,
+    };
+  }, [fetchEnrichmentCredits]);
+
 
 useEffect(() => {
   if (workspaceId) {
-    void fetchEnrichmentCredits();
+    void fetchEnrichmentCredits().catch(() => undefined);
   }
 }, [workspaceId, fetchEnrichmentCredits]);
 
@@ -481,13 +350,14 @@ useEffect(() => {
       const response = await fetch(`${getBackendUrl()}/api/enrichment/fetch-${type}`, {
         method: "POST",
         headers: await getWorkspaceHeaders(),
+
         body: JSON.stringify(requestBody),
       });
 
       // Refresh credits only when starting a new enrichment.
 // Do not refresh again when checking an existing enrichment ID.
 if (!enrichmentId) {
-  void fetchEnrichmentCredits();
+  void fetchEnrichmentCredits().catch(() => undefined);
 }
       const responseText = await response.text();
       let result: unknown;
@@ -567,11 +437,33 @@ if (!enrichmentId) {
 
 
       if (!response.ok) {
-        const message = result && typeof result === "object" && "message" in result && typeof result.message === "string"
-          ? result.message
-          : `${type === "phone" ? "Phone" : "Email"} extraction failed. Please try again.`;
-        throw new Error(message);
-      }
+  // Handle insufficient credits
+  if (response.status === 402) {
+    throw new Error(
+      type === "email"
+        ? "Not enough email credits. Please purchase additional credits to continue."
+        : "Not enough phone credits. Please purchase additional credits to continue."
+    );
+  }
+
+  const responseData =
+  result && typeof result === "object"
+    ? (result as Record<string, unknown>)
+    : {};
+
+const message =
+  typeof responseData.message === "string"
+    ? responseData.message
+    : `${type === "phone" ? "Phone" : "Email"} extraction failed. Please try again.`;
+
+const error = new Error(message) as Error & { code?: string };
+
+if (typeof responseData.code === "string") {
+  error.code = responseData.code;
+}
+
+throw error;
+}
       if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) {
         const message = result && typeof result === "object" && "message" in result && typeof result.message === "string"
           ? result.message
@@ -615,6 +507,7 @@ if (!enrichmentId) {
   // ==========================================
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [bulkSaveEligibility, setBulkSaveEligibility] = useState<BulkCreditEligibility | null>(null);
 
   const [selectedProfilesForSave, setSelectedProfilesForSave] =
     useState<SelectedPeopleProfile[]>([]);
@@ -660,11 +553,16 @@ if (!enrichmentId) {
     const result = await response.json().catch(() => ({}));
 
     if (!response.ok || result.success === false) {
-      throw new Error(
-        result.message ||
-          `Request failed with status ${response.status}.`
-      );
-    }
+  const message =
+    result.data?.message ||
+    result.data?.errors?.[0]?.message ||
+    result.message ||
+    `Request failed with status ${response.status}.`;
+
+  const error = new Error(message) as Error & { code?: string };
+  error.code = result.code;
+  throw error;
+}
 
     return result;
   }
@@ -728,12 +626,13 @@ if (!enrichmentId) {
   // ==========================================
 
   async function handleOpenSaveModal(
-    profiles: SelectedPeopleProfile[]
+    profiles: SelectedPeopleProfile[], eligibility?: BulkCreditEligibility
   ) {
     if (!profiles.length) return;
 
     setSelectedCompaniesForSave([]);
     setSelectedProfilesForSave(profiles);
+    setBulkSaveEligibility(eligibility ?? null);
     setSaveType("people");
     setSavedListsError("");
     setSavedMessage("");
@@ -743,12 +642,13 @@ if (!enrichmentId) {
   }
 
   async function handleOpenCompanySaveModal(
-    companies: SelectedCompany[]
+    companies: SelectedCompany[], eligibility?: BulkCreditEligibility
   ) {
     if (!companies.length) return;
 
     setSelectedProfilesForSave([]);
     setSelectedCompaniesForSave(companies);
+    setBulkSaveEligibility(eligibility ?? null);
     setSaveType("companies");
     setSavedListsError("");
     setSavedMessage("");
@@ -818,7 +718,7 @@ if (!enrichmentId) {
     emailResult.status === "fulfilled" ||
     phoneResult.status === "fulfilled"
   ) {
-    void fetchEnrichmentCredits();
+        void fetchEnrichmentCredits().catch(() => undefined);
   }
         bulkEnrichmentNotice = outcomes.join(". ");
       } else if (contactOption === "email") {
@@ -830,7 +730,7 @@ if (!enrichmentId) {
 
   if (result.failedProfileIds.length) bulkEnrichmentNotice = "Email not found";
 
-  void fetchEnrichmentCredits();
+  void fetchEnrichmentCredits().catch(() => undefined);
 } else if (contactOption === "phone") {
   const result = await startBulkPhone();
 
@@ -840,7 +740,7 @@ if (!enrichmentId) {
 
   if (result.failedProfileIds.length) bulkEnrichmentNotice = "Phone number not found";
 
-  void fetchEnrichmentCredits();
+  void fetchEnrichmentCredits().catch(() => undefined);
 }
     }
 
@@ -1011,6 +911,7 @@ if (!enrichmentId) {
         : "";
 
       setSaveModalOpen(false);
+      setBulkSaveEligibility(null);
       setSelectedProfilesForSave([]);
       setSelectedCompaniesForSave([]);
       setPendingCreatedList(null);
@@ -1110,6 +1011,7 @@ if (!enrichmentId) {
         : "";
 
       setSaveModalOpen(false);
+      setBulkSaveEligibility(null);
       setSelectedProfilesForSave([]);
       setSelectedCompaniesForSave([]);
       setPendingCreatedList(null);
@@ -1149,6 +1051,11 @@ if (!enrichmentId) {
   const [peopleLoading, setPeopleLoading] = useState(false);
 
   const [peopleError, setPeopleError] = useState("");
+  const [peopleFreeSearchLimitExceeded, setPeopleFreeSearchLimitExceeded] =
+    useState(false);
+  const [restoredPeoplePayload, setRestoredPeoplePayload] = useState<PeopleSearchPayload | null>(null);
+  const [restoredCompanyPayload, setRestoredCompanyPayload] = useState<CompanySearchPayload | null>(null);
+  const [restorationKey, setRestorationKey] = useState(0);
 
   // ADDED: Store People exclusion filters
   const peopleExcludeFiltersRef = useRef<PeopleExcludeFilters>({});
@@ -1163,77 +1070,191 @@ if (!enrichmentId) {
     setHasSearched(true);
     setPeopleLoading(false);
     setPeopleError("");
+    setPeopleFreeSearchLimitExceeded(false);
   }
 
   function handlePeopleSearchPayload(
-    payload: PeopleSearchPayload
-  ) {
-    setPeoplePayload(payload);
+  payload: PeopleSearchPayload
+) {
+  updateSearchUrl(
+  Object.keys(payload).length > 0 ? "people" : "people",
+  Object.keys(payload).length > 0 ? payload : null
+);
+  setSelectedProfilesForSave([]);
+  setSelectedCompaniesForSave([]);
+  setBulkSaveEligibility(null);
+  setSelectionResetKey((previous) => previous + 1);
+  setPeoplePayload(payload);
+  setPeopleResults(null);
+  setPeopleError("");
+  setPeopleFreeSearchLimitExceeded(false);
+  setPeopleLoading(true);
+  setHasSearched(true);
+}
+
+  function handlePeopleSearchError(code: string | null) {
+    setPeopleFreeSearchLimitExceeded(
+      code === "FREE_SEARCH_LIMIT_EXCEEDED"
+    );
+  }
+
+  function handlePeopleSearchFailure(message: string, code?: string) {
+    setPeopleError(message);
+    setPeopleResults(null);
+    setPeopleLoading(false);
+    setHasSearched(true);
+    if (code) setPeopleFreeSearchLimitExceeded(code === "FREE_SEARCH_LIMIT_EXCEEDED");
   }
 
   // ==========================================
   // PEOPLE SEARCH API - SALESHANDY
   // ==========================================
 
+  
   async function searchPeople(
-    payload: PeopleSearchPayload,
-    page: number
-  ) {
-    setPeopleLoading(true);
-    setPeopleError("");
-
-    try {
-      const response = await fetch(
-        `${getBackendUrl()}/api/people/search`,
-        {
-          method: "POST",
-          headers: await getWorkspaceHeaders(),
-          body: JSON.stringify({
-            ...payload,
-            page,
-          }),
-        }
-      );
-
-      const result = await readApiResponse(response);
-
-      console.log("Saleshandy People Search API response:", result);
-
-      const saleshandyData = result.data ?? result;
-
-      if (
-        !saleshandyData ||
-        !saleshandyData.payload ||
-        !Array.isArray(saleshandyData.payload.people)
-      ) {
-        console.error("Unexpected Saleshandy response:", saleshandyData);
-
-        throw new Error(
-          "The API response did not contain valid Saleshandy people results."
-        );
-      }
-
-      setPeopleResults(saleshandyData as PeopleSearchResponse);
-      setPeoplePayload(payload);
-      setHasSearched(true);
-    } catch (error) {
-      setPeopleError(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while searching people."
-      );
-
-      console.error("Saleshandy people search error:", error);
-    } finally {
-      setPeopleLoading(false);
-    }
+  payload: PeopleSearchPayload,
+  cursor: string | null
+) {
+  if (cursor === null) {
+    setSelectedProfilesForSave([]);
+    setSelectedCompaniesForSave([]);
+    setBulkSaveEligibility(null);
+    setSelectionResetKey((previous) => previous + 1);
   }
+  setPeopleLoading(true);
+  setPeopleError("");
+  setPeopleFreeSearchLimitExceeded(false);
+  setPeopleResults(null);
+  setPeoplePayload(payload);
+  setHasSearched(true);
 
-  function handlePeoplePageChange(page: number) {
+  try {
+    const peopleFilters = (payload.people ?? {}) as {
+  include_active_jobs?: boolean;
+  include_past_jobs?: boolean;
+};
+
+const includeActive = peopleFilters.include_active_jobs === true;
+const includePast = peopleFilters.include_past_jobs === true;
+
+    const safePayload = {
+      ...payload,
+      people: {
+        ...peopleFilters,
+        ...(!includeActive && !includePast
+          ? { include_active_jobs: true }
+          : {}),
+      },
+      max_results: payload.max_results ?? 25,
+      cursor,
+    };
+
+    console.log("BLITZ PEOPLE PAGINATION REQUEST:", safePayload);
+
+    const response = await fetch(
+      `${getBackendUrl()}/api/people/search`,
+      {
+        method: "POST",
+        headers: await getWorkspaceHeaders(),
+
+
+        body: JSON.stringify(safePayload),
+      }
+    );
+
+    const result = await readApiResponse(response);
+
+    console.log("BLITZ PEOPLE PAGINATION RESPONSE:", result);
+
+    const blitzData = result.data ?? result;
+
+    if (!Array.isArray(blitzData.results)) {
+      console.error("Unexpected Blitz response:", result);
+
+      throw new Error(
+        "The API response did not contain valid Blitz people results."
+      );
+    }
+
+    setPeopleResults(result as PeopleSearchResponse);
+    setPeoplePayload(payload);
+    setHasSearched(true);
+
+  } catch (error) {
+    const code = error instanceof Error ? (error as Error & { code?: string }).code : undefined;
+    setPeopleResults(null);
+    setHasSearched(true);
+    setPeopleFreeSearchLimitExceeded(code === "FREE_SEARCH_LIMIT_EXCEEDED");
+    setPeopleError(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong while searching people."
+    );
+
+    console.error("Blitz people search error:", error);
+
+  } finally {
+    setPeopleLoading(false);
+  }
+}
+
+  function handlePeoplePageChange(cursor: string | null) {
     if (!peoplePayload) return;
 
-    searchPeople(peoplePayload, page);
+    searchPeople(peoplePayload, cursor);
   }
+
+  async function fetchPeopleProfilesByLimit(
+  maxResults: number
+): Promise<PeopleSearchResponse> {
+  if (!peoplePayload) {
+    throw new Error("Please perform a people search first.");
+  }
+
+  const peopleFilters = (peoplePayload.people ?? {}) as {
+    include_active_jobs?: boolean;
+    include_past_jobs?: boolean;
+  };
+
+  const includeActive = peopleFilters.include_active_jobs === true;
+  const includePast = peopleFilters.include_past_jobs === true;
+
+  const safePayload = {
+    ...peoplePayload,
+    people: {
+      ...peopleFilters,
+      ...(!includeActive && !includePast
+        ? { include_active_jobs: true }
+        : {}),
+    },
+    max_results: maxResults,
+    cursor: null,
+  };
+
+  const response = await fetch(
+    `${getBackendUrl()}/api/people/search`,
+    {
+      method: "POST",
+      headers: await getWorkspaceHeaders(),
+
+      body: JSON.stringify(safePayload),
+    }
+  );
+
+  const result = await readApiResponse(response);
+  const blitzData = result.data ?? result;
+
+  if (!Array.isArray(blitzData.results)) {
+    throw new Error(
+      "The API response did not contain valid people results."
+    );
+  }
+
+  return result as PeopleSearchResponse;
+}
+
+
+  
 
   // ==========================================
   // COMPANY STATE
@@ -1248,6 +1269,8 @@ if (!enrichmentId) {
   const [companyLoading, setCompanyLoading] = useState(false);
 
   const [companyError, setCompanyError] = useState("");
+  const [companyFreeSearchLimitExceeded, setCompanyFreeSearchLimitExceeded] =
+    useState(false);
 
   const [companyHasSearched, setCompanyHasSearched] =
     useState(false);
@@ -1265,78 +1288,245 @@ if (!enrichmentId) {
   // COMPANY SEARCH API
   // ==========================================
 
-  async function searchCompanies(payload: CompanySearchPayload) {
-  setCompanyLoading(true);
-  setCompanyError("");
+  // ==========================================
+  // COMPANY SEARCH API - BLITZ
+  // ==========================================
 
-  try {
-    const response = await fetch(
-      `${getBackendUrl()}/api/companies/search`,
-      {
-        method: "POST",
-        headers: await getWorkspaceHeaders(),
-        body: JSON.stringify(payload),
-      }
-    );
-
-    const result = await readApiResponse(response);
-
-    console.log("Saleshandy Company Search API response:", result);
-
-    const saleshandyData = result.data ?? result;
-
-    if (!Array.isArray(saleshandyData.companies)) {
-      console.error(
-        "Unexpected Saleshandy company response:",
-        saleshandyData
-      );
-
-      throw new Error(
-        "The API response did not contain valid Saleshandy company results."
-      );
+  async function searchCompanies(
+    payload: CompanySearchPayload,
+    cursor: string | null = null
+  ) {
+    if (cursor === null) {
+      setSelectedProfilesForSave([]);
+      setSelectedCompaniesForSave([]);
+      setBulkSaveEligibility(null);
+      setSelectionResetKey((previous) => previous + 1);
     }
-
-    const filteredResults = applyCompanyExclusions(
-      saleshandyData as CompanySearchResponse,
-      companyExcludeFiltersRef.current
-    );
-
-    setCompanyResults(filteredResults);
+    setCompanyLoading(true);
+    setCompanyError("");
+    setCompanyFreeSearchLimitExceeded(false);
+    setCompanyResults(null);
     setCompanyPayload(payload);
     setCompanyHasSearched(true);
-  } catch (error) {
-    setCompanyError(
-      error instanceof Error
-        ? error.message
-        : "Something went wrong while searching companies."
-    );
 
-    console.error("Saleshandy company search error:", error);
-  } finally {
-    setCompanyLoading(false);
+    try {
+      const safePayload = {
+        company: payload.company,
+        max_results: 25,
+        ...(cursor ? { cursor } : {}),
+      };
+
+      console.log("BLITZ COMPANY SEARCH REQUEST:", safePayload);
+
+      const response = await fetch(
+        `${getBackendUrl()}/api/companies/search`,
+        {
+          method: "POST",
+          headers: await getWorkspaceHeaders(),
+
+          body: JSON.stringify(safePayload),
+        }
+      );
+
+      const result = await readApiResponse(response);
+
+      console.log("BLITZ COMPANY SEARCH RESPONSE:", result);
+
+      const blitzData = result.data ?? result;
+
+      if (!Array.isArray(blitzData.results)) {
+        console.error("Unexpected Blitz company response:", result);
+
+        throw new Error(
+          "The API response did not contain valid Blitz company results."
+        );
+      }
+
+      setCompanyResults(blitzData as CompanySearchResponse);
+      setCompanyPayload(payload);
+      setCompanyHasSearched(true);
+    } catch (error) {
+      const isFreeSearchLimitExceeded =
+        error instanceof Error &&
+        (error as Error & { code?: string }).code ===
+          "FREE_SEARCH_LIMIT_EXCEEDED";
+      setCompanyFreeSearchLimitExceeded(isFreeSearchLimitExceeded);
+      if (isFreeSearchLimitExceeded) {
+        setCompanyResults(null);
+      }
+      setCompanyResults(null);
+      setCompanyHasSearched(true);
+      setCompanyError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while searching companies."
+      );
+
+      console.error("Blitz company search error:", error);
+    } finally {
+      setCompanyLoading(false);
+    }
   }
-}
 
   function handleCompanySearch(payload: CompanySearchPayload) {
-    searchCompanies(payload);
-  }
+  updateSearchUrl("companies", payload);
 
-  function handleCompanyPageChange(page: number) {
+  setActiveTab("Companies");
+
+  searchCompanies(payload, null);
+}
+
+  function handleCompanyPageChange(cursor: string | null) {
     if (!companyPayload) return;
 
-    searchCompanies({
-      ...companyPayload,
-      page,
+    searchCompanies(companyPayload, cursor);
+  }
+
+  async function fetchCompanyProfilesByLimit(maxResults: number): Promise<CompanySearchResponse> {
+    if (!companyPayload) throw new Error("Please perform a company search first.");
+    const response = await fetch(`${getBackendUrl()}/api/companies/search`, {
+      method: "POST",
+      headers: await getWorkspaceHeaders(),
+
+      body: JSON.stringify({ company: companyPayload.company, max_results: maxResults, cursor: null }),
     });
+    const result = await readApiResponse(response);
+    const blitzData = result.data ?? result;
+    if (!Array.isArray(blitzData.results)) throw new Error("The API response did not contain valid company results.");
+    return blitzData as CompanySearchResponse;
   }
 
   function clearCompanySearch() {
+    updateSearchUrl("companies", null);
     setCompanyResults(null);
     setCompanyPayload(null);
     setCompanyError("");
+    setCompanyFreeSearchLimitExceeded(false);
     setCompanyHasSearched(false);
+    setSelectedProfilesForSave([]);
+    setSelectedCompaniesForSave([]);
+    setBulkSaveEligibility(null);
+    setSelectionResetKey((previous) => previous + 1);
     companyExcludeFiltersRef.current = {};
   }
+
+  // ==========================================
+// RESTORE SEARCH FROM URL
+// ==========================================
+
+const searchRestoredFromUrl = useRef(false);
+
+useEffect(() => {
+  if (!workspaceId || searchRestoredFromUrl.current) return;
+
+  const params = new URLSearchParams(window.location.search);
+
+  const searchType = params.get("search");
+  const encodedFilters = params.get("filters");
+
+  if (!searchType && !encodedFilters) {
+    return;
+  }
+
+  if (!encodedFilters || (searchType !== "people" && searchType !== "companies")) {
+    const message = "This shared search URL is missing valid search filters.";
+    if (searchType === "companies") {
+      setActiveTab("Companies");
+      setCompanyError(message);
+      setCompanyHasSearched(true);
+    } else {
+      setPeopleError(message);
+      setHasSearched(true);
+    }
+    searchRestoredFromUrl.current = true;
+    return;
+  }
+
+  try {
+    const decoded = decodeSearchPayload(encodedFilters);
+
+    if (
+      !decoded ||
+      typeof decoded !== "object" ||
+      Array.isArray(decoded)
+    ) {
+      throw new Error("Invalid search filters in URL.");
+    }
+
+    const inspectKeys = (value: unknown) => {
+      if (!value || typeof value !== "object") return;
+      for (const [key, child] of Object.entries(value)) {
+        if (/(token|password|secret|authorization|api[_-]?key|credential)/i.test(key)) {
+          throw new Error("Shared search URL contains unsupported sensitive data.");
+        }
+        inspectKeys(child);
+      }
+    };
+    inspectKeys(decoded);
+
+    if (searchType === "people") {
+      const payload = decoded as PeopleSearchPayload;
+      if (!payload.people || typeof payload.people !== "object" || Array.isArray(payload.people) || !payload.company || typeof payload.company !== "object" || Array.isArray(payload.company)) {
+        throw new Error("Invalid people filters in URL.");
+      }
+
+      searchRestoredFromUrl.current = true;
+      setRestorationKey((previous) => previous + 1);
+      setRestoredPeoplePayload(payload);
+      setRestoredCompanyPayload(null);
+
+      setActiveTab("People");
+
+      setPeoplePayload(payload);
+
+      searchPeople(payload, null);
+    }
+
+    if (searchType === "companies") {
+      const decodedPayload = decoded as {
+        page?: number;
+        company?: Record<string, any>;
+      };
+
+      if (
+        !decodedPayload.company ||
+        typeof decodedPayload.company !== "object"
+      ) {
+        throw new Error("Invalid company filters in URL.");
+      }
+
+      searchRestoredFromUrl.current = true;
+
+      const payload: CompanySearchPayload = {
+        page: decodedPayload.page ?? 1,
+        company: decodedPayload.company,
+      };
+
+      setRestorationKey((previous) => previous + 1);
+      setRestoredCompanyPayload(payload);
+      setRestoredPeoplePayload(null);
+
+      setActiveTab("Companies");
+
+      setCompanyPayload(payload);
+
+      searchCompanies(payload, null);
+    }
+  } catch (error) {
+    console.error("Unable to restore search from URL:", error);
+    const message = error instanceof Error ? error.message : "Unable to restore search from URL.";
+    if (searchType === "companies") {
+      setActiveTab("Companies");
+      setCompanyError(message);
+      setCompanyHasSearched(true);
+    } else {
+      setActiveTab("People");
+      setPeopleError(message);
+      setHasSearched(true);
+    }
+    searchRestoredFromUrl.current = true;
+  }
+}, [workspaceId]);
 
   // ==========================================
   // DASHBOARD UI
@@ -1552,38 +1742,13 @@ if (!enrichmentId) {
   }
 }
 
-.credits-loading {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 400;
-  color: #64748b;
-}
-
-.credits-loading-spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid #e2e8f0;
-  border-top-color: #64748b;
-  border-radius: 50%;
-  animation: credits-spin 0.7s linear infinite;
-  flex-shrink: 0;
-}
-
-@keyframes credits-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
       `}</style>
 
       <div className="dashboard">
         <Sidebar
           collapsed={sidebarCollapsed}
-          onToggle={() =>
-            setSidebarCollapsed((previous) => !previous)
-          }
+          onToggle={() => setSidebarCollapsed(false)}
+          onCollapse={() => setSidebarCollapsed(true)}
           activeSection={activeSection}
           onSectionChange={setActiveSection}
         />
@@ -1606,12 +1771,17 @@ if (!enrichmentId) {
                   onTabChange={setActiveTab}
                   onPeopleResults={handlePeopleResults}
                   onPeopleSearchPayload={handlePeopleSearchPayload}
+                  onPeopleSearchError={handlePeopleSearchError}
+                  onPeopleSearchFailure={handlePeopleSearchFailure}
                   onPeopleExcludeFilters={handlePeopleExcludeFilters}
                   onCompanySearch={handleCompanySearch}
                   onCompanyExcludeFilters={handleCompanyExcludeFilters}
                   companyLoading={companyLoading}
                   companyError={companyError}
                   onClearCompany={clearCompanySearch}
+                  restoredPeoplePayload={restoredPeoplePayload}
+                  restoredCompanyPayload={restoredCompanyPayload}
+                  restorationKey={restorationKey}
                 />
               </div>
 
@@ -1653,10 +1823,7 @@ if (!enrichmentId) {
 
       <span className="credits-header-value">
   {creditsLoading ? (
-    <span className="credits-loading">
-      <span className="credits-loading-spinner" />
-      Loading...
-    </span>
+    <BlueCircleLoader size={12} label="Loading email credits" />
   ) : creditBalances ? (
     creditBalances.emailCredits
   ) : (
@@ -1674,10 +1841,7 @@ if (!enrichmentId) {
 
       <span className="credits-header-value">
   {creditsLoading ? (
-    <span className="credits-loading">
-      <span className="credits-loading-spinner" />
-      Loading...
-    </span>
+    <BlueCircleLoader size={12} label="Loading phone credits" />
   ) : creditBalances ? (
     creditBalances.phoneCredits
   ) : (
@@ -1696,7 +1860,13 @@ if (!enrichmentId) {
 
 
                 {activeTab === "People" ? (
-                  hasSearched ? (
+                  peopleFreeSearchLimitExceeded ? (
+                    <section className="people-results">
+                      <div className="people-results-state" role="alert">
+                        <p>You don't have any credits. Please add credits.</p>
+                      </div>
+                    </section>
+                  ) : hasSearched ? (
                     <>
                       {peopleError && (
                         <p className="people-filter-error" role="alert">
@@ -1704,27 +1874,51 @@ if (!enrichmentId) {
                         </p>
                       )}
 
-                      <PeopleResults
+                      {/* <PeopleResults
                         data={peopleResults}
                         loading={peopleLoading}
                         onPageChange={handlePeoplePageChange}
                         onRevealContact={handleRevealContact}
                         onSaveSelected={handleOpenSaveModal}
                         selectionResetKey={selectionResetKey}
-                      />
+                      /> */}
+
+                      <PeopleResults
+  data={peopleResults}
+  loading={peopleLoading}
+  onPageChange={handlePeoplePageChange}
+  onFetchProfilesByLimit={fetchPeopleProfilesByLimit}
+  onValidateBulkSelection={validateBulkSelectionCredits}
+  onRevealContact={handleRevealContact}
+  onSaveSelected={handleOpenSaveModal}
+  selectedProfiles={selectedProfilesForSave}
+  onSelectedProfilesChange={setSelectedProfilesForSave}
+  selectionResetKey={selectionResetKey}
+  emailCredits={creditBalances?.emailCredits ?? null}
+  phoneCredits={creditBalances?.phoneCredits ?? null}
+/>
+
                     </>
                   ) : (
                     <PeopleSearchLanding />
                   )
                 ) : (
                   <CompanyResults
-                    data={companyHasSearched ? companyResults : null}
-                    loading={companyLoading}
-                    error={companyError}
-                    onPageChange={handleCompanyPageChange}
-                    onSaveSelected={handleOpenCompanySaveModal}
-                    selectionResetKey={selectionResetKey}
-                  />
+  data={companyHasSearched ? companyResults : null}
+  loading={companyLoading}
+  error={companyError}
+  freeSearchLimitExceeded={companyFreeSearchLimitExceeded}
+  onPageChange={handleCompanyPageChange}
+  onFetchCompaniesByLimit={fetchCompanyProfilesByLimit}
+  onValidateBulkSelection={validateBulkSelectionCredits}
+  onSaveSelected={handleOpenCompanySaveModal}
+  selectedCompanies={selectedCompaniesForSave}
+  onSelectedCompaniesChange={setSelectedCompaniesForSave}
+  selectionResetKey={selectionResetKey}
+  emailCredits={creditBalances?.emailCredits ?? null}
+  phoneCredits={creditBalances?.phoneCredits ?? null}
+  onRevealContact={handleRevealContact}
+/>
                 )}
               </section>
             </>
@@ -1762,6 +1956,9 @@ if (!enrichmentId) {
 
           {/* SAVED LISTS MODAL */}
           <SavedListsModal
+            fixedContactOption={bulkSaveEligibility && bulkSaveEligibility.canSaveEmail !== bulkSaveEligibility.canSavePhone ? (bulkSaveEligibility.canSaveEmail ? "email" : "phone") : undefined}
+            canSaveEmail={bulkSaveEligibility?.canSaveEmail}
+            canSavePhone={bulkSaveEligibility?.canSavePhone}
             open={saveModalOpen}
             lists={savedLists}
             selectedCount={
@@ -1776,6 +1973,7 @@ if (!enrichmentId) {
             onClose={() => {
               if (!savingProfiles) {
                 setSaveModalOpen(false);
+                setBulkSaveEligibility(null);
                 setSavedListsError("");
               }
             }}

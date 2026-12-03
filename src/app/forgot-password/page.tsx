@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -43,8 +44,29 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="auth-container">
-      <section className="auth-card" aria-labelledby="forgot-password-title">
+    <main
+  className="auth-container"
+  style={{
+    height: "100dvh",
+    minHeight: 0,
+    overflowY: "auto",
+    overflowX: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    padding: "28px 20px",
+    WebkitOverflowScrolling: "touch",
+  }}
+>
+  <section
+    className="auth-card"
+    aria-labelledby="forgot-password-title"
+    style={{
+      flexShrink: 0,
+      margin: "auto 0",
+    }}
+  >
         <div className="auth-logo" aria-hidden="true">BAB</div>
         <h1 id="forgot-password-title">Forgot your password?</h1>
         <p>Enter your account email and we’ll send you a link to reset your password.</p>
@@ -65,7 +87,7 @@ export default function ForgotPasswordPage() {
           {message && <div className="auth-success" role="status">{message}</div>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Sending link..." : "Send reset link"}
+            {loading ? <BlueCircleLoader size={14} label="Sending reset link" /> : "Send reset link"}
           </button>
         </form>
 

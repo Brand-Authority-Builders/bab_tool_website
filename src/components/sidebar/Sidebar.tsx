@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import {
   Search,
   List,
+  Upload,
   Settings,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 import LogoutButton from "@/components/auth/LogoutButton";
@@ -17,13 +16,15 @@ import SidebarItem from "./SidebarItem";
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
-  activeSection: "search" | "lists";
+  onCollapse: () => void;
+  activeSection: "search" | "lists" | "csv";
   onSectionChange: (section: "search" | "lists") => void;
 }
 
 export default function Sidebar({
   collapsed,
   onToggle,
+  onCollapse,
   activeSection,
   onSectionChange,
 }: SidebarProps) {
@@ -32,16 +33,19 @@ export default function Sidebar({
   return (
     <aside
       className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}
+      onMouseEnter={() => {
+        if (collapsed) onToggle();
+      }}
+      onMouseLeave={onCollapse}
     >
       {/* BRAND */}
       <div className="sidebar-brand">
         {!collapsed ? (
           <div className="brand-logo">
-            <span className="brand-name">ContactOut</span>
-            <span className="brand-emoji">👀</span>
+            <span className="brand-name">BAB</span>
           </div>
         ) : (
-          <span className="brand-mini">C</span>
+          <span className="brand-mini">BAB</span>
         )}
       </div>
 
@@ -67,6 +71,14 @@ export default function Sidebar({
           onClick={() => onSectionChange("lists")}
         />
 
+        <SidebarItem
+  icon={<Upload size={17} strokeWidth={1.9} />}
+  label="CSV Upload"
+  active={activeSection === "csv"}
+  collapsed={collapsed}
+  onClick={() => router.push("/csv-upload")}
+/>
+
         <div className="sidebar-section-label sidebar-settings-label">
           {!collapsed && "PREFERENCES"}
         </div>
@@ -85,23 +97,6 @@ export default function Sidebar({
         <LogoutButton />
       </div>
 
-      {/* COLLAPSE BUTTON */}
-      <button
-        type="button"
-        className="collapse-toggle sidebar-toggle"
-        onClick={onToggle}
-        aria-controls="primary-navigation"
-        aria-expanded={!collapsed}
-        aria-label={
-          collapsed ? "Expand navigation" : "Collapse navigation"
-        }
-      >
-        {collapsed ? (
-          <ChevronRight size={14} />
-        ) : (
-          <ChevronLeft size={14} />
-        )}
-      </button>
     </aside>
   );
 }

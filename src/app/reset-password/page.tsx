@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -48,8 +49,29 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="auth-container">
-      <section className="auth-card" aria-labelledby="reset-password-title">
+    <main
+  className="auth-container"
+  style={{
+    height: "100dvh",
+    minHeight: 0,
+    overflowY: "auto",
+    overflowX: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    padding: "28px 20px",
+    WebkitOverflowScrolling: "touch",
+  }}
+>
+  <section
+    className="auth-card"
+    aria-labelledby="reset-password-title"
+    style={{
+      flexShrink: 0,
+      margin: "auto 0",
+    }}
+  >
         <div className="auth-logo" aria-hidden="true">BAB</div>
         <h1 id="reset-password-title">
           {updated ? "Password updated" : "Create a new password"}
@@ -61,9 +83,9 @@ export default function ResetPasswordPage() {
         </p>
 
         {updated ? (
-          <button type="button" onClick={() => router.replace("/")}>
-            Continue to your account
-          </button>
+          <button type="button" onClick={() => router.replace("/login")}>
+  Continue to login
+</button>
         ) : (
           <form onSubmit={handleSubmit}>
             <label htmlFor="new-password">New password</label>
@@ -93,7 +115,7 @@ export default function ResetPasswordPage() {
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <button type="submit" disabled={loading}>
-              {loading ? "Updating password..." : "Update password"}
+              {loading ? <BlueCircleLoader size={14} label="Updating password" /> : "Update password"}
             </button>
           </form>
         )}

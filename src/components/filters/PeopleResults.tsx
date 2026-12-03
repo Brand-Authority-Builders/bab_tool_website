@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   BriefcaseBusiness,
   GraduationCap,
@@ -12,21 +12,58 @@ import {
   BookmarkPlus,
   Users,
   ExternalLink,
-  LoaderCircle,
   Mail,
   Phone,
 } from "lucide-react";
 import CopyContactButton from "@/components/common/CopyContactButton";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 // ==================================================
 // TYPES
 // ==================================================
 
-export interface ContactOutExperience {
+
+export interface BlitzLocation {
+  city?: string | null;
+  state_code?: string | null;
+  country_code?: string | null;
+  continent?: string | null;
+  postal_code?: string | null;
+  street_address?: string | null;
+}
+
+export interface BlitzExperience {
+  company_name?: string;
+  job_title?: string;
+  company_linkedin_url?: string;
+  company_linkedin_id?: string;
+  company_domain?: string;
+  job_description?: string;
+  job_start_date?: string | null;
+  job_end_date?: string | null;
+  job_is_current?: boolean;
+  job_duration_months?: number;
+  job_contract_type?: string;
+  job_work_arrangement?: string;
+  job_location?: {
+    city?: string | null;
+    state_code?: string | null;
+    country_code?: string | null;
+  } | null;
+}
+
+export interface BlitzEducation {
+  school_name?: string;
+  degree?: string;
+  start_date?: string | null;
+  end_date?: string | null;
+}
+
+export interface ContactOutExperience extends BlitzExperience {
+  // Legacy compatibility
   title?: string;
   summary?: string;
   locality?: string;
-  company_name?: string;
   start_date_year?: number | string | null;
   start_date_month?: number | string | null;
   end_date_year?: number | string | null;
@@ -37,43 +74,56 @@ export interface ContactOutExperience {
   logo_url?: string;
 }
 
-export interface ContactOutEducation {
+export interface ContactOutEducation extends BlitzEducation {
+  // Legacy compatibility
   field_of_study?: string;
   description?: string;
   start_date_year?: number | string | null;
   end_date_year?: number | string | null;
-  degree?: string;
-  school_name?: string;
   url?: string;
 }
 
 export interface ContactOutProfile {
-  id?: number;
+  id?: number | string;
+  first_name?: string;
+  last_name?: string;
   full_name?: string;
+  nickname?: string | null;
+  civility_title?: string | null;
+
+  headline?: string | null;
+  about_me?: string | null;
+
+  linkedin_url?: string;
+  profile_picture_url?: string | null;
+
+  location?: BlitzLocation | string | null;
+  
+
+  experiences?: ContactOutExperience[];
+  education?: ContactOutEducation[];
+  skills?: string[];
+
+  certifications?: {
+    authority?: string;
+    name?: string;
+    url?: string;
+  }[];
+
+  // Legacy compatibility / contact enrichment
   picture_url?: string;
   job_title?: string;
   company_name?: string;
   company_logo_url?: string | null;
   company_website?: string;
   department?: string;
-  linkedin_url?: string;
   total_experience?: number;
   decision_maker?: boolean;
   company_is_b2b?: boolean | null;
   isRevealed?: boolean;
   revealType?: string | null;
-
-  location?:
-    | string
-    | {
-        country?: string;
-        state?: string;
-        city?: string;
-      };
-
   li_vanity?: string;
   title?: string;
-  headline?: string;
 
   company?: {
     name?: string;
@@ -84,11 +134,8 @@ export interface ContactOutProfile {
 
   country?: string;
   experience?: (string | ContactOutExperience)[];
-  education?: (string | ContactOutEducation)[];
-  skills?: string[];
   summary?: string;
   followers?: number;
-  profile_picture_url?: string;
 
   job_function?: string;
   seniority?: string;
@@ -111,9 +158,24 @@ export interface ContactOutProfile {
 
 export interface PeopleSearchResponse {
   success?: boolean;
-  status_code?: number;
-  message?: string;
+  total_results?: number;
+  results?: ContactOutProfile[];
+  results_length?: number;
+  max_results?: number;
+  cursor?: string | null;
 
+  fair_usage?: {
+    records_used?: number;
+    records_remaining?: number;
+    next_reset_at?: string;
+    rate_limit?: {
+      requests_per_second?: number;
+      remaining_this_second?: number;
+    };
+    request_id?: string;
+  };
+
+  // Legacy response compatibility
   payload?: {
     status?: string;
     display_limit?: number;
@@ -129,6 +191,12 @@ export interface PeopleSearchResponse {
   data?: {
     message?: string;
     payload?: PeopleSearchResponse["payload"];
+    results?: ContactOutProfile[];
+    total_results?: number;
+    results_length?: number;
+    max_results?: number;
+    cursor?: string | null;
+    fair_usage?: PeopleSearchResponse["fair_usage"];
   };
 
   metadata?: {
@@ -137,15 +205,20 @@ export interface PeopleSearchResponse {
     total_results?: number;
   };
 
-  profiles?:
-    | Record<string, ContactOutProfile>
-    | ContactOutProfile[];
+  profiles?: Record<string, ContactOutProfile> | ContactOutProfile[];
 }
 
 export interface SelectedPeopleProfile {
+  selectionKey?: string;
   record_identifier: string;
   linkedin_url?: string;
   profile: ContactOutProfile;
+}
+
+export interface BulkCreditEligibility {
+  canSaveEmail: boolean;
+  canSavePhone: boolean;
+  requestedCount: number;
 }
 
 interface ContactExtractionPendingResult {
@@ -155,20 +228,52 @@ interface ContactExtractionPendingResult {
   status?: string;
 }
 
+// interface PeopleResultsProps {
+//   data: PeopleSearchResponse | null;
+//   loading?: boolean;
+//   onPageChange: (cursor: string | null) => void;
+//   onRevealContact?: (
+//     linkedinUrl: string,
+//     type: "email" | "phone",
+//     enrichmentId?: string
+//   ) =>
+//     | Promise<string[] | ContactExtractionPendingResult | void>
+//     | string[]
+//     | ContactExtractionPendingResult
+//     | void;
+//   onSaveSelected?: (profiles: SelectedPeopleProfile[]) => void;
+//   onExportSelected?: (linkedinUrls: string[]) => void;
+//   selectionResetKey?: number;
+// }
+
 interface PeopleResultsProps {
   data: PeopleSearchResponse | null;
   loading?: boolean;
-  onPageChange?: (page: number) => void;
+  onPageChange: (cursor: string | null) => void;
+
+  // NEW: Fetch profiles using the requested result limit
+  onFetchProfilesByLimit?: (
+    maxResults: number
+  ) => Promise<PeopleSearchResponse>;
+  onValidateBulkSelection?: (requestedCount: number) => Promise<BulkCreditEligibility>;
+
   onRevealContact?: (
-  linkedinUrl: string,
+    linkedinUrl: string,
     type: "email" | "phone",
     enrichmentId?: string
-  ) => Promise<string[] | ContactExtractionPendingResult | void> | string[] | ContactExtractionPendingResult | void;
-  onSaveSelected?: (
-    profiles: SelectedPeopleProfile[]
-  ) => void;
+  ) =>
+    | Promise<string[] | ContactExtractionPendingResult | void>
+    | string[]
+    | ContactExtractionPendingResult
+    | void;
+
+  onSaveSelected?: (profiles: SelectedPeopleProfile[], eligibility?: BulkCreditEligibility) => void;
   onExportSelected?: (linkedinUrls: string[]) => void;
-  selectionResetKey?: number;
+    selectionResetKey?: number;
+  emailCredits: number | null;
+  phoneCredits: number | null;
+  selectedProfiles: SelectedPeopleProfile[];
+  onSelectedProfilesChange: Dispatch<SetStateAction<SelectedPeopleProfile[]>>;
 }
 
 interface NormalizedProfile {
@@ -176,6 +281,7 @@ interface NormalizedProfile {
   profile: ContactOutProfile;
   selectionKey: string;
 }
+
 
 // ==================================================
 // LINKEDIN ICON
@@ -211,34 +317,33 @@ function getInitials(name?: string) {
     .toUpperCase();
 }
 
-function formatExperienceDate(
-  year?: number | string | null,
-  month?: number | string | null
-) {
-  if (!year) return "";
 
-  if (!month) return String(year);
 
-  const date = new Date(Number(year), Number(month) - 1);
 
-  return date.toLocaleString("en-US", {
+
+function formatBlitzDate(value?: string | number | null) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return date.toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
   });
 }
 
 function getExperienceDate(item: ContactOutExperience) {
-  const start = formatExperienceDate(
-    item.start_date_year,
-    item.start_date_month
+  const start = formatBlitzDate(
+    item.job_start_date || item.start_date_year
   );
 
-  const end = item.is_current
+  const end = item.job_is_current || item.is_current
     ? "Present"
-    : formatExperienceDate(
-        item.end_date_year,
-        item.end_date_month
-      );
+    : formatBlitzDate(item.job_end_date || item.end_date_year);
 
   if (!start && !end) return "";
 
@@ -256,15 +361,26 @@ function getProfileLinkedInUrl(profile: ContactOutProfile) {
 }
 
 function getProfileTitle(profile: ContactOutProfile) {
-  return profile.job_title || profile.title || "";
+  return (
+    profile.headline ||
+    profile.job_title ||
+    profile.title ||
+    profile.experiences?.[0]?.job_title ||
+    ""
+  );
 }
 
 function getProfilePicture(profile: ContactOutProfile) {
-  return profile.picture_url || profile.profile_picture_url || "";
+  return profile.profile_picture_url || profile.picture_url || "";
 }
 
 function getProfileCompany(profile: ContactOutProfile) {
-  return profile.company_name || profile.company?.name || "";
+  return (
+    profile.experiences?.[0]?.company_name ||
+    profile.company_name ||
+    profile.company?.name ||
+    ""
+  );
 }
 
 function getProfileLocation(profile: ContactOutProfile) {
@@ -275,8 +391,8 @@ function getProfileLocation(profile: ContactOutProfile) {
   if (profile.location && typeof profile.location === "object") {
     return [
       profile.location.city,
-      profile.location.state,
-      profile.location.country,
+      profile.location.state_code,
+      profile.location.country_code,
     ]
       .filter(Boolean)
       .join(", ");
@@ -290,42 +406,47 @@ function getProfiles(
 ): NormalizedProfile[] {
   if (!response) return [];
 
-  const payload = response.payload || response.data?.payload;
+  const resultData = response.data ?? response;
 
   let entries: {
     linkedinUrl: string;
     profile: ContactOutProfile;
   }[] = [];
 
-  if (Array.isArray(payload?.people)) {
-    entries = payload.people.map((profile) => ({
+  if (Array.isArray(resultData.results)) {
+    entries = resultData.results.map((profile) => ({
       linkedinUrl: getProfileLinkedInUrl(profile),
       profile,
     }));
-  } else if (Array.isArray(response.profiles)) {
-    entries = response.profiles.map((profile) => ({
-      linkedinUrl: getProfileLinkedInUrl(profile),
-      profile,
-    }));
-  } else if (response.profiles) {
-    entries = Object.entries(response.profiles).map(
-      ([linkedinUrl, profile]) => ({
-        linkedinUrl: linkedinUrl || getProfileLinkedInUrl(profile),
+  } else {
+    const legacyPayload = response.payload || response.data?.payload;
+
+    if (Array.isArray(legacyPayload?.people)) {
+      entries = legacyPayload.people.map((profile) => ({
+        linkedinUrl: getProfileLinkedInUrl(profile),
         profile,
-      })
-    );
+      }));
+    } else if (Array.isArray(response.profiles)) {
+      entries = response.profiles.map((profile) => ({
+        linkedinUrl: getProfileLinkedInUrl(profile),
+        profile,
+      }));
+    } else if (response.profiles) {
+      entries = Object.entries(response.profiles).map(
+        ([linkedinUrl, profile]) => ({
+          linkedinUrl: linkedinUrl || getProfileLinkedInUrl(profile),
+          profile,
+        })
+      );
+    }
   }
 
   return entries.map((item, index) => ({
     ...item,
-    selectionKey: `${
-      item.profile.id ??
-      item.linkedinUrl ??
-      item.profile.full_name ??
-      "profile"
-    }-${index}`,
+    selectionKey: `${item.linkedinUrl || item.profile.full_name || "profile"}-${index}`,
   }));
 }
+
 
 // ==================================================
 // PROFILE CARD
@@ -336,21 +457,28 @@ function ProfileCard({
   profile,
   selected,
   onSelect,
+  emailCredits,
+  phoneCredits,
   selectionKey,
   onRevealContact,
+  expanded,
+  onToggleExpanded,
 }: {
+  emailCredits: number | null;
+  phoneCredits: number | null;
   linkedinUrl: string;
   profile: ContactOutProfile;
   selected: boolean;
   onSelect: (selectionKey: string) => void;
   selectionKey: string;
+  expanded: boolean;
+  onToggleExpanded: (selectionKey: string) => void;
   onRevealContact?: (
     url: string,
     type: "email" | "phone",
     enrichmentId?: string
   ) => Promise<string[] | ContactExtractionPendingResult | void> | string[] | ContactExtractionPendingResult | void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [phoneNotice, setPhoneNotice] = useState("");
   const [extractedPhones, setExtractedPhones] = useState<string[]>([]);
@@ -452,57 +580,107 @@ function ProfileCard({
   }
 
   async function handleEmailExtraction() {
-    console.info("[Email Extraction] Button clicked.");
-    console.info("[Email Extraction] LinkedIn URL:", linkedinUrl || "(missing)");
+  console.info("[Email Extraction] Button clicked.");
+  console.info("[Email Extraction] LinkedIn URL:", linkedinUrl || "(missing)");
 
-    if (!linkedinUrl || !onRevealContact || emailRequestInProgressRef.current) {
-      setEmailNotice("A LinkedIn profile URL is required to extract email.");
-      return;
+  if (!linkedinUrl || !onRevealContact || emailRequestInProgressRef.current) {
+    setEmailNotice("A LinkedIn profile URL is required to extract email.");
+    return;
+  }
+
+  emailRequestInProgressRef.current = true;
+  setEmailLoading(true);
+  setEmailNotice("");
+
+  try {
+    // Start extraction once, or resume an existing enrichment.
+    let result = await onRevealContact(
+      linkedinUrl,
+      "email",
+      pendingEmailEnrichmentId ?? undefined
+    );
+
+    // Automatically poll the same enrichment ID every 3 seconds.
+    while (
+      result &&
+      !Array.isArray(result) &&
+      result.pending
+    ) {
+      const enrichmentId = result.enrichmentId;
+
+      setPendingEmailEnrichmentId(enrichmentId);
+      setEmailPending(true);
+
+      console.info("[Email Extraction] Automatically checking status:", {
+        enrichmentId,
+        status: result.status,
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // IMPORTANT: Passing the existing ID checks status.
+      // It does not start another paid extraction.
+      result = await onRevealContact(
+        linkedinUrl,
+        "email",
+        enrichmentId
+      );
     }
 
-    emailRequestInProgressRef.current = true;
-    setEmailLoading(true);
-    setEmailNotice("");
-    try {
-      const result = await onRevealContact(linkedinUrl, "email", pendingEmailEnrichmentId ?? undefined);
-      if (result && !Array.isArray(result) && result.pending) {
-        setPendingEmailEnrichmentId(result.enrichmentId);
-        setEmailPending(true);
-        setEmailNotice(result.message || "Email enrichment is still processing. Check again shortly.");
-        return;
-      }
-
-      const addresses = Array.from(new Map<string, string>(
+    const addresses = Array.from(
+      new Map<string, string>(
         (Array.isArray(result) ? result : [])
           .map((email) => email.trim())
           .filter(Boolean)
-          .map((email) => [email.toLowerCase(), email] as [string, string])
-      ).values());
-      if (!addresses.length) {
-        setPendingEmailEnrichmentId(null);
-        setEmailPending(false);
-        console.info("[Email Extraction] No email addresses found for profile:", linkedinUrl);
-        setEmailNotice("No email found.");
-        return;
-      }
+          .map((email) => [
+            email.toLowerCase(),
+            email,
+          ] as [string, string])
+      ).values()
+    );
 
-      console.info("[Email Extraction] Extracted email address(es):", addresses);
-      setPendingEmailEnrichmentId(null);
-      setEmailPending(false);
-      setExtractedEmails(addresses);
-      setEmailNotice("");
-    } catch (error) {
-      console.error("[Email Extraction] Request failed for profile:", linkedinUrl, {
-        error,
-        message: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-      });
-      setEmailNotice(error instanceof Error ? error.message : "Email extraction failed. Please try again.");
-    } finally {
-      emailRequestInProgressRef.current = false;
-      setEmailLoading(false);
+    setPendingEmailEnrichmentId(null);
+    setEmailPending(false);
+
+    if (!addresses.length) {
+      console.info(
+        "[Email Extraction] No email found:",
+        linkedinUrl
+      );
+
+      setEmailNotice("No email found.");
+      return;
     }
+
+    console.info(
+      "[Email Extraction] Extracted email address(es):",
+      addresses
+    );
+
+    setExtractedEmails(addresses);
+    setEmailNotice("");
+
+  } catch (error) {
+    console.error(
+      "[Email Extraction] Request failed for profile:",
+      linkedinUrl,
+      error
+    );
+
+    setPendingEmailEnrichmentId(null);
+    setEmailPending(false);
+
+    setEmailNotice(
+      error instanceof Error
+        ? error.message
+        : "Email extraction failed. Please try again."
+    );
+
+  } finally {
+    emailRequestInProgressRef.current = false;
+    setEmailLoading(false);
   }
+}
 
   return (
     <article
@@ -565,11 +743,7 @@ function ProfileCard({
               )}
             </div>
 
-            {profileTitle && (
-              <p className="people-result-title" title={profileTitle}>
-                {profileTitle}
-              </p>
-            )}
+            
 
             {(profileCompany || profile.department) && (
               <div className="people-result-company" title={[profileCompany, profile.department].filter(Boolean).join(" · ")}>
@@ -603,7 +777,7 @@ function ProfileCard({
               <button
                 type="button"
                 className="people-more-button"
-                onClick={() => setExpanded((previous) => !previous)}
+                onClick={() => onToggleExpanded(selectionKey)}
                 aria-expanded={expanded}
               >
                 {expanded ? "Show less" : "Show more"}
@@ -813,28 +987,89 @@ function ProfileCard({
         )}
 
         <div className="people-result-contact" aria-label="Contact information">
-          {extractedPhones.length > 0 ? (
-            extractedPhones.map((phone) => (
-              <span className="people-contact-result" key={phone}>
-                {phone}<CopyContactButton value={phone} type="phone" />
-              </span>
-            ))
+  {extractedPhones.length > 0 ? (
+    extractedPhones.map((phone) => (
+      <span className="people-contact-result" key={phone}>
+        {phone}<CopyContactButton value={phone} type="phone" />
+      </span>
+    ))
+  ) : (
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "4px" }}>
+      <button
+        type="button"
+        className="people-reveal-button"
+        onClick={handlePhoneExtraction}
+        disabled={
+          phoneLoading ||
+          !linkedinUrl ||
+          !onRevealContact ||
+          (phoneCredits !== null && phoneCredits <= 0 && !pendingPhoneEnrichmentId)
+        }
+        aria-label={phoneLoading ? "Fetching phone details" : "Extract Phone Number"}
+      >
+        {phoneLoading ? (
+          <BlueCircleLoader size={12} label="Fetching phone details" />
+        ) : (
+          <>
+            <Phone size={14} />
+            <span style={phoneNotice === "No phone number was found." ? { color: "#dc2626" } : undefined}>
+              {phoneNotice === "No phone number was found."
+                ? "No phone number found"
+                : phonePending
+                  ? "Check phone status"
+                  : "Extract Phone Number"}
+            </span>
+          </>
+        )}
+      </button>
+
+      {phoneCredits !== null &&
+        phoneCredits <= 0 &&
+        phones.length === 0 &&
+        !pendingPhoneEnrichmentId && (
+          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+            Not enough phone credits
+          </small>
+        )}
+    </div>
+  )}
+
+  {extractedEmails.length === 0 &&
+    !emailPending &&
+    emailNotice !== "No email found." && (
+      <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "4px" }}>
+        <button
+          type="button"
+          className="people-reveal-button"
+          onClick={handleEmailExtraction}
+          disabled={
+            emailLoading ||
+            !linkedinUrl ||
+            !onRevealContact ||
+            (emailCredits !== null && emailCredits <= 0 && !pendingEmailEnrichmentId)
+          }
+          aria-label={emailLoading ? "Fetching email details" : "Extract Email"}
+        >
+          {emailLoading ? (
+            <BlueCircleLoader size={12} label="Fetching email details" />
           ) : (
-            <button type="button" className="people-reveal-button" onClick={handlePhoneExtraction} disabled={phoneLoading || !linkedinUrl || !onRevealContact}>
-              {phoneLoading ? <LoaderCircle size={14} className="people-loading-spinner" style={{ color: "#2563eb" }} /> : <Phone size={14} />}
-              <span style={phoneNotice === "No phone number was found." ? { color: "#dc2626" } : undefined}>
-                {phoneLoading ? "Extracting..." : phoneNotice === "No phone number was found." ? "No phone number found" : phonePending ? "Check phone status" : "Extract Phone Number"}
-              </span>
-            </button>
+            <>
+              <Mail size={14} />
+              <span>Extract Email</span>
+            </>
           )}
-          {extractedEmails.length === 0 && (
-            <button type="button" className="people-reveal-button" onClick={handleEmailExtraction} disabled={emailLoading || !linkedinUrl || !onRevealContact}>
-              {emailLoading ? <LoaderCircle size={14} className="people-loading-spinner" style={{ color: "#2563eb" }} /> : <Mail size={14} />}
-              <span style={emailNotice === "No email found." ? { color: "#dc2626" } : undefined}>
-                {emailLoading ? "Extracting..." : emailNotice === "No email found." ? "No email found" : emailPending ? "Check email status" : "Extract Email"}
-              </span>
-            </button>
+        </button>
+
+        {emailCredits !== null &&
+          emailCredits <= 0 &&
+          displayedEmails.length === 0 &&
+          !pendingEmailEnrichmentId && (
+            <small style={{ color: "#dc2626", fontSize: "11px" }}>
+              Not enough email credits
+            </small>
           )}
+      </div>
+    )}
           {phones.map((phone) => (
             <span className="people-contact-result" key={phone}>
               {phone}<CopyContactButton value={phone} type="phone" />
@@ -845,8 +1080,34 @@ function ProfileCard({
               {email}<CopyContactButton value={email} type="email" />
             </span>
           ))}
-          {phoneNotice && phoneNotice !== "No phone number was found." && <span className="people-contact-result" role="status" aria-live="polite">{phoneNotice}</span>}
-          {emailNotice && emailNotice !== "No email found." && <span className="people-contact-result" role="status" aria-live="polite">{emailNotice}</span>}
+          {phonePending ? <span className="people-contact-result"><BlueCircleLoader size={11} label="Phone enrichment is processing" /></span> : phoneNotice && phoneNotice !== "No phone number was found." && <span className="people-contact-result" role="status" aria-live="polite">{phoneNotice}</span>}
+          {emailPending && (
+  <span className="people-contact-result" role="status" aria-live="polite">
+    <BlueCircleLoader size={11} label="Email enrichment is processing" />
+    Fetching email...
+  </span>
+)}
+
+{emailNotice === "No email found." && (
+  <span
+    className="people-contact-result"
+    role="status"
+    aria-live="polite"
+    style={{ color: "#dc2626" }}
+  >
+    No email found
+  </span>
+)}
+
+{emailNotice && emailNotice !== "No email found." && !emailPending && (
+  <span
+    className="people-contact-result"
+    role="status"
+    aria-live="polite"
+  >
+    {emailNotice}
+  </span>
+)}
         </div>
       </div>
     </article>
@@ -860,95 +1121,209 @@ function ProfileCard({
 export default function PeopleResults({
   data,
   loading = false,
+  emailCredits,
+  phoneCredits,
   onPageChange,
+  onFetchProfilesByLimit,
+  onValidateBulkSelection,
   onRevealContact,
   onSaveSelected,
   onExportSelected,
   selectionResetKey = 0,
+  selectedProfiles,
+  onSelectedProfilesChange,
 }: PeopleResultsProps) {
-  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([]);
+  const [showBulkSelectModal, setShowBulkSelectModal] = useState(false);
+const [bulkSelectCount, setBulkSelectCount] = useState("500");
+const [bulkSelectLoading, setBulkSelectLoading] = useState(false);
+const [bulkSelectError, setBulkSelectError] = useState("");
+const bulkSubmissionInProgress = useRef(false);
 
+  const [expandedProfileKey, setExpandedProfileKey] = useState<string | null>(null);
+
+function toggleExpandedProfile(selectionKey: string) {
+  setExpandedProfileKey((previous) =>
+    previous === selectionKey ? null : selectionKey
+  );
+}
   useEffect(() => {
-    setSelectedProfiles([]);
-  }, [selectionResetKey]);
+    onSelectedProfilesChange([]);
+  }, [selectionResetKey, onSelectedProfilesChange]);
 
   const profiles = useMemo(
     () => getProfiles(data),
     [data]
   );
 
-  const responsePayload =
-    data?.payload || data?.data?.payload;
+ const resultData = data?.data ?? data;
 
-  const currentPage =
-    responsePayload?.page ??
-    data?.metadata?.page ??
-    1;
+const totalResults =
+  resultData?.total_results ??
+  data?.payload?.total_results ??
+  data?.metadata?.total_results ??
+  profiles.length;
 
-  const pageSize =
-    responsePayload?.per_page ??
-    data?.metadata?.page_size ??
-    25;
+const nextCursor = resultData?.cursor ?? null;
 
-  const totalResults =
-    responsePayload?.total_results ??
-    data?.metadata?.total_results ??
-    profiles.length;
+const [cursorHistory, setCursorHistory] = useState<(string | null)[]>([null]);
+const [currentPageIndex, setCurrentPageIndex] = useState(0);
 
-  const totalPages =
-    responsePayload?.total_pages ??
-    Math.max(1, Math.ceil(totalResults / pageSize));
+const currentPage = currentPageIndex + 1;
+const hasNextPage = Boolean(nextCursor);
+const hasPreviousPage = currentPageIndex > 0;
+
+
 
   const selectableKeys = profiles.map(
     ({ selectionKey }) => selectionKey
   );
+  const selectedProfileRecords: NormalizedProfile[] = selectedProfiles.map((item, index) => ({
+    selectionKey: item.selectionKey ?? `${item.linkedin_url || item.profile.full_name || "profile"}-${index}`,
+    linkedinUrl: item.linkedin_url || "",
+    profile: item.profile,
+  }));
+  const selectedProfileKeys = selectedProfileRecords.map(({ selectionKey }) => selectionKey);
 
   const allSelected =
     selectableKeys.length > 0 &&
     selectableKeys.every((key) =>
-      selectedProfiles.includes(key)
+      selectedProfileKeys.includes(key)
     );
 
   function toggleProfile(selectionKey: string) {
-    setSelectedProfiles((previous) =>
-      previous.includes(selectionKey)
-        ? previous.filter((item) => item !== selectionKey)
-        : [...previous, selectionKey]
-    );
+    const profile = profiles.find((item) => item.selectionKey === selectionKey);
+    if (!profile) return;
+    onSelectedProfilesChange((previous) => previous.some((item) => item.selectionKey === selectionKey)
+      ? previous.filter((item) => item.selectionKey !== selectionKey)
+      : [...previous, {
+        selectionKey,
+        record_identifier: profile.linkedinUrl || (profile.profile.id != null ? `saleshandy:${profile.profile.id}` : ""),
+        linkedin_url: profile.linkedinUrl || undefined,
+        profile: profile.profile,
+      }]);
   }
 
   function toggleSelectAll() {
-    if (allSelected) {
-      setSelectedProfiles((previous) =>
-        previous.filter(
-          (key) => !selectableKeys.includes(key)
-        )
-      );
-    } else {
-      setSelectedProfiles((previous) => [
-        ...new Set([...previous, ...selectableKeys]),
-      ]);
-    }
+    const currentPageProfiles = profiles.map(({ selectionKey, linkedinUrl, profile }) => ({
+      selectionKey,
+      record_identifier: linkedinUrl || (profile.id != null ? `saleshandy:${profile.id}` : ""),
+      linkedin_url: linkedinUrl || undefined,
+      profile,
+    }));
+    const pageKeys = new Set(selectableKeys);
+
+    onSelectedProfilesChange((previous) => allSelected
+      ? previous.filter((item) => !pageKeys.has(item.selectionKey ?? ""))
+      : [
+          ...previous.filter((item) => !pageKeys.has(item.selectionKey ?? "")),
+          ...currentPageProfiles,
+        ]);
   }
 
-  function handleSaveSelected() {
-    const selectedProfileData: SelectedPeopleProfile[] = profiles
-      .filter(({ selectionKey }) =>
-        selectedProfiles.includes(selectionKey)
-      )
-      .map(({ linkedinUrl, profile }) => {
-        const recordIdentifier =
-          linkedinUrl ||
-          (profile.id != null
-            ? `saleshandy:${profile.id}`
-            : "");
+  function openBulkSelectModal() {
+    setBulkSelectCount("500");
+    setBulkSelectError("");
+    setShowBulkSelectModal(true);
+}
 
-        return {
-          record_identifier: recordIdentifier,
-          linkedin_url: linkedinUrl || undefined,
-          profile,
-        };
-      })
+async function handleBulkSelectProfiles() {
+  const count = Number(bulkSelectCount);
+
+  if (
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > 10000
+  ) {
+    setBulkSelectError(
+      "Enter a number between 1 and 10,000."
+    );
+    return;
+  }
+
+  if (!onFetchProfilesByLimit) {
+    setBulkSelectError(
+      "Bulk profile retrieval is not configured."
+    );
+    return;
+  }
+
+  if (bulkSubmissionInProgress.current) return;
+  bulkSubmissionInProgress.current = true;
+  setBulkSelectLoading(true);
+  setBulkSelectError("");
+
+  try {
+    if (!onValidateBulkSelection) throw new Error("Credit verification is unavailable. Please try again.");
+    const eligibility = await onValidateBulkSelection(count);
+    if (!eligibility.canSaveEmail && !eligibility.canSavePhone) {
+      throw new Error("Not enough email or phone credits to select the requested number of profiles.");
+    }
+    const response = await onFetchProfilesByLimit(count);
+
+    if (!response || response.success === false) {
+      throw new Error("Unable to retrieve profiles.");
+    }
+
+    const fetchedProfiles = getProfiles(response);
+
+    if (fetchedProfiles.length === 0) {
+      throw new Error("No profiles were returned.");
+    }
+
+    // Select every profile returned by the vendor.
+    onSelectedProfilesChange(fetchedProfiles.map(({ selectionKey, linkedinUrl, profile }) => ({
+      selectionKey,
+      record_identifier: linkedinUrl || (profile.id != null ? `saleshandy:${profile.id}` : ""),
+      linkedin_url: linkedinUrl || undefined,
+      profile,
+    })));
+
+    // Convert profiles into the existing Save to List format.
+    const selectedProfileData: SelectedPeopleProfile[] =
+      fetchedProfiles
+        .map(({ selectionKey, linkedinUrl, profile }) => {
+          const recordIdentifier =
+            linkedinUrl ||
+            (profile.id != null
+              ? `saleshandy:${profile.id}`
+              : "");
+
+          return {
+            selectionKey,
+            record_identifier: recordIdentifier,
+            linkedin_url: linkedinUrl || undefined,
+            profile,
+          };
+        })
+        .filter((item) => Boolean(item.record_identifier));
+
+    if (selectedProfileData.length === 0) {
+      throw new Error(
+        "The retrieved profiles do not contain valid identifiers."
+      );
+    }
+
+    setShowBulkSelectModal(false);
+
+    // Opens the existing Save to List modal.
+    onSaveSelected?.(selectedProfileData, eligibility);
+
+  } catch (error) {
+    console.error("Bulk profile selection failed:", error);
+
+    setBulkSelectError(
+      error instanceof Error
+        ? error.message
+        : "Unable to retrieve profiles. Please try again."
+    );
+  } finally {
+    bulkSubmissionInProgress.current = false;
+    setBulkSelectLoading(false);
+  }
+}
+
+  function handleSaveSelected() {
+    const selectedProfileData: SelectedPeopleProfile[] = selectedProfiles
       .filter((item) => Boolean(item.record_identifier));
 
     if (selectedProfileData.length > 0) {
@@ -961,31 +1336,45 @@ export default function PeopleResults({
   function handleExportSelected() {
     if (!onExportSelected) return;
 
-    const selectedUrls = profiles
-      .filter(
-        ({ selectionKey, linkedinUrl }) =>
-          selectedProfiles.includes(selectionKey) &&
-          Boolean(linkedinUrl)
-      )
-      .map(({ linkedinUrl }) => linkedinUrl);
+    const selectedUrls = selectedProfiles
+      .map(({ linkedin_url }) => linkedin_url || "")
+      .filter(Boolean);
 
     if (selectedUrls.length > 0) {
       onExportSelected(selectedUrls);
     }
   }
 
-  function changePage(page: number) {
-    if (
-      page < 1 ||
-      page > totalPages ||
-      page === currentPage
-    ) {
-      return;
-    }
+ function changePage(direction: "next" | "previous") {
+  setExpandedProfileKey(null);
+  if (loading || !onPageChange) return;
 
-    setSelectedProfiles([]);
-    onPageChange?.(page);
+  if (direction === "next") {
+    if (!nextCursor) return;
+
+    const nextHistory = [
+      ...cursorHistory.slice(0, currentPageIndex + 1),
+      nextCursor,
+    ];
+
+    setCursorHistory(nextHistory);
+    setCurrentPageIndex(currentPageIndex + 1);
+    onSelectedProfilesChange([]);
+
+    onPageChange(nextCursor);
+    return;
   }
+
+  if (currentPageIndex <= 0) return;
+
+  const previousIndex = currentPageIndex - 1;
+  const previousCursor = cursorHistory[previousIndex] ?? null;
+
+  setCurrentPageIndex(previousIndex);
+  onSelectedProfilesChange([]);
+
+  onPageChange(previousCursor);
+}
 
   // LOADING STATE
 
@@ -993,11 +1382,7 @@ export default function PeopleResults({
     return (
       <section className="people-results">
         <div className="people-results-state">
-          <LoaderCircle
-            size={25}
-            className="people-loading-spinner"
-          />
-          <p>Searching Saleshandy profiles...</p>
+          <BlueCircleLoader size={20} label="Searching profiles" />
         </div>
       </section>
     );
@@ -1026,35 +1411,26 @@ export default function PeopleResults({
 
       {/* RESULTS HEADER */}
 
-      <div className="people-results-summary">
-        <div className="people-results-heading">
-          <div className="people-results-icon">
-            <Users size={19} />
+      <header className="results-hero results-hero-people">
+        <div className="results-hero-content">
+          <div className="results-hero-title">
+            <div className="results-hero-icon">
+              <Users size={20} strokeWidth={2} />
+            </div>
+            <div className="results-hero-copy">
+              <h2>People</h2>
+              <p>Discover and manage your people search results</p>
+            </div>
           </div>
 
-          <div>
-            <h2>People</h2>
-            <p>Discover and manage your people search results</p>
-          </div>
-        </div>
-
-        <div className="people-results-stats">
-          <div className="people-total-count">
-            <span className="people-total-number">
-              {totalResults.toLocaleString("en-US")}
-            </span>
-
-            <span className="people-total-label">
-              Profiles found
-            </span>
-          </div>
-
-          <div className="people-selected-indicator">
-            <span className="people-selected-dot" />
-            {selectedProfiles.length} selected
+          <div className="results-hero-metrics">
+            <div className="results-hero-count">
+              <strong>{totalResults.toLocaleString("en-US")}</strong>
+              <span>Profiles found</span>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* SELECTION TOOLBAR */}
 
@@ -1073,8 +1449,16 @@ export default function PeopleResults({
             </span>
 
             <span>Select all</span>
-            <ChevronDown size={14} />
           </label>
+          <button
+            type="button"
+            className="people-bulk-select-trigger"
+            onClick={openBulkSelectModal}
+            aria-label="Select a custom number of profiles"
+            title="Select a custom number of profiles"
+          >
+            <ChevronDown size={14} />
+          </button>
 
           <span className="people-selection-divider" />
 
@@ -1112,58 +1496,176 @@ export default function PeopleResults({
         </div>
       </div>
 
+{showBulkSelectModal && (
+  <div
+    className="bulk-select-overlay"
+    onClick={() => {
+      if (!bulkSelectLoading) {
+        setShowBulkSelectModal(false);
+      }
+    }}
+  >
+    <div
+      className="bulk-select-modal"
+      onClick={(event) => event.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bulk-select-title"
+    >
+      <div className="bulk-select-modal-header">
+        <div className="bulk-select-modal-icon">
+          <Users size={21} />
+        </div>
+
+        <button
+          type="button"
+          className="bulk-select-close"
+          onClick={() => { if (!bulkSelectLoading) { setShowBulkSelectModal(false); setBulkSelectError(""); } }}
+          disabled={bulkSelectLoading}
+          aria-label="Close modal"
+        >
+          ×
+        </button>
+      </div>
+
+      <h3 id="bulk-select-title">
+        Select Multiple Profiles
+      </h3>
+
+      <p className="bulk-select-description">
+        Enter how many profiles you want to retrieve
+        and add to your selection.
+      </p>
+
+      <label
+        htmlFor="bulk-select-count"
+        className="bulk-select-label"
+      >
+        Number of profiles
+      </label>
+
+      <input
+        id="bulk-select-count"
+        type="number"
+        min="1"
+        max="10000"
+        step="1"
+        value={bulkSelectCount}
+        onChange={(event) => {
+          setBulkSelectCount(event.target.value);
+          setBulkSelectError("");
+        }}
+        placeholder="Enter profile count"
+        disabled={bulkSelectLoading}
+      />
+
+      <span className="bulk-select-hint">
+        You can select between 1 and 10,000 profiles,
+        subject to your API key's limits.
+      </span>
+
+      {bulkSelectError && (
+        <p className="bulk-select-error" role="alert">
+          {bulkSelectError}
+        </p>
+      )}
+
+      <div className="bulk-select-modal-actions">
+        <button
+          type="button"
+          className="bulk-select-cancel"
+          onClick={() => setShowBulkSelectModal(false)}
+          disabled={bulkSelectLoading}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="bulk-select-confirm"
+          onClick={handleBulkSelectProfiles}
+          disabled={bulkSelectLoading}
+        >
+          {bulkSelectLoading ? (
+            <>
+              <BlueCircleLoader size={14} label="Retrieving profiles" />
+            </>
+          ) : (
+            <>
+              Continue
+              <ChevronRight size={16} />
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
       {/* PROFILE LIST */}
 
       <div className="people-results-list">
-        {profiles.map(
-          ({ linkedinUrl, profile, selectionKey }) => (
-            <ProfileCard
-              key={selectionKey}
-              selectionKey={selectionKey}
-              linkedinUrl={linkedinUrl}
-              profile={profile}
-              selected={selectedProfiles.includes(selectionKey)}
-              onSelect={toggleProfile}
-              onRevealContact={onRevealContact}
-            />
-          )
-        )}
+  {profiles.map(
+    ({ linkedinUrl, profile, selectionKey }) => (
+      <div
+        key={selectionKey}
+        onMouseEnter={() => {
+          setExpandedProfileKey((previous) =>
+            previous === selectionKey ? previous : null
+          );
+        }}
+      >
+        <ProfileCard
+          selectionKey={selectionKey}
+          linkedinUrl={linkedinUrl}
+          profile={profile}
+          emailCredits={emailCredits}
+          phoneCredits={phoneCredits}
+          selected={selectedProfileKeys.includes(selectionKey)}
+          onSelect={toggleProfile}
+          onRevealContact={onRevealContact}
+          expanded={expandedProfileKey === selectionKey}
+          onToggleExpanded={toggleExpandedProfile}
+        />
       </div>
+    )
+  )}
+</div>
 
       {/* PAGINATION */}
 
-      {totalPages > 1 && (
-        <div className="people-results-pagination">
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
+      {(hasPreviousPage || hasNextPage) && (
+  <div className="people-results-pagination">
+    <span>
+      Page {currentPage}
+    </span>
 
-          <div className="people-pagination-buttons">
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => changePage(currentPage - 1)}
-              aria-label="Previous page"
-            >
-              <ChevronRight
-                className="pagination-previous"
-                size={18}
-              />
-            </button>
+    <div className="people-pagination-buttons">
+      <button
+        type="button"
+        disabled={!hasPreviousPage || loading}
+        onClick={() => changePage("previous")}
+        aria-label="Previous page"
+      >
+        <ChevronRight
+          className="pagination-previous"
+          size={18}
+        />
+      </button>
 
-            <span>{currentPage}</span>
+      <span>{currentPage}</span>
 
-            <button
-              type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => changePage(currentPage + 1)}
-              aria-label="Next page"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-      )}
+      <button
+        type="button"
+        disabled={!hasNextPage || loading}
+        onClick={() => changePage("next")}
+        aria-label="Next page"
+      >
+        <ChevronRight size={18} />
+      </button>
+    </div>
+  </div>
+)}
     </section>
   );
 }

@@ -2,6 +2,27 @@
 import { Router } from "express";
 
 import {
+  getCompanyLastFundingTypesHandler,
+  createCompanyLastFundingTypeHandler,
+  updateCompanyLastFundingTypeHandler,
+  deleteCompanyLastFundingTypeHandler,
+} from "../controllers/company-last-funding-type.controller";
+
+import {
+  getCompanyMxHandler,
+  createCompanyMxHandler,
+  updateCompanyMxHandler,
+  deleteCompanyMxHandler,
+} from "../controllers/company-mx.controller";
+
+import {
+  getCompanyTypesHandler,
+  createCompanyTypeHandler,
+  updateCompanyTypeHandler,
+  deleteCompanyTypeHandler,
+} from "../controllers/company-type.controller";
+
+import {
   getIndustries,
   getCompanySizes,
   getSeniorities,
@@ -67,6 +88,13 @@ import {
   updateEducationDegreeOption,
   deleteEducationDegreeOption,
 } from "../controllers/filters.controller";
+
+import {
+  getCompanyIndustries,
+  createCompanyIndustry,
+  updateCompanyIndustry,
+  deleteCompanyIndustry,
+} from "../controllers/company-industry.controller";
 
 import {
   getCompanyOptions,
@@ -201,5 +229,79 @@ router.get("/company-options/:type", getCompanyOptionByType);
 router.post("/company-options/:type", createCompanyOption);
 router.put("/company-options/:type/:id", updateCompanyOption);
 router.delete("/company-options/:type/:id", deleteCompanyOption);
+
+
+// Company Industry Include / Exclude
+
+router.get(
+  "/company/industry/:type",
+  getCompanyIndustries
+);
+
+router.post(
+  "/company/industry/:type",
+  createCompanyIndustry
+);
+
+router.put(
+  "/company/industry/:type/:id",
+  updateCompanyIndustry
+);
+
+router.delete(
+  "/company/industry/:type/:id",
+  deleteCompanyIndustry
+);
+// Company Type Include / Exclude
+
+router.get(
+  "/company/type/:type",
+  getCompanyTypesHandler
+);
+
+router.post(
+  "/company/type/:type",
+  createCompanyTypeHandler
+);
+
+router.put(
+  "/company/type/:type/:id",
+  updateCompanyTypeHandler
+);
+
+router.delete(
+  "/company/type/:type/:id",
+  deleteCompanyTypeHandler
+);
+
+// Company MX Include / Exclude
+
+router.get(
+  "/company/mx/:type",
+  getCompanyMxHandler
+);
+
+router.post(
+  "/company/mx/:type",
+  createCompanyMxHandler
+);
+
+router.put(
+  "/company/mx/:type/:id",
+  updateCompanyMxHandler
+);
+
+router.delete(
+  "/company/mx/:type/:id",
+  deleteCompanyMxHandler
+);
+
+router.get("/company/last-funding-type/:type", getCompanyLastFundingTypesHandler);
+
+router.post("/company/last-funding-type/:type", createCompanyLastFundingTypeHandler);
+
+router.put("/company/last-funding-type/:type/:id", updateCompanyLastFundingTypeHandler);
+
+router.delete("/company/last-funding-type/:type/:id", deleteCompanyLastFundingTypeHandler);
 
 export default router;

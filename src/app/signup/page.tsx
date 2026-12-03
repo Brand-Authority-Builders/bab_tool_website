@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -14,14 +15,16 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+const [emailError, setEmailError] = useState("");
+const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
-    setMessage("");
+setEmailError("");
+setMessage("");
 
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
@@ -49,10 +52,29 @@ export default function SignupPage() {
     });
 
     if (error) {
-      setError(error.message);
-      setLoading(false);
-      return;
-    }
+  const errorMessage = error.message.toLowerCase();
+
+  if (
+    errorMessage.includes("already registered") ||
+    errorMessage.includes("already exists") ||
+    errorMessage.includes("user already")
+  ) {
+    setEmailError("Email already exists.");
+  } else {
+    setError(error.message);
+  }
+
+  setLoading(false);
+  return;
+}
+
+// Supabase may return an obfuscated successful response
+// when email confirmation is enabled for an existing account.
+if (data.user && data.user.identities?.length === 0) {
+  setEmailError("Email already exists.");
+  setLoading(false);
+  return;
+}
 
     if (data.session) {
       router.replace("/");
@@ -68,8 +90,28 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="auth-container">
-      <div className="auth-card">
+    <main
+  className="auth-container"
+  style={{
+    height: "100dvh",
+    minHeight: 0,
+    overflowY: "auto",
+    overflowX: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    padding: "28px 20px",
+    WebkitOverflowScrolling: "touch",
+  }}
+>
+  <div
+    className="auth-card"
+    style={{
+      flexShrink: 0,
+      margin: "auto 0",
+    }}
+  >
         <div className="auth-logo">BAB</div>
 
         <h1>Create your account</h1>
@@ -89,14 +131,31 @@ export default function SignupPage() {
 
           <label htmlFor="signup-email">Email address</label>
           <input
-            id="signup-email"
-            type="email"
-            placeholder="Enter your email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+  id="signup-email"
+  type="email"
+  placeholder="Enter your email"
+  autoComplete="email"
+  value={email}
+  onChange={(e) => {
+    setEmail(e.target.value);
+    setEmailError("");
+  }}
+  required
+/>
+
+{emailError && (
+  <div
+    style={{
+      color: "#dc2626",
+      fontSize: "12px",
+      marginTop: "-4px",
+      marginBottom: "4px",
+    }}
+    role="alert"
+  >
+    {emailError}
+  </div>
+)}
 
           <label htmlFor="signup-password">Password</label>
           <input
@@ -125,7 +184,7 @@ export default function SignupPage() {
           {message && <div className="auth-success">{message}</div>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Creating account..." : "Create account"}
+            {loading ? <BlueCircleLoader size={14} label="Creating account" /> : "Create account"}
           </button>
         </form>
 

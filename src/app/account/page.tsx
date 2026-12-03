@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 type Notice = {
   type: "success" | "error";
@@ -289,7 +290,7 @@ export default function AccountPage() {
               </div>
 
               <div className="account-detail-value">
-                {loading ? "Loading..." : email || "Not available"}
+                {loading ? <BlueCircleLoader size={12} label="Loading account email" /> : email || "Not available"}
               </div>
             </div>
 
@@ -404,7 +405,7 @@ export default function AccountPage() {
                       disabled={changingPassword}
                     >
                       {changingPassword
-                        ? "Updating..."
+                        ? <BlueCircleLoader size={14} label="Updating password" />
                         : "Update password"}
                     </button>
                   </div>
@@ -479,12 +480,7 @@ export default function AccountPage() {
               </div>
 
               <strong aria-label={creditsLoading ? "Loading email credits" : "Email credits"}>
-                {creditsLoading ? (
-                  <span role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#64748b", fontSize: 13, fontWeight: 500, letterSpacing: "normal" }}>
-                    <span aria-hidden="true" style={{ width: 15, height: 15, flex: "0 0 15px", border: "2px solid #dbeafe", borderTopColor: "#2563eb", borderRadius: "50%", animation: "people-spin 0.8s linear infinite" }} />
-                    Loading...
-                  </span>
-                ) : creditBalances ? creditBalances.emailCredits : "Unavailable"}
+                {creditsLoading ? <BlueCircleLoader size={14} label="Loading email credits" /> : creditBalances ? creditBalances.emailCredits : "Unavailable"}
               </strong>
 
               <p>Available email credits</p>
@@ -501,12 +497,7 @@ export default function AccountPage() {
               </div>
 
               <strong aria-label={creditsLoading ? "Loading phone credits" : "Phone credits"}>
-                {creditsLoading ? (
-                  <span role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#64748b", fontSize: 13, fontWeight: 500, letterSpacing: "normal" }}>
-                    <span aria-hidden="true" style={{ width: 15, height: 15, flex: "0 0 15px", border: "2px solid #dbeafe", borderTopColor: "#2563eb", borderRadius: "50%", animation: "people-spin 0.8s linear infinite" }} />
-                    Loading...
-                  </span>
-                ) : creditBalances ? creditBalances.phoneCredits : "Unavailable"}
+                {creditsLoading ? <BlueCircleLoader size={14} label="Loading phone credits" /> : creditBalances ? creditBalances.phoneCredits : "Unavailable"}
               </strong>
 
               <p>Available phone credits</p>

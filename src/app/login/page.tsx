@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,8 +47,28 @@ async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
 }
 
   return (
-    <main className="auth-container">
-      <div className="auth-card">
+    <main
+  className="auth-container"
+  style={{
+    height: "100dvh",
+    minHeight: 0,
+    overflowY: "auto",
+    overflowX: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    padding: "28px 20px",
+    WebkitOverflowScrolling: "touch",
+  }}
+>
+  <div
+    className="auth-card"
+    style={{
+      flexShrink: 0,
+      margin: "auto 0",
+    }}
+  >
         <div className="auth-logo">BAB</div>
 
         <h1>Welcome back</h1>
@@ -82,7 +103,7 @@ async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
           {error && <div className="auth-error">{error}</div>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Signing in..." : "Sign in"}
+            {loading ? <BlueCircleLoader size={14} label="Signing in" /> : "Sign in"}
           </button>
         </form>
 

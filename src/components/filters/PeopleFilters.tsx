@@ -1,870 +1,517 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Search, ChevronDown } from "lucide-react";
-import type { PeopleSearchResponse } from "./PeopleResults";
-import {
-  FILTER_CONFLICT_MESSAGE,
-  getIncludeExcludeDuplicates,
-} from "./filterUtils";
-import useDismissOnOutsidePointerDown from "./useDismissOnOutsidePointerDown";
 
-// --------------------------------------------------
-// TYPES
-// --------------------------------------------------
+import type { PeopleSearchResponse } from "./PeopleResults";
+import { useEffect, useRef, useState } from "react";
+import { Search, ChevronDown, X } from "lucide-react";
+import IncludeExcludeLayout from "./IncludeExcludeLayout";
+import BlueCircleLoader from "@/components/common/BlueCircleLoader";
+import { createClient } from "@/lib/supabase/client";
 
 export type PeopleSearchPayload = Record<string, unknown>;
 export type PeopleExcludeFilters = Record<string, string[]>;
 
-type FormValues = Record<string, string | boolean>;
-
-const PEOPLE_INCLUDE_EXCLUDE_FIELDS = [
-  "location",
-  "department",
-  "company_hq_location",
-  "job_title",
-  "management_level",
-  "skills",
-  "company_industry",
-  "company_name",
-  "education_degrees",
-  "company_domain",
-];
-
-interface Option {
-  label: string;
-  value: string;
-}
-
-interface ApiOption {
-  id: number;
-  label?: string;
-  name?: string;
-  value?: string;
-}
-
 interface PeopleFiltersProps {
   onResults: (data: PeopleSearchResponse) => void;
   onSearchPayload: (payload: PeopleSearchPayload) => void;
+  onSearchError: (code: string | null) => void;
+  onSearchFailure: (message: string, code?: string) => void;
   onExcludeFilters: (filters: PeopleExcludeFilters) => void;
+  restoredPayload?: PeopleSearchPayload | null;
+  restorationKey?: number;
 }
 
-interface FieldProps {
-  label: string;
-  name: string;
-  value: string | boolean;
-  onChange: (name: string, value: string | boolean) => void;
-  placeholder?: string;
-  options?: Option[];
-  type?: "text" | "select" | "number";
-  help?: string;
-  paired?: boolean;
-  excludeValue?: string | boolean;
-  conflictError?: boolean;
+type FilterValues = Record<string, string>;
+
+type CompanyApiFilterKey =
+  | "industry"
+  | "type"
+  | "mx"
+  | "last_funding_type";
+
+type FilterType = "include" | "exclude";
+
+interface ApiFilterOptions {
+  include: string[];
+  exclude: string[];
 }
 
-// --------------------------------------------------
-// API CONFIGURATION
-// --------------------------------------------------
+interface ApiFilterResponse {
+  success?: boolean;
+  data?: Array<{
+    id: number;
+    name: string;
+  }>;
+  message?: string;
+}
 
 const BACKEND_URL = (
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
 ).replace(/\/+$/, "");
 
-const FILTERS_API_URL = `${BACKEND_URL}/api/filters`;
+const PAGE_SIZE = 25;
+const MAX_ARRAY_LENGTH = 50;
+const MAX_JOB_DESCRIPTION_EXCLUDE = 20;
 
-const FILTER_OPTION_ENDPOINTS = {
-  industries: "/industries",
-  departments: "/people/departments",
-  seniorities: "/people/management-levels",
-} as const;
-
-async function fetchFilterOptions(
-  endpoint: string
-): Promise<ApiOption[]> {
-  const response = await fetch(`${FILTERS_API_URL}${endpoint}`, {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Request failed for ${endpoint}: ${response.status}`
-    );
-  }
-
-  const result = await response.json();
-
-  if (result?.success === false) {
-    throw new Error(
-      result.message || `Could not load ${endpoint}`
-    );
-  }
-
-  const data = Array.isArray(result)
-    ? result
-    : Array.isArray(result?.data)
-      ? result.data
-      : Array.isArray(result?.data?.data)
-        ? result.data.data
-        : [];
-
-  return data;
-}
-
-function normalizeOptions(options: ApiOption[]): Option[] {
-  const normalized = options
-    .map((item) => {
-      const label = String(
-        item.label ?? item.name ?? item.value ?? ""
-      ).trim();
-
-      if (!label) return null;
-
-      return {
-        label,
-        value: label,
-      };
-    })
-    .filter((item): item is Option => item !== null);
-
-  // Avoid duplicate React keys and duplicate selectable values.
-  return Array.from(
-    new Map(
-      normalized.map((option) => [option.value, option])
-    ).values()
-  );
-}
-
-// --------------------------------------------------
-// INITIAL VALUES
-// --------------------------------------------------
-
-const initialValues: FormValues = {
-  full_name: "",
-  linkedin_url: "",
-  certifications: "",
-  social_link: "",
-  keywords: "",
-
-  location: "",
-  department: "",
-  company_hq_location: "",
-  job_title: "",
-  management_level: "",
-  skills: "",
-  company_industry: "",
-  company_name: "",
-  education_degrees: "",
-  company_domain: "",
-
-  jobs_changed_within_min: "",
-  jobs_changed_within_max: "",
-
-  company_annual_revenue_min: "",
-  company_annual_revenue_max: "",
-
-  company_funding_amount_min: "",
-  company_funding_amount_max: "",
-
-  company_funding_date_min: "",
-  company_funding_date_max: "",
-
-  company_founded_year_min: "",
-  company_founded_year_max: "",
-
-  current_company_experience_min: "",
-  current_company_experience_max: "",
-
-  current_role_tenure_min: "",
-  current_role_tenure_max: "",
-
-  total_experience_min: "",
-  total_experience_max: "",
-
-  projected_base_salary_min: "",
-  projected_base_salary_max: "",
-
-  company_size_min: "",
-  company_size_max: "",
-
-  linkedin_connection_count_min: "",
-  linkedin_connection_count_max: "",
-
-  linkedin_followers_count_min: "",
-  linkedin_followers_count_max: "",
-
-  decision_maker: "",
-  company_bootstraped: "",
-  is_b2b: "",
-
-  full_name_exact_match: false,
-  location_exact_match: false,
-  company_hq_location_exact_match: false,
-  job_title_exact_match: false,
-  job_title_search_past: false,
-  job_title_search_active: false,
-  company_name_exact_match: false,
-  company_name_search_past: false,
-  company_name_search_active: false,
-  company_domain_search_active: false,
-
-  page: "1",
-  tab: "total",
-  limitPerCompany: "5",
+const COMPANY_API_FILTERS: Record<CompanyApiFilterKey, string> = {
+  industry: "industry",
+  type: "type",
+  mx: "mx",
+  last_funding_type: "last-funding-type",
 };
 
-const PAGE_SIZE = 25;
-
-const tabOptions: Option[] = [
-  { label: "All results", value: "total" },
-  { label: "Net new results", value: "netNew" },
+const EMPLOYEE_RANGES = [
+  "1-10",
+  "11-50",
+  "51-200",
+  "201-500",
+  "501-1000",
+  "1001-5000",
+  "5001-10000",
+  "10001+",
 ];
 
-const booleanOptions: Option[] = [
-  { label: "Any", value: "" },
-  { label: "Yes", value: "true" },
-  { label: "No", value: "false" },
+const JOB_FUNCTIONS = [
+  "Advertising & Marketing",
+  "Art, Culture and Creative Professionals",
+  "Construction",
+  "Customer/Client Service",
+  "Education",
+  "Engineering",
+  "Finance & Accounting",
+  "General Business & Management",
+  "Healthcare & Human Services",
+  "Human Resources",
+  "Information Technology",
+  "Legal",
+  "Manufacturing & Production",
+  "Operations",
+  "Other",
+  "Public Administration & Safety",
+  "Purchasing",
+  "Research & Development",
+  "Sales & Business Development",
+  "Science",
+  "Supply Chain & Logistics",
+  "Writing/Editing",
 ];
 
-// --------------------------------------------------
-// PAYLOAD HELPERS
-// --------------------------------------------------
+const JOB_LEVELS = [
+  "C-Team",
+  "Director",
+  "Manager",
+  "Other",
+  "Staff",
+  "VP",
+];
 
-function splitValues(value: string): string[] {
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+const OBJECT_FILTERS = [
+  { key: "name", label: "Company name", mode: "keywords" },
+  { key: "industry", label: "Industry", mode: "exact" },
+  { key: "type", label: "Company type", mode: "exact" },
+  { key: "mx", label: "Company MX", mode: "exact" },
+  { key: "revenue", label: "Revenue (USD)", mode: "range" },
+  { key: "naics_code", label: "NAICS codes", mode: "exact" },
+  { key: "sic_code", label: "SIC codes", mode: "exact" },
+  { key: "web_traffic", label: "Monthly web traffic", mode: "range" },
+  { key: "ad_spend", label: "Monthly Google ad spend", mode: "range" },
+  { key: "total_funding", label: "Total funding (USD)", mode: "range" },
+  {
+    key: "last_funding_amount",
+    label: "Last funding amount (USD)",
+    mode: "range",
+  },
+  {
+    key: "last_funding_year",
+    label: "Last funding year",
+    mode: "range",
+  },
+  {
+    key: "last_funding_type",
+    label: "Last funding type",
+    mode: "exact",
+  },
+  { key: "lead_investors", label: "Lead investors", mode: "keywords" },
+  { key: "keywords", label: "Company keywords", mode: "keywords" },
+  { key: "founded_year", label: "Founded year", mode: "range" },
+] as const;
+
+const initialValues: FilterValues = {
+  linkedin_url: "",
+  employee_range: "",
+  employee_count_min: "",
+  employee_count_max: "",
+  min_linkedin_followers: "",
+
+  name_include: "",
+  name_exclude: "",
+
+  industry_include: "",
+  industry_exclude: "",
+
+  type_include: "",
+  type_exclude: "",
+
+  mx_include: "",
+  mx_exclude: "",
+
+  revenue_min: "",
+  revenue_max: "",
+
+  naics_code_include: "",
+  naics_code_exclude: "",
+
+  sic_code_include: "",
+  sic_code_exclude: "",
+
+  web_traffic_min: "",
+  web_traffic_max: "",
+
+  ad_spend_min: "",
+  ad_spend_max: "",
+
+  total_funding_min: "",
+  total_funding_max: "",
+
+  last_funding_amount_min: "",
+  last_funding_amount_max: "",
+
+  last_funding_year_min: "",
+  last_funding_year_max: "",
+
+  last_funding_type_include: "",
+  last_funding_type_exclude: "",
+
+  lead_investors_include: "",
+  lead_investors_exclude: "",
+
+  keywords_include: "",
+  keywords_exclude: "",
+
+  founded_year_min: "",
+  founded_year_max: "",
+
+  hq_city_include: "",
+  hq_city_exclude: "",
+
+  hq_state_include: "",
+  hq_state_exclude: "",
+
+  hq_country_code_include: "",
+  hq_country_code_exclude: "",
+
+  hq_continent_include: "",
+  hq_continent_exclude: "",
+
+  hq_sales_region_include: "",
+  hq_sales_region_exclude: "",
+
+  // People filters
+
+  job_title_include: "",
+  job_title_exclude: "",
+  job_title_include_linkedin_headline: "false",
+
+  job_description_include: "",
+  job_description_exclude: "",
+
+  job_function: "",
+  job_level: "",
+
+  min_connections: "0",
+  is_recent_hire: "false",
+
+  education_include: "",
+  education_exclude: "",
+
+  education_start_year_min: "",
+  education_start_year_max: "",
+
+  education_end_year_min: "",
+  education_end_year_max: "",
+
+  include_active_jobs: "true",
+  include_past_jobs: "false",
+};
+
+function splitValues(value: string, limit = MAX_ARRAY_LENGTH): string[] {
+  return [
+    ...new Set(
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, limit);
 }
 
-function addArray(
-  payload: Record<string, unknown>,
-  key: string,
-  value: string
-) {
-  const values = splitValues(value);
-
-  if (values.length) {
-    payload[key] = values;
-  }
+function filterValueKey(value: string) {
+  return value.trim().toLocaleLowerCase();
 }
 
 function addIncludeExclude(
-  payload: Record<string, unknown>,
-  field: string,
-  includeValue: string,
-  excludeValue: string,
-  extraOptions: Record<string, unknown> = {}
+  target: Record<string, unknown>,
+  key: string,
+  values: FilterValues,
+  maxInclude = MAX_ARRAY_LENGTH,
+  maxExclude = MAX_ARRAY_LENGTH
 ) {
-  const includes = splitValues(includeValue);
-  const excludes = splitValues(excludeValue);
+  const includes = splitValues(
+    values[`${key}_include`] ?? "",
+    maxInclude
+  );
+
+  const excludes = splitValues(
+    values[`${key}_exclude`] ?? "",
+    maxExclude
+  );
 
   if (!includes.length && !excludes.length) return;
 
-  payload[field] = {
-    ...(includes.length ? { includes } : {}),
-    ...(excludes.length ? { excludes } : {}),
-    ...extraOptions,
+  target[key] = {
+    ...(includes.length ? { include: includes } : {}),
+    ...(excludes.length ? { exclude: excludes } : {}),
   };
 }
 
 function addRange(
-  payload: Record<string, unknown>,
-  field: string,
-  values: FormValues
+  target: Record<string, unknown>,
+  key: string,
+  values: FilterValues
 ) {
-  const min = String(values[`${field}_min`] ?? "").trim();
-  const max = String(values[`${field}_max`] ?? "").trim();
+  const min = values[`${key}_min`]?.trim();
+  const max = values[`${key}_max`]?.trim();
 
   if (!min && !max) return;
 
-  payload[field] = {
-    ...(min ? { min } : {}),
-    ...(max ? { max } : {}),
+  const minNumber = min ? Number(min) : undefined;
+  const maxNumber = max ? Number(max) : undefined;
+
+  if (
+    (minNumber !== undefined && !Number.isFinite(minNumber)) ||
+    (maxNumber !== undefined && !Number.isFinite(maxNumber))
+  ) {
+    return;
+  }
+
+  target[key] = {
+    ...(minNumber !== undefined ? { min: minNumber } : {}),
+    ...(maxNumber !== undefined ? { max: maxNumber } : {}),
   };
 }
 
-// --------------------------------------------------
-// BUILD PEOPLE SEARCH PAYLOAD
-// --------------------------------------------------
+function buildPayload(values: FilterValues): PeopleSearchPayload {
+  const company: Record<string, unknown> = {};
+  const people: Record<string, unknown> = {};
 
-// function buildPayload(
-//   values: FormValues
-// ): PeopleSearchPayload {
-//   const payload: Record<string, unknown> = {
-//     page: Math.min(
-//       400,
-//       Math.max(1, Number(values.page) || 1)
-//     ),
-//     tab: values.tab || "total",
-//     limitPerCompany: Math.min(
-//       10000,
-//       Math.max(1, Number(values.limitPerCompany) || 5)
-//     ),
-//   };
+  // --------------------------------------------------
+  // COMPANY FILTERS
+  // --------------------------------------------------
 
-//   // Full name
+  // Company LinkedIn URL: string[]
+  const linkedinUrls = splitValues(values.linkedin_url);
 
-//   const fullNames = splitValues(
-//     String(values.full_name ?? "")
-//   );
+  if (linkedinUrls.length) {
+    company.linkedin_url = linkedinUrls;
+  }
 
-//   if (fullNames.length) {
-//     payload.full_name = {
-//       includes: fullNames,
-//       exactMatch: values.full_name_exact_match ? 1 : 0,
-//     };
-//   }
-
-//   // Boolean filters
-
-//   const booleanFields = [
-//     "decision_maker",
-//     "company_bootstraped",
-//     "is_b2b",
-//   ];
-
-//   booleanFields.forEach((field) => {
-//     const value = String(values[field] ?? "");
-
-//     if (value === "true") {
-//       payload[field] = true;
-//     } else if (value === "false") {
-//       payload[field] = false;
-//     }
-//   });
-
-//   // LinkedIn URL
-
-//   addArray(
-//     payload,
-//     "linkedin_url",
-//     String(values.linkedin_url ?? "")
-//   );
-
-//   // Include / exclude filters
-
-//   addIncludeExclude(
-//     payload,
-//     "location",
-//     String(values.location ?? ""),
-//     String(values.location__exclude ?? ""),
-//     {
-//       exactMatch: values.location_exact_match ? 1 : 0,
-//     }
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "department",
-//     String(values.department ?? ""),
-//     String(values.department__exclude ?? "")
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "company_hq_location",
-//     String(values.company_hq_location ?? ""),
-//     String(values.company_hq_location__exclude ?? ""),
-//     {
-//       exactMatch: values.company_hq_location_exact_match
-//         ? 1
-//         : 0,
-//     }
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "job_title",
-//     String(values.job_title ?? ""),
-//     String(values.job_title__exclude ?? ""),
-//     {
-//       exactMatch: values.job_title_exact_match ? 1 : 0,
-//       shouldSearchPast: values.job_title_search_past ? 1 : 0,
-//       shouldSearchActiveExperiences:
-//         values.job_title_search_active ? 1 : 0,
-//     }
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "management_level",
-//     String(values.management_level ?? ""),
-//     String(values.management_level__exclude ?? "")
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "skills",
-//     String(values.skills ?? ""),
-//     String(values.skills__exclude ?? ""),
-//     {
-//       exactMatch: 0,
-//     }
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "company_industry",
-//     String(values.company_industry ?? ""),
-//     String(values.company_industry__exclude ?? "")
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "company_name",
-//     String(values.company_name ?? ""),
-//     String(values.company_name__exclude ?? ""),
-//     {
-//       exactMatch: values.company_name_exact_match ? 1 : 0,
-//       shouldSearchPast: values.company_name_search_past
-//         ? 1
-//         : 0,
-//       shouldSearchActiveExperiences:
-//         values.company_name_search_active ? 1 : 0,
-//     }
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "education_degrees",
-//     String(values.education_degrees ?? ""),
-//     String(values.education_degrees__exclude ?? "")
-//   );
-
-//   addIncludeExclude(
-//     payload,
-//     "company_domain",
-//     String(values.company_domain ?? ""),
-//     String(values.company_domain__exclude ?? ""),
-//     {
-//       shouldSearchActiveExperiences:
-//         values.company_domain_search_active ? 1 : 0,
-//     }
-//   );
-
-//   // Include-only object filters
-
-//   const includeOnlyFields = [
-//     "certifications",
-//     "social_link",
-//     "keywords",
-//   ];
-
-//   includeOnlyFields.forEach((field) => {
-//     const selected = splitValues(
-//       String(values[field] ?? "")
-//     );
-
-//     if (selected.length) {
-//       payload[field] = {
-//         includes: selected,
-//       };
-//     }
-//   });
-
-//   // Range filters
-
-//   const rangeFields = [
-//     "jobs_changed_within",
-//     "company_annual_revenue",
-//     "company_funding_amount",
-//     "company_funding_date",
-//     "company_founded_year",
-//     "current_company_experience",
-//     "current_role_tenure",
-//     "total_experience",
-//     "projected_base_salary",
-//     "company_size",
-//     "linkedin_connection_count",
-//     "linkedin_followers_count",
-//   ];
-
-//   rangeFields.forEach((field) => {
-//     addRange(payload, field, values);
-//   });
-
-//   return payload;
-// }
-
-
-
-function buildPayload(values: FormValues): PeopleSearchPayload {
-  const fullName = String(values.full_name ?? "").trim();
-
-  return {
-    page: Math.max(1, Number(values.page) || 1),
-    page_size: PAGE_SIZE,
-    name: fullName,
-  };
-}
-
-
-// --------------------------------------------------
-// FIELD COMPONENT
-// --------------------------------------------------
-
-function FieldValueControl({
-  name,
-  value,
-  onChange,
-  placeholder,
-  options,
-  type,
-  variant,
-}: {
-  name: string;
-  value: string | boolean;
-  onChange: (name: string, value: string | boolean) => void;
-  placeholder: string;
-  options?: Option[];
-  type: "text" | "select" | "number";
-  variant: "include" | "exclude";
-}) {
-  const [inputValue, setInputValue] = useState("");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useDismissOnOutsidePointerDown(dropdownRef, dropdownOpen, () =>
-    setDropdownOpen(false)
+  // Employee range: string[]
+  const employeeRanges = splitValues(values.employee_range).filter((range) =>
+    EMPLOYEE_RANGES.includes(range)
   );
 
-  const selectedValues = String(value)
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  function updateMultiValues(nextValues: string[]) {
-    onChange(name, [...new Set(nextValues)].join(", "));
+  if (employeeRanges.length) {
+    company.employee_range = employeeRanges;
   }
 
-  function addValue(rawValue: string) {
-    const newValues = rawValue
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
+  // Employee count range
+  addRange(company, "employee_count", values);
 
-    if (!newValues.length) return;
+  // Minimum LinkedIn followers
+  const followers = values.min_linkedin_followers?.trim();
 
-    updateMultiValues([...selectedValues, ...newValues]);
-    setInputValue("");
-  }
+  if (followers) {
+    const followerCount = Number(followers);
 
-  function toggleOption(optionValue: string) {
-    if (selectedValues.includes(optionValue)) {
-      updateMultiValues(
-        selectedValues.filter((item) => item !== optionValue)
-      );
-    } else {
-      updateMultiValues([...selectedValues, optionValue]);
+    if (Number.isFinite(followerCount) && followerCount >= 0) {
+      company.min_linkedin_followers = followerCount;
     }
   }
 
-  function removeValue(valueToRemove: string) {
-    updateMultiValues(
-      selectedValues.filter((item) => item !== valueToRemove)
-    );
+  // Company object filters
+  for (const filter of OBJECT_FILTERS) {
+    if (filter.mode === "range") {
+      addRange(company, filter.key, values);
+    } else {
+      addIncludeExclude(company, filter.key, values);
+    }
   }
 
-  return (
-    <div className={`filter-control-pair ${variant === "exclude" ? "exclude-filter-control" : "include-filter-control"}`}>
-      {type === "select" && options ? (
-        <select
-          id={`people-${name}-${variant}`}
-          className="people-filter-input"
-          value={String(value)}
-          onChange={(event) =>
-            onChange(name, event.target.value)
-          }
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <>
-          <div className="people-filter-input-wrapper">
-            <input
-              id={`people-${name}-${variant}`}
-              className="people-filter-input"
-              type={type === "number" ? "number" : "text"}
-              placeholder={placeholder}
-              value={inputValue}
-              onChange={(event) =>
-                setInputValue(event.target.value)
-              }
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" ||
-                  event.key === ","
-                ) {
-                  event.preventDefault();
-                  addValue(inputValue);
-                }
-              }}
-              onBlur={() => {
-                if (inputValue.trim()) {
-                  addValue(inputValue);
-                }
-              }}
-            />
-          </div>
+  // Headquarters
+  const hq: Record<string, unknown> = {};
 
-          {selectedValues.length > 0 && (
-            <div className="people-filter-selected-values">
-              {selectedValues.map((selectedValue) => {
-                const optionLabel = options?.find(
-                  (option) => option.value === selectedValue
-                )?.label;
+  for (const key of [
+    "city",
+    "state",
+    "country_code",
+    "continent",
+    "sales_region",
+  ]) {
+    const include = splitValues(values[`hq_${key}_include`] ?? "");
+    const exclude = splitValues(values[`hq_${key}_exclude`] ?? "");
 
-                return (
-                  <span
-                    key={selectedValue}
-                    className="people-filter-value-chip"
-                  >
-                    {optionLabel || selectedValue}
+    if (include.length || exclude.length) {
+      hq[key] = {
+        ...(include.length ? { include } : {}),
+        ...(exclude.length ? { exclude } : {}),
+      };
+    }
+  }
 
-                    <button
-                      type="button"
-                      aria-label={`Remove ${selectedValue}`}
-                      onClick={() => removeValue(selectedValue)}
-                    >
-                      ×
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          )}
+  if (Object.keys(hq).length) {
+    company.hq = hq;
+  }
 
-          {options && options.length > 0 && (
-            <div className="people-filter-options" ref={dropdownRef}>
-              <button
-                type="button"
-                className="people-filter-options-trigger"
-                onClick={() =>
-                  setDropdownOpen((previous) => !previous)
-                }
-              >
-                <span>
-                  {dropdownOpen ? "Hide options" : "Choose from options"}
-                </span>
-                <ChevronDown
-                  size={14}
-                  className={dropdownOpen ? "rotated" : ""}
-                />
-              </button>
+  // --------------------------------------------------
+  // PEOPLE FILTERS
+  // --------------------------------------------------
 
-              {dropdownOpen && (
-                <div className="people-filter-options-list">
-                  {options.map((option) => (
-                    <label
-                      key={option.value}
-                      className="people-filter-option"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedValues.includes(option.value)}
-                        onChange={() => toggleOption(option.value)}
-                      />
-                      <span>{option.label}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </div>
+  // Job title
+  const jobTitleInclude = splitValues(values.job_title_include);
+  const jobTitleExclude = splitValues(values.job_title_exclude);
+
+  if (
+    jobTitleInclude.length ||
+    jobTitleExclude.length ||
+    values.job_title_include_linkedin_headline === "true"
+  ) {
+    people.job_title = {
+      ...(jobTitleInclude.length ? { include: jobTitleInclude } : {}),
+      ...(jobTitleExclude.length ? { exclude: jobTitleExclude } : {}),
+      include_linkedin_headline:
+        values.job_title_include_linkedin_headline === "true",
+    };
+  }
+
+  // Job description
+  const descriptionInclude = splitValues(values.job_description_include);
+  const descriptionExclude = splitValues(
+    values.job_description_exclude,
+    MAX_JOB_DESCRIPTION_EXCLUDE
   );
-}
 
-function Field({
-  label,
-  name,
-  value,
-  onChange,
-  placeholder = "Enter value",
-  options,
-  type = "text",
-  help,
-  paired = false,
-  excludeValue = "",
-  conflictError = false,
-}: FieldProps) {
-  return (
-    <div className="people-filter-field">
-      <label className="people-filter-label" htmlFor={`people-${name}-include`}>
-        {label}
-      </label>
+  if (descriptionInclude.length || descriptionExclude.length) {
+    people.job_description = {
+      ...(descriptionInclude.length ? { include: descriptionInclude } : {}),
+      ...(descriptionExclude.length ? { exclude: descriptionExclude } : {}),
+    };
+  }
 
-      <FieldValueControl
-        name={name}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        options={options}
-        type={type}
-        variant="include"
-      />
-
-      {paired && (
-        <FieldValueControl
-          name={`${name}__exclude`}
-          value={excludeValue}
-          onChange={onChange}
-          placeholder={`Exclude ${label.toLowerCase()}...`}
-          options={options}
-          type={type}
-          variant="exclude"
-        />
-      )}
-
-      {conflictError && (
-        <small className="filter-conflict-error" role="alert">
-          {FILTER_CONFLICT_MESSAGE}
-        </small>
-      )}
-
-      {help && <small>{help}</small>}
-    </div>
+  // Job function
+  const jobFunctions = splitValues(values.job_function).filter((item) =>
+    JOB_FUNCTIONS.includes(item)
   );
+
+  if (jobFunctions.length) {
+    people.job_function = jobFunctions;
+  }
+
+  // Job level
+  const jobLevels = splitValues(values.job_level).filter((item) =>
+    JOB_LEVELS.includes(item)
+  );
+
+  if (jobLevels.length) {
+    people.job_level = jobLevels;
+  }
+
+  // Minimum LinkedIn connections
+  const connections = values.min_connections?.trim();
+
+  if (connections !== "" && connections !== undefined) {
+    const connectionCount = Number(connections);
+
+    if (
+      Number.isFinite(connectionCount) &&
+      connectionCount >= 0 &&
+      connectionCount <= 500
+    ) {
+      people.min_connections = connectionCount;
+    }
+  }
+
+  // Recent hire
+  people.is_recent_hire = values.is_recent_hire === "true";
+
+  // Education
+  const education: Record<string, unknown> = {};
+
+  const educationInclude = splitValues(values.education_include);
+  const educationExclude = splitValues(values.education_exclude);
+
+  if (educationInclude.length) {
+    education.include = educationInclude;
+  }
+
+  if (educationExclude.length) {
+    education.exclude = educationExclude;
+  }
+
+  const educationStartMin = values.education_start_year_min?.trim();
+  const educationStartMax = values.education_start_year_max?.trim();
+
+  if (educationStartMin || educationStartMax) {
+    const min = educationStartMin ? Number(educationStartMin) : undefined;
+    const max = educationStartMax ? Number(educationStartMax) : undefined;
+
+    if (
+      (min === undefined || Number.isFinite(min)) &&
+      (max === undefined || Number.isFinite(max))
+    ) {
+      education.start_year = {
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+      };
+    }
+  }
+
+  const educationEndMin = values.education_end_year_min?.trim();
+  const educationEndMax = values.education_end_year_max?.trim();
+
+  if (educationEndMin || educationEndMax) {
+    const min = educationEndMin ? Number(educationEndMin) : undefined;
+    const max = educationEndMax ? Number(educationEndMax) : undefined;
+
+    if (
+      (min === undefined || Number.isFinite(min)) &&
+      (max === undefined || Number.isFinite(max))
+    ) {
+      education.end_year = {
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+      };
+    }
+  }
+
+  if (Object.keys(education).length) {
+    people.education = education;
+  }
+
+  // Active and past jobs
+  people.include_active_jobs = values.include_active_jobs === "true";
+  people.include_past_jobs = values.include_past_jobs === "true";
+
+  return {
+    company,
+    people,
+    max_results: PAGE_SIZE,
+    cursor: null,
+  };
 }
 
 // --------------------------------------------------
-// RANGE FILTER COMPONENT
-// --------------------------------------------------
-
-function RangeField({
-  label,
-  name,
-  values,
-  onChange,
-  type = "number",
-  placeholderMin = "Minimum",
-  placeholderMax = "Maximum",
-}: {
-  label: string;
-  name: string;
-  values: FormValues;
-  onChange: (name: string, value: string | boolean) => void;
-  type?: "number" | "date";
-  placeholderMin?: string;
-  placeholderMax?: string;
-}) {
-  return (
-    <div className="people-filter-field">
-      <label className="people-filter-label">
-        {label}
-      </label>
-
-      <div className="people-filter-range">
-        <input
-          className="people-filter-input"
-          type={type}
-          placeholder={placeholderMin}
-          value={String(values[`${name}_min`] ?? "")}
-          onChange={(event) =>
-            onChange(`${name}_min`, event.target.value)
-          }
-        />
-
-        <input
-          className="people-filter-input"
-          type={type}
-          placeholder={placeholderMax}
-          value={String(values[`${name}_max`] ?? "")}
-          onChange={(event) =>
-            onChange(`${name}_max`, event.target.value)
-          }
-        />
-      </div>
-    </div>
-  );
-}
-
-// --------------------------------------------------
-// TOGGLE COMPONENT
-// --------------------------------------------------
-
-function Toggle({
-  label,
-  name,
-  checked,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  checked: boolean;
-  onChange: (name: string, value: boolean) => void;
-}) {
-  return (
-    <label className="people-filter-toggle">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) =>
-          onChange(name, event.target.checked)
-        }
-      />
-
-      <span>{label}</span>
-    </label>
-  );
-}
-
-// --------------------------------------------------
-// SELECT COMPONENT
-// --------------------------------------------------
-
-function SelectField({
-  label,
-  name,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  options: Option[];
-  onChange: (name: string, value: string | boolean) => void;
-}) {
-  return (
-    <div className="people-filter-field">
-      <label
-        className="people-filter-label"
-        htmlFor={`people-${name}`}
-      >
-        {label}
-      </label>
-
-      <select
-        id={`people-${name}`}
-        className="people-filter-input"
-        value={value}
-        onChange={(event) =>
-          onChange(name, event.target.value)
-        }
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-// --------------------------------------------------
-// CATEGORY COMPONENT
+// REUSABLE COMPONENTS
 // --------------------------------------------------
 
 function FilterCategory({
@@ -881,11 +528,7 @@ function FilterCategory({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={`company-filter-category ${
-        open ? "expanded" : ""
-      }`}
-    >
+    <section className={`company-filter-category ${open ? "expanded" : ""}`}>
       <button
         type="button"
         className="company-filter-category-header"
@@ -893,15 +536,11 @@ function FilterCategory({
         aria-expanded={open}
       >
         <div className="company-filter-category-info">
-          <span className="company-filter-category-title">
-            {title}
-          </span>
+          <span className="company-filter-category-title">{title}</span>
         </div>
 
         <div className="company-filter-category-right">
-          <span className="company-filter-category-count">
-            {count}
-          </span>
+          <span className="company-filter-category-count">{count}</span>
 
           <ChevronDown
             size={18}
@@ -913,382 +552,658 @@ function FilterCategory({
       </button>
 
       {open && (
-        <div className="company-filter-category-content">
-          {children}
-        </div>
+        <div className="company-filter-category-content">{children}</div>
       )}
     </section>
   );
 }
 
+
+function TagInput({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder = "Type and press Enter",
+  color = "green",
+  options = [],
+  dropdown = false,
+  loading = false,
+  excludedValues = [],
+}: {
+  id: string;
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  color?: "green" | "red";
+  options?: string[];
+  dropdown?: boolean;
+  loading?: boolean;
+  excludedValues?: string[];
+}) {
+  const [input, setInput] = useState("");
+  const [open, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(0);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const selected = splitValues(value);
+  const selectedKeys = new Set(selected.map(filterValueKey));
+  const excludedKeys = new Set(excludedValues.map(filterValueKey));
+  const available = options.filter(
+    (option) =>
+      !selectedKeys.has(filterValueKey(option)) &&
+      !excludedKeys.has(filterValueKey(option)) &&
+      (!input.trim() ||
+        option.toLowerCase().includes(input.trim().toLowerCase()))
+  );
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  function addValue(rawValue: string) {
+    const nextValue = rawValue.trim();
+
+    const nextValueKey = filterValueKey(nextValue);
+    if (
+      !nextValue ||
+      selectedKeys.has(nextValueKey) ||
+      excludedKeys.has(nextValueKey)
+    ) {
+      setInput("");
+      return;
+    }
+
+    if (selected.length >= MAX_ARRAY_LENGTH) {
+      setInput("");
+      return;
+    }
+
+    onChange([...selected, nextValue].join(", "));
+    setInput("");
+    setHighlighted(0);
+    setOpen(false);
+  }
+
+  function removeValue(item: string) {
+    onChange(selected.filter((value) => value !== item).join(", "));
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (dropdown && open && available.length > 0) {
+        addValue(available[highlighted] ?? available[0]);
+      } else {
+        addValue(input);
+      }
+
+      return;
+    }
+
+    if (event.key === "ArrowDown" && dropdown) {
+      event.preventDefault();
+      setOpen(true);
+      setHighlighted((previous) =>
+        Math.min(previous + 1, Math.max(available.length - 1, 0))
+      );
+    }
+
+    if (event.key === "ArrowUp" && dropdown) {
+      event.preventDefault();
+      setHighlighted((previous) => Math.max(previous - 1, 0));
+    }
+
+    if (
+      event.key === "Backspace" &&
+      !input &&
+      selected.length > 0
+    ) {
+      removeValue(selected[selected.length - 1]);
+    }
+  }
+
+  return (
+    <div className="people-filter-field">
+      {label && (
+        <label className="people-filter-label" htmlFor={id}>
+          {label}
+        </label>
+      )}
+
+      <div className="tag-input-wrapper" ref={wrapperRef}>
+        {/* Input bar stays separate from the selected-value tags. */}
+        <div
+          className={`tag-input-control ${color}`}
+          onClick={() => {
+            if (dropdown) setOpen(true);
+            document.getElementById(id)?.focus();
+          }}
+        >
+          <input
+            id={id}
+            type="text"
+            className="tag-input-text"
+            value={input}
+            placeholder={placeholder}
+            onChange={(event) => {
+              setInput(event.target.value);
+              if (dropdown) {
+                setOpen(true);
+                setHighlighted(0);
+              }
+            }}
+            onFocus={() => {
+              if (dropdown) setOpen(true);
+            }}
+            onKeyDown={handleKeyDown}
+          />
+
+          {loading && <BlueCircleLoader size={10} label="Loading filter options" />}
+
+          {dropdown && (
+            <button
+              type="button"
+              className="tag-dropdown-toggle"
+              onClick={(event) => {
+                event.stopPropagation();
+                setOpen((previous) => !previous);
+                document.getElementById(id)?.focus();
+              }}
+              aria-label="Show options"
+            >
+              <ChevronDown
+                size={16}
+                className={open ? "rotated" : ""}
+              />
+            </button>
+          )}
+        </div>
+
+        {/* Selected values render underneath the input bar. */}
+        {selected.length > 0 && (
+          <div className="tag-input-tags">
+            {selected.map((item) => (
+              <span
+                key={item}
+                className={`filter-tag ${color}`}
+                title={item}
+              >
+                <span className="filter-tag-value" title={item}>
+                  {item}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${item}`}
+                  onClick={() => removeValue(item)}
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {dropdown && open && (
+          <div className="tag-dropdown-options">
+            {available.length > 0 ? (
+              available.map((option, index) => (
+                <button
+                  type="button"
+                  key={option}
+                  className={`tag-dropdown-option ${
+                    highlighted === index ? "active" : ""
+                  }`}
+                  onMouseEnter={() => setHighlighted(index)}
+                  onClick={() => addValue(option)}
+                >
+                  {option}
+                </button>
+              ))
+            ) : loading ? (
+              <div className="tag-dropdown-empty"><BlueCircleLoader size={12} label="Loading filter options" /></div>
+            ) : (
+              <div className="tag-dropdown-empty">
+                No options available
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ArrayField({
+  label,
+  name,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <TagInput
+      id={`company-${name}`}
+      label={label}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      color="green"
+    />
+  );
+}
+
+function IncludeExcludeField({
+  label,
+  name,
+  values,
+  setValue,
+  placeholder = "",
+  maxExclude = MAX_ARRAY_LENGTH,
+}: {
+  label: string;
+  name: string;
+  values: FilterValues;
+  setValue: (name: string, value: string) => void;
+  placeholder?: string;
+  maxExclude?: number;
+}) {
+  const includeValues = splitValues(values[`${name}_include`] ?? "");
+  const excludeValues = splitValues(values[`${name}_exclude`] ?? "");
+
+  return (
+    <div className="people-filter-field">
+      <span className="people-filter-label">{label}</span>
+
+      <IncludeExcludeLayout
+        hasExcludedValues={excludeValues.length > 0}
+        label={label}
+        include={
+          <TagInput
+            id={`${name}-include`}
+            value={includeValues.join(", ")}
+            onChange={(value) => setValue(`${name}_include`, value)}
+            excludedValues={excludeValues}
+            placeholder="Include"
+            color="green"
+          />
+        }
+        exclude={
+          <TagInput
+            id={`${name}-exclude`}
+            value={excludeValues.join(", ")}
+            onChange={(value) => setValue(`${name}_exclude`, value)}
+            excludedValues={includeValues}
+            placeholder="Exclude"
+            color="red"
+          />
+        }
+      />
+    </div>
+  );
+}
+
+function ApiIncludeExcludeField({
+  label,
+  name,
+  values,
+  setValue,
+  options,
+  loading,
+}: {
+  label: string;
+  name: string;
+  values: FilterValues;
+  setValue: (name: string, value: string) => void;
+  options: ApiFilterOptions;
+  loading: boolean;
+}) {
+  const includeValues = splitValues(values[`${name}_include`] ?? "");
+  const excludeValues = splitValues(values[`${name}_exclude`] ?? "");
+
+  return (
+    <div className="people-filter-field">
+      <span className="people-filter-label">{label}</span>
+
+      <IncludeExcludeLayout
+        hasExcludedValues={excludeValues.length > 0}
+        label={label}
+        include={
+          <TagInput
+            id={`${name}-include`}
+            value={includeValues.join(", ")}
+            onChange={(value) => setValue(`${name}_include`, value)}
+            excludedValues={excludeValues}
+            placeholder="Include"
+            options={options.include}
+            dropdown
+            loading={loading}
+            color="green"
+          />
+        }
+        exclude={
+          <TagInput
+            id={`${name}-exclude`}
+            value={excludeValues.join(", ")}
+            onChange={(value) => setValue(`${name}_exclude`, value)}
+            excludedValues={includeValues}
+            placeholder="Exclude"
+            options={options.exclude}
+            dropdown
+            loading={loading}
+            color="red"
+          />
+        }
+      />
+    </div>
+  );
+}
+
+function MultiSelectField({
+  label,
+  id,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  id: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TagInput
+      id={id}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+      dropdown
+      color="green"
+      placeholder="Select options..."
+    />
+  );
+}
+interface TextInputProps {
+  id: string;
+  type?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}
+
+function TextInput({
+  id,
+  type = "text",
+  value,
+  onChange,
+  placeholder,
+}: TextInputProps) {
+  return (
+    <input
+      id={id}
+      type={type}
+      className="people-filter-input"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+    />
+  );
+}
+
+function RangeField({
+  label,
+  name,
+  values,
+  setValue,
+  year = false,
+}: {
+  label: string;
+  name: string;
+  values: FilterValues;
+  setValue: (name: string, value: string) => void;
+  year?: boolean;
+}) {
+  return (
+    <div className="people-filter-field">
+      <span className="people-filter-label">{label}</span>
+
+      <div className="people-filter-range">
+        <input
+          id={`company-${name}-min`}
+          className="people-filter-input"
+          type="number"
+          value={values[`${name}_min`] ?? ""}
+          onChange={(event) =>
+            setValue(`${name}_min`, event.target.value)
+          }
+          placeholder={year ? "From year" : "Minimum"}
+        />
+
+        <input
+          id={`company-${name}-max`}
+          className="people-filter-input"
+          type="number"
+          value={values[`${name}_max`] ?? ""}
+          onChange={(event) =>
+            setValue(`${name}_max`, event.target.value)
+          }
+          placeholder={year ? "To year" : "Maximum"}
+        />
+      </div>
+    </div>
+  );
+}
+
+
+
 // --------------------------------------------------
-// MAIN PEOPLE FILTERS COMPONENT
+// MAIN COMPONENT
 // --------------------------------------------------
 
 export default function PeopleFilters({
   onResults,
   onSearchPayload,
+  onSearchError,
+  onSearchFailure,
   onExcludeFilters,
+  restoredPayload,
+  restorationKey,
 }: PeopleFiltersProps) {
-  const [values, setValues] = useState<FormValues>(initialValues);
-  const [conflictErrors, setConflictErrors] = useState<Record<string, boolean>>({});
+  const [values, setValues] = useState<FilterValues>(initialValues);
 
-  const [filterOptions, setFilterOptions] = useState({
-    industries: [] as Option[],
-    departments: [] as Option[],
-    seniorities: [] as Option[],
-  });
+  useEffect(() => {
+    if (!restoredPayload || restorationKey === undefined) return;
+    const company = (restoredPayload.company ?? {}) as Record<string, any>;
+    const people = (restoredPayload.people ?? {}) as Record<string, any>;
+    const restored: FilterValues = { ...initialValues };
+    const join = (value: unknown) => Array.isArray(value) ? value.filter((item) => typeof item === "string").join(", ") : "";
+    const includes = (value: any, key: string) => {
+      const filter = value?.[key];
+      restored[`${key}_include`] = join(filter?.include);
+      restored[`${key}_exclude`] = join(filter?.exclude);
+    };
+    const ranges = (value: any, key: string) => {
+      restored[`${key}_min`] = value?.[key]?.min == null ? "" : String(value[key].min);
+      restored[`${key}_max`] = value?.[key]?.max == null ? "" : String(value[key].max);
+    };
 
-  const [optionsLoading, setOptionsLoading] = useState(true);
-  const [optionsError, setOptionsError] = useState("");
+    restored.linkedin_url = join(company.linkedin_url);
+    restored.employee_range = join(company.employee_range);
+    ranges(company, "employee_count");
+    restored.min_linkedin_followers = company.min_linkedin_followers == null ? "" : String(company.min_linkedin_followers);
+    for (const filter of OBJECT_FILTERS) {
+      if (filter.mode === "range") ranges(company, filter.key);
+      else includes(company, filter.key);
+    }
+    for (const key of ["city", "state", "country_code", "continent", "sales_region"]) {
+      const filter = company.hq?.[key];
+      restored[`hq_${key}_include`] = join(filter?.include);
+      restored[`hq_${key}_exclude`] = join(filter?.exclude);
+    }
+    includes(people, "job_title");
+    restored.job_title_include_linkedin_headline = String(people.job_title?.include_linkedin_headline === true);
+    includes(people, "job_description");
+    restored.job_function = join(people.job_function);
+    restored.job_level = join(people.job_level);
+    restored.min_connections = people.min_connections == null ? "0" : String(people.min_connections);
+    restored.is_recent_hire = String(people.is_recent_hire === true);
+    includes(people, "education");
+    restored.education_start_year_min = people.education?.start_year?.min == null ? "" : String(people.education.start_year.min);
+    restored.education_start_year_max = people.education?.start_year?.max == null ? "" : String(people.education.start_year.max);
+    restored.education_end_year_min = people.education?.end_year?.min == null ? "" : String(people.education.end_year.min);
+    restored.education_end_year_max = people.education?.end_year?.max == null ? "" : String(people.education.end_year.max);
+    restored.include_active_jobs = String(people.include_active_jobs !== false);
+    restored.include_past_jobs = String(people.include_past_jobs === true);
+    setValues(restored);
+  }, [restoredPayload, restorationKey]);
+
+  const [openCompany, setOpenCompany] = useState(true);
+  const [openPeople, setOpenPeople] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searchSummary, setSearchSummary] = useState("");
 
-  const [openCategories, setOpenCategories] = useState<
-    Record<string, boolean>
+  const [companyFilterOptions, setCompanyFilterOptions] = useState<
+    Record<CompanyApiFilterKey, ApiFilterOptions>
   >({
-    "Profile Information": true,
+    industry: { include: [], exclude: [] },
+    type: { include: [], exclude: [] },
+    mx: { include: [], exclude: [] },
+    last_funding_type: { include: [], exclude: [] },
   });
 
-  // --------------------------------------------------
-  // LOAD DYNAMIC FILTER OPTIONS
-  // --------------------------------------------------
+  const [loadingCompanyOptions, setLoadingCompanyOptions] = useState(true);
 
+  // Load Include and Exclude options from the backend.
   useEffect(() => {
     let cancelled = false;
 
-    async function loadFilterOptions() {
-      setOptionsLoading(true);
-      setOptionsError("");
+    async function loadCompanyFilterOptions() {
+      setLoadingCompanyOptions(true);
 
-      const [
-        industriesResult,
-        departmentsResult,
-        senioritiesResult,
-      ] = await Promise.allSettled([
-        fetchFilterOptions(FILTER_OPTION_ENDPOINTS.industries),
-        fetchFilterOptions(FILTER_OPTION_ENDPOINTS.departments),
-        fetchFilterOptions(FILTER_OPTION_ENDPOINTS.seniorities),
-      ]);
+      try {
+        const filterKeys = Object.keys(
+          COMPANY_API_FILTERS
+        ) as CompanyApiFilterKey[];
 
-      if (cancelled) return;
+        const requests = filterKeys.flatMap((key) =>
+          (["include", "exclude"] as FilterType[]).map(
+            async (type) => {
+              const endpoint = COMPANY_API_FILTERS[key];
 
-      const industries =
-        industriesResult.status === "fulfilled"
-          ? normalizeOptions(industriesResult.value)
-          : [];
+              const response = await fetch(
+                `${BACKEND_URL}/api/filters/company/${endpoint}/${type}`,
+                {
+                  method: "GET",
+                  credentials: "include",
+                  headers: {
+                    Accept: "application/json",
+                  },
+                }
+              );
 
-      const departments =
-        departmentsResult.status === "fulfilled"
-          ? normalizeOptions(departmentsResult.value)
-          : [];
+              const result =
+                (await response.json()) as ApiFilterResponse;
 
-      const seniorities =
-        senioritiesResult.status === "fulfilled"
-          ? normalizeOptions(senioritiesResult.value)
-          : [];
+              if (!response.ok || result.success === false) {
+                throw new Error(
+                  result.message ||
+                    `Unable to load ${key} ${type} options.`
+                );
+              }
 
-      setFilterOptions({
-        industries,
-        departments,
-        seniorities,
-      });
+              const options = (result.data ?? [])
+                .map((item) => item.name)
+                .filter(
+                  (name): name is string =>
+                    typeof name === "string" && name.trim().length > 0
+                );
 
-      const failedEndpoints = [
-        industriesResult.status === "rejected"
-          ? "industries"
-          : null,
-        departmentsResult.status === "rejected"
-          ? "job-functions"
-          : null,
-        senioritiesResult.status === "rejected"
-          ? "seniorities"
-          : null,
-      ].filter(Boolean);
-
-      if (failedEndpoints.length > 0) {
-        setOptionsError(
-          `Some filter options could not be loaded: ${failedEndpoints.join(", ")}.`
+              return {
+                key,
+                type,
+                options: [...new Set(options)],
+              };
+            }
+          )
         );
-      }
 
-      setOptionsLoading(false);
+        const results = await Promise.all(requests);
+
+        if (cancelled) return;
+
+        setCompanyFilterOptions((previous) => {
+          const updated = {
+            ...previous,
+          };
+
+          for (const result of results) {
+            updated[result.key as CompanyApiFilterKey] = {
+              ...updated[result.key as CompanyApiFilterKey],
+              [result.type]: result.options,
+            };
+          }
+
+          return updated;
+        });
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? `Filter options: ${err.message}`
+              : "Unable to load company filter options."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingCompanyOptions(false);
+        }
+      }
     }
 
-    loadFilterOptions();
+    loadCompanyFilterOptions();
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // --------------------------------------------------
-  // STATE HELPERS
-  // --------------------------------------------------
-
-  function updateValue(
-    name: string,
-    value: string | boolean
-  ) {
-    const field = name.endsWith("__exclude")
-      ? name.slice(0, -"__exclude".length)
-      : name;
-    const pairedField = PEOPLE_INCLUDE_EXCLUDE_FIELDS.includes(field);
-    const nextValues = { ...values, [name]: value };
-
-    if (pairedField) {
-      const hasDuplicate = getIncludeExcludeDuplicates(
-        nextValues[field],
-        nextValues[`${field}__exclude`]
-      ).length > 0;
-
-      if (hasDuplicate) {
-        nextValues[field] = "";
-        nextValues[`${field}__exclude`] = "";
-      }
-
-      setConflictErrors((previous) => ({
-        ...previous,
-        [field]: hasDuplicate,
-      }));
-    }
-
-    setValues(nextValues);
-    setError("");
-  }
-
-  function toggleCategory(category: string) {
-    setOpenCategories((previous) => ({
+  function updateValue(name: string, value: string) {
+    setValues((previous) => ({
       ...previous,
-      [category]: !previous[category],
+      [name]: value,
     }));
-  }
-
-  function getExcludeFilters(): PeopleExcludeFilters {
-    const excluded: PeopleExcludeFilters = {};
-
-    PEOPLE_INCLUDE_EXCLUDE_FIELDS.forEach((field) => {
-      const selected = splitValues(
-        String(values[`${field}__exclude`] ?? "")
-      );
-
-      if (selected.length) {
-        excluded[field] = selected;
-      }
-    });
-
-    return excluded;
-  }
-
-  const pairedFieldProps = (name: string) => ({
-    paired: true,
-    excludeValue: values[`${name}__exclude`] ?? "",
-    conflictError: Boolean(conflictErrors[name]),
-  });
-
-  // --------------------------------------------------
-  // SEARCH
-  // --------------------------------------------------
-
-  async function handleSearch(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
 
     setError("");
-    setSearchSummary("");
-
-    const conflictingFields = PEOPLE_INCLUDE_EXCLUDE_FIELDS.filter((field) =>
-      getIncludeExcludeDuplicates(
-        values[field],
-        values[`${field}__exclude`]
-      ).length > 0
-    );
-
-    if (conflictingFields.length > 0) {
-      const clearedValues = { ...values };
-      conflictingFields.forEach((field) => {
-        clearedValues[field] = "";
-        clearedValues[`${field}__exclude`] = "";
-      });
-      setValues(clearedValues);
-      setConflictErrors((previous) => ({
-        ...previous,
-        ...Object.fromEntries(conflictingFields.map((field) => [field, true])),
-      }));
-      setError("Duplicate Include/Exclude values were found. Both fields were cleared; enter distinct values to search.");
-      return;
-    }
-
-    // const payload = buildPayload(values);
-    // const excludeFilters = getExcludeFilters();
-
-    // onSearchPayload(payload);
-    // onExcludeFilters(excludeFilters);
-
-    // console.log(
-    //   "Saleshandy People Search - request payload:",
-    //   JSON.stringify(payload, null, 2)
-    // );
-
-    // console.log("People exclusion filters:", excludeFilters);
-
-    // setLoading(true);
-
-    // try {
-    //   const response = await fetch(
-    //     `${BACKEND_URL}/api/people/search`,
-    //     {
-    //       method: "POST",
-    //       headers: {
-    //         "Content-Type": "application/json",
-    //       },
-    //       credentials: "include",
-    //       body: JSON.stringify(payload),
-    //     }
-    //   );
-
-    //   const result = await response.json();
-
-    //   console.log(
-    //     "Saleshandy People Search API response:",
-    //     result
-    //   );
-
-    //   if (!response.ok || result?.success === false) {
-    //     throw new Error(
-    //       result?.message ||
-    //         result?.error ||
-    //         "People search failed."
-    //     );
-    //   }
-
-    //   const saleshandyData = result?.data ?? result;
-    //   const saleshandyPayload = saleshandyData?.payload;
-
-    //   if (
-    //     !saleshandyPayload ||
-    //     !Array.isArray(saleshandyPayload.people)
-    //   ) {
-    //     console.error(
-    //       "Unexpected Saleshandy response structure:",
-    //       result
-    //     );
-
-    //     throw new Error(
-    //       "The API response did not contain valid Saleshandy people results."
-    //     );
-    //   }
-
-    //   onResults(saleshandyData as PeopleSearchResponse);
-
-    //   const totalResults = saleshandyPayload.total_results;
-    //   const peopleCount = saleshandyPayload.people.length;
-
-    //   setSearchSummary(
-    //     typeof totalResults === "number"
-    //       ? `Search completed. ${totalResults.toLocaleString()} profiles found.`
-    //       : `Search completed. ${peopleCount} profiles returned.`
-    //   );
-    // } catch (err) {
-    //   const message =
-    //     err instanceof Error
-    //       ? err.message
-    //       : "Something went wrong.";
-
-    //   setError(message);
-
-    //   console.error("People search error:", err);
-    // } finally {
-    //   setLoading(false);
-    // }
-
-
-const payload = buildPayload(values);
-const excludeFilters: PeopleExcludeFilters = {};
-
-if (!payload.name || !String(payload.name).trim()) {
-  setError("Please enter a person's name.");
-  return;
-}
-
-onSearchPayload(payload);
-onExcludeFilters(excludeFilters);
-
-console.log(
-  "ContactOut People Search - request payload:",
-  JSON.stringify(payload, null, 2)
-);
-
-setLoading(true);
-
-try {
-  const response = await fetch(
-    `${BACKEND_URL}/api/people/search`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    }
-  );
-
-  const result = await response.json();
-
-  console.log("ContactOut People Search API response:", result);
-
-  if (!response.ok || result?.success === false) {
-    throw new Error(
-      result?.message ||
-        result?.error ||
-        "ContactOut people search failed."
-    );
   }
-
-  const contactOutData = result?.data ?? result;
-
-  onResults(contactOutData as PeopleSearchResponse);
-
-  const people =
-    contactOutData?.payload?.people ??
-    contactOutData?.people ??
-    contactOutData?.data?.people ??
-    [];
-
-  const totalResults =
-    contactOutData?.payload?.total_results ??
-    contactOutData?.total_results;
-
-  setSearchSummary(
-    typeof totalResults === "number"
-      ? `Search completed. ${totalResults.toLocaleString()} profiles found.`
-      : `Search completed. ${people.length} profiles returned.`
-  );
-} catch (err) {
-  const message =
-    err instanceof Error
-      ? err.message
-      : "Something went wrong.";
-
-  setError(message);
-  console.error("ContactOut People Search error:", err);
-} finally {
-  setLoading(false);
-}
-
-  }
-
-  // --------------------------------------------------
-  // CLEAR FILTERS
-  // --------------------------------------------------
 
   function clearFilters() {
     setValues({ ...initialValues });
-    setConflictErrors({});
     setError("");
     setSearchSummary("");
 
@@ -1305,487 +1220,521 @@ try {
     });
   }
 
-  // --------------------------------------------------
-  // CATEGORY COUNTS
-  // --------------------------------------------------
+  async function handleSearch(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
 
-  const categoryCounts = {
-    "Profile Information": 7,
-    "Professional Details": 7,
-    "Company Information": 9,
-    "Experience & Compensation": 8,
-    "LinkedIn & Network": 2,
-    "Search Settings": 3,
-  };
+    if (
+  values.include_active_jobs !== "true" &&
+  values.include_past_jobs !== "true"
+) {
+  setError("You have to select at least one job type.");
+  return;
+}
 
-  // --------------------------------------------------
-  // RENDER
-  // --------------------------------------------------
+    setError("");
+    setSearchSummary("");
+
+    const payload = buildPayload(values);
+
+    console.group("BLITZ PEOPLE SEARCH");
+    console.log("Request URL:", `${BACKEND_URL}/api/people/search`);
+    console.log("Request payload:", JSON.stringify(payload, null, 2));
+    console.groupEnd();
+
+    const hasCompanyFilters = Object.keys(
+      payload.company as Record<string, unknown>
+    ).length > 0;
+
+    const hasPeopleFilters = Object.keys(
+      payload.people as Record<string, unknown>
+    ).length > 0;
+
+    if (!hasCompanyFilters && !hasPeopleFilters) {
+      setError("Please enter at least one search criterion.");
+      return;
+    }
+
+    onSearchPayload(payload);
+    onExcludeFilters({});
+
+    setLoading(true);
+
+    try {
+      // const response = await fetch(`${BACKEND_URL}/api/people/search`, {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   credentials: "include",
+      //   body: JSON.stringify(payload),
+      // });
+
+const supabase = createClient();
+
+const {
+  data: { session },
+  error: sessionError,
+} = await supabase.auth.getSession();
+console.log("[People Search Auth]", {
+  sessionExists: !!session,
+  accessTokenExists: !!session?.access_token,
+  sessionError: sessionError?.message ?? null,
+});
+
+if (sessionError || !session?.access_token) {
+  throw new Error(
+    "Your session has expired. Please sign in again."
+  );
+}
+
+const response = await fetch(`${BACKEND_URL}/api/people/search`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session.access_token}`,
+  },
+  credentials: "include",
+  body: JSON.stringify(payload),
+});
+
+      const result = await response.json();
+
+      console.group("BLITZ PEOPLE SEARCH RESPONSE");
+      console.log("HTTP status:", response.status);
+      console.log("Raw response:", result);
+      console.groupEnd();
+
+      if (!response.ok || result?.success === false) {
+        if (result?.code === "FREE_SEARCH_LIMIT_EXCEEDED") {
+          onSearchError("FREE_SEARCH_LIMIT_EXCEEDED");
+        }
+
+        const message = result?.message || result?.error || "People search failed.";
+        throw new Error(message);
+      }
+
+      const data = result?.data ?? result;
+
+      onResults(data as PeopleSearchResponse);
+
+      const people =
+        data?.payload?.people ??
+        data?.people ??
+        data?.data?.people ??
+        [];
+
+      const total =
+        data?.payload?.total_results ??
+        data?.total_results;
+
+      setSearchSummary(
+        typeof total === "number"
+          ? `Search completed. ${total.toLocaleString()} profiles found.`
+          : `Search completed. ${people.length} profiles returned.`
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      onSearchFailure(message);
+      setError(
+        message
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const set = updateValue;
 
   return (
     <form
       className="people-filters company-filters"
       onSubmit={handleSearch}
+      onKeyDown={(event) => {
+        if (
+          event.key === "Enter" &&
+          (event.target as HTMLElement).tagName !== "BUTTON"
+        ) {
+          event.preventDefault();
+        }
+      }}
     >
       <div className="company-filter-categories">
-
-        {/* PROFILE INFORMATION */}
-
-        <FilterCategory
-          title="Profile Information"
-          count={categoryCounts["Profile Information"]}
-          open={!!openCategories["Profile Information"]}
-          onToggle={() => toggleCategory("Profile Information")}
-        >
-          <Field
-            label="Full name"
-            name="full_name"
-            value={values.full_name}
-            onChange={updateValue}
-            placeholder="e.g. Jane Doe"
-          />
-
-          <Toggle
-            label="Exact full name match"
-            name="full_name_exact_match"
-            checked={Boolean(values.full_name_exact_match)}
-            onChange={updateValue}
-          />
-
-          <Field
-            label="LinkedIn URL"
-            name="linkedin_url"
-            value={values.linkedin_url}
-            onChange={updateValue}
-            placeholder="https://linkedin.com/in/example"
-          />
-
-          <Field
-            label="Location"
-            name="location"
-            value={values.location}
-            onChange={updateValue}
-            placeholder="e.g. California, United States"
-            help="Separate multiple locations with commas."
-            {...pairedFieldProps("location")}
-          />
-
-          <Toggle
-            label="Exact location match"
-            name="location_exact_match"
-            checked={Boolean(values.location_exact_match)}
-            onChange={updateValue}
-          />
-
-          <Field
-            label="Certifications"
-            name="certifications"
-            value={values.certifications}
-            onChange={updateValue}
-            placeholder="e.g. PMP, AWS Solutions Architect"
-          />
-
-          <Field
-            label="Social links"
-            name="social_link"
-            value={values.social_link}
-            onChange={updateValue}
-            placeholder="e.g. https://github.com/example"
-          />
-
-          <Field
-            label="Keywords"
-            name="keywords"
-            value={values.keywords}
-            onChange={updateValue}
-            placeholder="e.g. artificial intelligence, growth marketing"
-          />
-        </FilterCategory>
-
-        {/* PROFESSIONAL DETAILS */}
+        {/* =========================================
+            COMPANY FILTERS
+        ========================================= */}
 
         <FilterCategory
-          title="Professional Details"
-          count={categoryCounts["Professional Details"]}
-          open={!!openCategories["Professional Details"]}
-          onToggle={() => toggleCategory("Professional Details")}
-        >
-          <Field
-            label="Job title"
-            name="job_title"
-            value={values.job_title}
-            onChange={updateValue}
-            placeholder="e.g. VP of Sales, Head of Marketing"
-            {...pairedFieldProps("job_title")}
-          />
-
-          <Toggle
-            label="Exact job title match"
-            name="job_title_exact_match"
-            checked={Boolean(values.job_title_exact_match)}
-            onChange={updateValue}
-          />
-
-          <Toggle
-            label="Search past job titles"
-            name="job_title_search_past"
-            checked={Boolean(values.job_title_search_past)}
-            onChange={updateValue}
-          />
-
-          <Toggle
-            label="Search all active experiences"
-            name="job_title_search_active"
-            checked={Boolean(values.job_title_search_active)}
-            onChange={updateValue}
-          />
-
-          <Field
-            label="Department"
-            name="department"
-            value={values.department}
-            onChange={updateValue}
-            placeholder="Select departments"
-            options={filterOptions.departments}
-            {...pairedFieldProps("department")}
-          />
-
-          <Field
-            label="Management level"
-            name="management_level"
-            value={values.management_level}
-            onChange={updateValue}
-            placeholder="Select management levels"
-            options={filterOptions.seniorities}
-            {...pairedFieldProps("management_level")}
-          />
-
-          <Field
-            label="Skills"
-            name="skills"
-            value={values.skills}
-            onChange={updateValue}
-            placeholder="e.g. Python, React, Machine Learning"
-            {...pairedFieldProps("skills")}
-          />
-
-          <Field
-            label="Education degrees"
-            name="education_degrees"
-            value={values.education_degrees}
-            onChange={updateValue}
-            placeholder="e.g. MBA, BTech, Master"
-            {...pairedFieldProps("education_degrees")}
-          />
-        </FilterCategory>
-
-        {/* COMPANY INFORMATION */}
-
-        <FilterCategory
-          title="Company Information"
-          count={categoryCounts["Company Information"]}
-          open={!!openCategories["Company Information"]}
-          onToggle={() => toggleCategory("Company Information")}
-        >
-          <Field
-            label="Company name"
-            name="company_name"
-            value={values.company_name}
-            onChange={updateValue}
-            placeholder="e.g. HubSpot, Salesforce"
-            {...pairedFieldProps("company_name")}
-          />
-
-          <Toggle
-            label="Exact company name match"
-            name="company_name_exact_match"
-            checked={Boolean(values.company_name_exact_match)}
-            onChange={updateValue}
-          />
-
-          <Toggle
-            label="Search past companies"
-            name="company_name_search_past"
-            checked={Boolean(values.company_name_search_past)}
-            onChange={updateValue}
-          />
-
-          <Toggle
-            label="Search all active experiences"
-            name="company_name_search_active"
-            checked={Boolean(values.company_name_search_active)}
-            onChange={updateValue}
-          />
-
-          <Field
-            label="Company domain"
-            name="company_domain"
-            value={values.company_domain}
-            onChange={updateValue}
-            placeholder="e.g. hubspot.com, salesforce.com"
-            {...pairedFieldProps("company_domain")}
-          />
-
-          <Toggle
-            label="Search all active company experiences"
-            name="company_domain_search_active"
-            checked={Boolean(values.company_domain_search_active)}
-            onChange={updateValue}
-          />
-
-          <Field
-            label="Company industry"
-            name="company_industry"
-            value={values.company_industry}
-            onChange={updateValue}
-            placeholder="Select industries"
-            options={filterOptions.industries}
-            {...pairedFieldProps("company_industry")}
-          />
-
-          <Field
-            label="Company HQ location"
-            name="company_hq_location"
-            value={values.company_hq_location}
-            onChange={updateValue}
-            placeholder="e.g. United States, United Kingdom"
-            {...pairedFieldProps("company_hq_location")}
-          />
-
-          <Toggle
-            label="Exact company HQ location match"
-            name="company_hq_location_exact_match"
-            checked={Boolean(values.company_hq_location_exact_match)}
-            onChange={updateValue}
-          />
-
-          <SelectField
-            label="Decision maker"
-            name="decision_maker"
-            value={String(values.decision_maker)}
-            options={booleanOptions}
-            onChange={updateValue}
-          />
-
-          <SelectField
-            label="Company bootstrapped"
-            name="company_bootstraped"
-            value={String(values.company_bootstraped)}
-            options={booleanOptions}
-            onChange={updateValue}
-          />
-
-          <SelectField
-            label="Is B2B"
-            name="is_b2b"
-            value={String(values.is_b2b)}
-            options={booleanOptions}
-            onChange={updateValue}
-          />
-        </FilterCategory>
-
-        {/* EXPERIENCE & COMPENSATION */}
-
-        <FilterCategory
-          title="Experience & Compensation"
-          count={categoryCounts["Experience & Compensation"]}
-          open={!!openCategories["Experience & Compensation"]}
+          title="Company"
+          count={21}
+          open={openCompany}
           onToggle={() =>
-            toggleCategory("Experience & Compensation")
+            setOpenCompany((previous) => !previous)
           }
         >
-          <RangeField
-            label="Jobs changed within"
-            name="jobs_changed_within"
+          <ArrayField
+            label="Company LinkedIn URL"
+            name="linkedin-url"
+            value={values.linkedin_url}
+            onChange={(value: string) => set("linkedin_url", value)}
+            placeholder="Enter URLs separated by commas"
+          />
+
+          <IncludeExcludeField
+            label="Company name"
+            name="name"
             values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum"
-            placeholderMax="Maximum"
+            setValue={set}
+          />
+
+          <ApiIncludeExcludeField
+            label="Industry"
+            name="industry"
+            values={values}
+            setValue={set}
+            options={companyFilterOptions.industry}
+            loading={loadingCompanyOptions}
+          />
+
+          <ApiIncludeExcludeField
+            label="Company type"
+            name="type"
+            values={values}
+            setValue={set}
+            options={companyFilterOptions.type}
+            loading={loadingCompanyOptions}
+          />
+
+          <ApiIncludeExcludeField
+            label="Company MX"
+            name="mx"
+            values={values}
+            setValue={set}
+            options={companyFilterOptions.mx}
+            loading={loadingCompanyOptions}
+          />
+
+          <MultiSelectField
+            label="Employee range"
+            id="company-employee-range"
+            options={EMPLOYEE_RANGES}
+            value={values.employee_range}
+            onChange={(value: string) => set("employee_range", value)}
           />
 
           <RangeField
-            label="Current company experience (years)"
-            name="current_company_experience"
+            label="Employee count"
+            name="employee_count"
             values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum years"
-            placeholderMax="Maximum years"
-          />
-
-          <RangeField
-            label="Current role tenure (years)"
-            name="current_role_tenure"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum years"
-            placeholderMax="Maximum years"
-          />
-
-          <RangeField
-            label="Total experience (years)"
-            name="total_experience"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum years"
-            placeholderMax="Maximum years"
-          />
-
-          <RangeField
-            label="Projected base salary (USD)"
-            name="projected_base_salary"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum salary"
-            placeholderMax="Maximum salary"
-          />
-
-          <RangeField
-            label="Company annual revenue (USD)"
-            name="company_annual_revenue"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum revenue"
-            placeholderMax="Maximum revenue"
-          />
-
-          <RangeField
-            label="Company funding amount (USD)"
-            name="company_funding_amount"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum funding"
-            placeholderMax="Maximum funding"
-          />
-
-          <RangeField
-            label="Company funding date"
-            name="company_funding_date"
-            values={values}
-            onChange={updateValue}
-            type="date"
-          />
-
-          <RangeField
-            label="Company founded year"
-            name="company_founded_year"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="From year"
-            placeholderMax="To year"
-          />
-
-          <RangeField
-            label="Company size (employees)"
-            name="company_size"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum employees"
-            placeholderMax="Maximum employees"
-          />
-        </FilterCategory>
-
-        {/* LINKEDIN & NETWORK */}
-
-        <FilterCategory
-          title="LinkedIn & Network"
-          count={categoryCounts["LinkedIn & Network"]}
-          open={!!openCategories["LinkedIn & Network"]}
-          onToggle={() => toggleCategory("LinkedIn & Network")}
-        >
-          <RangeField
-            label="LinkedIn connection count"
-            name="linkedin_connection_count"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum connections"
-            placeholderMax="Maximum connections"
-          />
-
-          <RangeField
-            label="LinkedIn followers count"
-            name="linkedin_followers_count"
-            values={values}
-            onChange={updateValue}
-            placeholderMin="Minimum followers"
-            placeholderMax="Maximum followers"
-          />
-        </FilterCategory>
-
-        {/* SEARCH SETTINGS */}
-
-        <FilterCategory
-          title="Search Settings"
-          count={categoryCounts["Search Settings"]}
-          open={!!openCategories["Search Settings"]}
-          onToggle={() => toggleCategory("Search Settings")}
-        >
-          <SelectField
-            label="Results tab"
-            name="tab"
-            value={String(values.tab)}
-            options={tabOptions}
-            onChange={updateValue}
+            setValue={set}
           />
 
           <div className="people-filter-field">
             <label
               className="people-filter-label"
-              htmlFor="people-page"
+              htmlFor="company-min-linkedin-followers"
             >
-              Page
+              Minimum LinkedIn followers
+            </label>
+
+            <TextInput
+              id="company-min-linkedin-followers"
+              type="number"
+              value={values.min_linkedin_followers}
+              onChange={(value: string) =>
+                set("min_linkedin_followers", value)
+              }
+              placeholder="0"
+            />
+          </div>
+
+          <RangeField
+            label="Revenue (USD)"
+            name="revenue"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="NAICS codes"
+            name="naics_code"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="SIC codes"
+            name="sic_code"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Monthly web traffic"
+            name="web_traffic"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Monthly Google ad spend"
+            name="ad_spend"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Total funding (USD)"
+            name="total_funding"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Last funding amount (USD)"
+            name="last_funding_amount"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Last funding year"
+            name="last_funding_year"
+            values={values}
+            setValue={set}
+            year
+          />
+
+          <ApiIncludeExcludeField
+            label="Last funding type"
+            name="last_funding_type"
+            values={values}
+            setValue={set}
+            options={companyFilterOptions.last_funding_type}
+            loading={loadingCompanyOptions}
+          />
+
+          <IncludeExcludeField
+            label="Lead investors"
+            name="lead_investors"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="Company keywords"
+            name="keywords"
+            values={values}
+            setValue={set}
+          />
+
+          <RangeField
+            label="Founded year"
+            name="founded_year"
+            values={values}
+            setValue={set}
+            year
+          />
+
+          <IncludeExcludeField
+            label="HQ city"
+            name="hq_city"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="HQ state / province"
+            name="hq_state"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="HQ country code"
+            name="hq_country_code"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="HQ continent"
+            name="hq_continent"
+            values={values}
+            setValue={set}
+          />
+
+          <IncludeExcludeField
+            label="HQ sales region"
+            name="hq_sales_region"
+            values={values}
+            setValue={set}
+          />
+        </FilterCategory>
+
+        {/* =========================================
+            PEOPLE FILTERS
+        ========================================= */}
+
+        <FilterCategory
+          title="People"
+          count={10}
+          open={openPeople}
+          onToggle={() =>
+            setOpenPeople((previous) => !previous)
+          }
+        >
+          <IncludeExcludeField
+            label="Job title"
+            name="job_title"
+            values={values}
+            setValue={set}
+          placeholder="Include"
+          />
+
+          <div className="people-filter-field">
+            <label className="people-filter-label">
+              Include LinkedIn headline in job title search
             </label>
 
             <input
-              id="people-page"
-              className="people-filter-input"
-              type="number"
-              min={1}
-              max={400}
-              value={String(values.page)}
+              type="checkbox"
+              checked={
+                values.job_title_include_linkedin_headline === "true"
+              }
               onChange={(event) =>
-                updateValue("page", event.target.value)
+                set(
+                  "job_title_include_linkedin_headline",
+                  String(event.target.checked)
+                )
               }
             />
           </div>
+
+          <IncludeExcludeField
+            label="Job description"
+            name="job_description"
+            values={values}
+            setValue={set}
+            placeholder="Include"
+            maxExclude={MAX_JOB_DESCRIPTION_EXCLUDE}
+          />
+
+          <MultiSelectField
+            label="Job function"
+            id="people-job-function"
+            options={JOB_FUNCTIONS}
+            value={values.job_function}
+            onChange={(value: string) => set("job_function", value)}
+          />
+
+          <MultiSelectField
+            label="Job level"
+            id="people-job-level"
+            options={JOB_LEVELS}
+            value={values.job_level}
+            onChange={(value: string) => set("job_level", value)}
+          />
 
           <div className="people-filter-field">
             <label
               className="people-filter-label"
-              htmlFor="people-limitPerCompany"
+              htmlFor="people-min-connections"
             >
-              Limit per company
+              Minimum LinkedIn connections
+            </label>
+
+            <TextInput
+              id="people-min-connections"
+              type="number"
+              value={values.min_connections}
+              onChange={(value: string) =>
+                set("min_connections", value)
+              }
+              placeholder="0–500"
+            />
+          </div>
+
+          <div className="people-filter-field">
+            <label className="people-filter-label">
+              Recent hire (last 90 days)
             </label>
 
             <input
-              id="people-limitPerCompany"
-              className="people-filter-input"
-              type="number"
-              min={1}
-              max={10000}
-              value={String(values.limitPerCompany)}
+              type="checkbox"
+              checked={values.is_recent_hire === "true"}
               onChange={(event) =>
-                updateValue("limitPerCompany", event.target.value)
+                set(
+                  "is_recent_hire",
+                  String(event.target.checked)
+                )
               }
             />
           </div>
+
+          <IncludeExcludeField
+            label="Education"
+            name="education"
+            values={values}
+            setValue={set}
+            placeholder="Include"
+          />
+
+          <RangeField
+            label="Education start year"
+            name="education_start_year"
+            values={values}
+            setValue={set}
+            year
+          />
+
+          <RangeField
+            label="Education end year"
+            name="education_end_year"
+            values={values}
+            setValue={set}
+            year
+          />
+
+          
+
+          <div className="people-filter-field">
+  <label className="people-filter-label">
+    Include active jobs
+  </label>
+
+  <input
+    type="checkbox"
+    checked={values.include_active_jobs === "true"}
+    onChange={(event) =>
+      set("include_active_jobs", String(event.target.checked))
+    }
+  />
+</div>
+
+<div className="people-filter-field">
+  <label className="people-filter-label">
+    Include past jobs
+  </label>
+
+  <input
+    type="checkbox"
+    checked={values.include_past_jobs === "true"}
+    onChange={(event) =>
+      set("include_past_jobs", String(event.target.checked))
+    }
+  />
+</div>
+
+{values.include_active_jobs !== "true" &&
+  values.include_past_jobs !== "true" && (
+    <p className="job-type-validation-error">
+      You have to select at least one job type.
+    </p>
+  )}
         </FilterCategory>
       </div>
-
-      {/* API OPTION STATUS */}
-
-      {optionsLoading && (
-        <p className="people-filter-loading">
-          Loading filter options...
-        </p>
-      )}
-
-      {optionsError && (
-        <p className="people-filter-error" role="alert">
-          {optionsError}
-        </p>
-      )}
-
-      {/* SEARCH STATUS */}
 
       {error && (
         <p className="people-filter-error" role="alert">
@@ -1798,8 +1747,6 @@ try {
           {searchSummary}
         </p>
       )}
-
-      {/* ACTION BUTTONS */}
 
       <div className="people-filter-actions">
         <button
@@ -1816,8 +1763,7 @@ try {
           className="search-button"
           disabled={loading}
         >
-          <Search size={18} />
-          {loading ? "Searching..." : "Search"}
+          {loading ? <BlueCircleLoader size={14} label="Searching profiles" /> : <><Search size={18} />Search</>}
         </button>
       </div>
     </form>
