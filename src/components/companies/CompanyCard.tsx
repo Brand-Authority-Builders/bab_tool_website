@@ -362,16 +362,6 @@ const hasLongDescription = description.length > 160;
               </div>
             </div>
 
-            {location && (
-              <div
-                className="company-card-location"
-                title={location}
-              >
-                <MapPin size={13} />
-                <span>{location}</span>
-              </div>
-            )}
-
             {description && (
               <div className="company-card-description">
                 <p>
@@ -401,6 +391,12 @@ const hasLongDescription = description.length > 160;
         </div>
 
         <div className="company-card-info">
+          {location && (
+            <div className="company-card-location" title={location}>
+              <MapPin size={13} />
+              <span>{location}</span>
+            </div>
+          )}
           <div className="company-card-details">
             {company.industry && (
               <span>
@@ -503,7 +499,7 @@ const hasLongDescription = description.length > 160;
             <Phone size={14} />
             {pendingPhoneEnrichmentId
               ? "Check Phone Status"
-              : "Extract Phone Number"}
+              : "Phone"}
           </>
         )}
       </button>
@@ -551,7 +547,7 @@ const hasLongDescription = description.length > 160;
         ) : (
           <>
             <Mail size={14} />
-            Extract Email
+            Get email
           </>
         )}
       </button>

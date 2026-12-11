@@ -743,35 +743,11 @@ function ProfileCard({
               )}
             </div>
 
-            
-
-            {(profileCompany || profile.department) && (
-              <div className="people-result-company" title={[profileCompany, profile.department].filter(Boolean).join(" · ")}>
-                {profile.company_logo_url && (
-                  <img
-                    src={profile.company_logo_url}
-                    alt={profileCompany || "Company"}
-                    loading="lazy"
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                    }}
-                  />
-                )}
-
-                <span className="people-result-company-name">
-                  {profileCompany}{profileCompany && profile.department ? " · " : ""}{profile.department}
-                </span>
-              </div>
+            {profile.headline && (
+              <div className="people-result-title">{profile.headline}</div>
             )}
 
-            {profileLocation && (
-              <div className="people-result-location">
-                <MapPin size={13} />
-                <span>{profileLocation}</span>
-              </div>
-            )}
-
-            {/* SHOW MORE / LESS - LEFT SIDE BELOW LOCATION */}
+            {/* Preserve the existing expandable profile detail control. */}
 
             {hasMoreDetails && (
               <button
@@ -792,14 +768,14 @@ function ProfileCard({
         </div>
 
         {/* =================================
-            RIGHT COLUMN: EXPERIENCE & EDUCATION
+            DETAILS COLUMN: EXPERIENCE & EDUCATION
         ================================= */}
 
         <div className="people-result-details">
 
           {/* EXPERIENCE */}
 
-          {experience.length > 0 && (
+          {expanded && experience.length > 0 && (
             <div className="people-detail-row">
               <BriefcaseBusiness size={15} />
 
@@ -1017,7 +993,7 @@ function ProfileCard({
                 ? "No phone number found"
                 : phonePending
                   ? "Check phone status"
-                  : "Extract Phone Number"}
+                  : "Phone"}
             </span>
           </>
         )}
@@ -1055,7 +1031,7 @@ function ProfileCard({
           ) : (
             <>
               <Mail size={14} />
-              <span>Extract Email</span>
+              <span>Get email</span>
             </>
           )}
         </button>
@@ -1418,7 +1394,7 @@ async function handleBulkSelectProfiles() {
               <Users size={20} strokeWidth={2} />
             </div>
             <div className="results-hero-copy">
-              <h2>People</h2>
+              <h2>{totalResults.toLocaleString("en-US")} people found</h2>
               <p>Discover and manage your people search results</p>
             </div>
           </div>
@@ -1475,7 +1451,7 @@ async function handleBulkSelectProfiles() {
               onClick={handleSaveSelected}
               disabled={selectedProfiles.length === 0}
             >
-              <BookmarkPlus size={16} />
+              {/* <BookmarkPlus size={16} /> */}
               <span>Save to List</span>
             </button>
           )}

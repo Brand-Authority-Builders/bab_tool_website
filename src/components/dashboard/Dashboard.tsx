@@ -1812,8 +1812,8 @@ useEffect(() => {
                 {/* Credits Header */}
 <div className="credits-header">
   <div className="credits-header-title">
-    Available Credits
-  </div>
+  {activeTab === "People" ? "People Search" : "Company Search"}
+</div>
 
   <div className="credits-header-items">
     <div className="credits-header-item">

@@ -325,7 +325,7 @@ export default function CompanyResults({
               <Building2 size={20} strokeWidth={2} />
             </div>
             <div className="results-hero-copy">
-              <h2>Companies</h2>
+              <h2>{totalResults.toLocaleString("en-US")} companies found</h2>
               <p>Manage and organize your company search results</p>
             </div>
           </div>
@@ -413,7 +413,7 @@ export default function CompanyResults({
             onClick={handleSaveSelected}
             disabled={!onSaveSelected}
           >
-            <BookmarkPlus size={16} />
+            {/* <BookmarkPlus size={16} /> */}
             Save to List
           </button>
         )}
