@@ -8551,10 +8551,6 @@ body {
    ========================================================= */
 
 .company-filters .people-filter-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -9922,19 +9918,14 @@ select.people-filter-input {
   line-height: 1.5;
 }
 
-/* =========================================
-   FIXED BOTTOM ACTIONS
-========================================= */
+/* Filter actions follow the filter content in normal document flow. */
 
 .people-filter-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
   gap: 8px;
   width: calc(100% + 24px);
-  margin: auto -12px 0 !important;
+  margin: 0 -12px 0 !important;
   padding: 10px 12px;
   box-sizing: border-box;
   background: #ffffff;
@@ -17502,10 +17493,11 @@ body {
   min-width: 316px !important;
   max-width: 316px !important;
 }
-.results-section .results-hero-people {
+.results-section .people-results > .results-hero-people,
+.results-section .company-results > .results-hero-companies {
   height: auto;
   min-height: 0;
-  margin: 4px 0 16px;
+  margin: 8px 0 16px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -17523,33 +17515,17 @@ body {
   width: 280px !important;
   min-width: 280px !important;
   max-width: 280px !important;
+  height: 100% !important;
+}
+
+.dashboard-main .filter-wrapper:not(.filters-collapsed) .filter-sidebar {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
 }
 .dashboard-main > .filter-wrapper:not(.filters-collapsed) {
   overflow: hidden !important;
-}
-
-/* Keep filter actions at the bottom edge of the scrollable sidebar. */
-.filter-sidebar-wrapper .filter-scroll {
-  display: flex;
-  flex-direction: column;
-}
-
-.filter-sidebar-wrapper .people-filters {
-  flex: 1 0 auto;
-  min-height: 100%;
-  box-sizing: border-box;
-}
-
-.filter-sidebar-wrapper .people-filter-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-  flex-shrink: 0;
-  margin-top: auto !important;
-  background: #fff;
-}
-
-/* Give the result count a little breathing room above it. */
-.results-section .results-hero-people {
-  margin-top: 10px;
 }
