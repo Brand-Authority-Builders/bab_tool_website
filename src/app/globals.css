@@ -17527,3 +17527,29 @@ body {
 .dashboard-main > .filter-wrapper:not(.filters-collapsed) {
   overflow: hidden !important;
 }
+
+/* Keep filter actions at the bottom edge of the scrollable sidebar. */
+.filter-sidebar-wrapper .filter-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-sidebar-wrapper .people-filters {
+  flex: 1 0 auto;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.filter-sidebar-wrapper .people-filter-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  flex-shrink: 0;
+  margin-top: auto !important;
+  background: #fff;
+}
+
+/* Give the result count a little breathing room above it. */
+.results-section .results-hero-people {
+  margin-top: 10px;
+}
