@@ -20,6 +20,7 @@ interface CompanyFiltersProps {
   loading: boolean;
   error: string;
   onClear: () => void;
+  clearFiltersRef: { current: () => void };
   restoredPayload?: CompanySearchPayload | null;
   restorationKey?: number;
 }
@@ -586,6 +587,7 @@ export default function CompanyFilters({
   loading,
   error,
   onClear,
+  clearFiltersRef,
   restoredPayload,
   restorationKey,
 }: CompanyFiltersProps) {
@@ -869,6 +871,13 @@ export default function CompanyFilters({
     onClear();
   }
 
+  useEffect(() => {
+    clearFiltersRef.current = clearFilters;
+    return () => {
+      clearFiltersRef.current = () => {};
+    };
+  });
+
   function renderValueFilter(key: string) {
     const definition = valueFilters.find(
       (item) => item.key === key,
@@ -1122,16 +1131,7 @@ export default function CompanyFilters({
         </p>
       )}
 
-      <div className="people-filter-actions">
-        <button
-          type="button"
-          className="clear-button"
-          onClick={clearFilters}
-          disabled={loading}
-        >
-          Clear all
-        </button>
-
+      <div className="people-filter-actions filter-search-actions">
         <button
           type="submit"
           className="search-button"

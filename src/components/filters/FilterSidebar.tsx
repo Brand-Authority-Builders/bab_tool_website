@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useRef } from "react";
+
 // import PeopleFilters, {
 //   type PeopleSearchPayload,
 //   type PeopleExcludeFilters,
@@ -57,21 +59,25 @@ export default function FilterSidebar({
   restoredCompanyPayload,
   restorationKey,
 }: FilterSidebarProps) {
+  const clearFiltersRef = useRef<() => void>(() => {});
+
   return (
     <>
       <style jsx>{`
         .filter-sidebar-wrapper {
-          width: 300px;
-          min-width: 300px;
-          max-width: 300px;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
           height: 100%;
-          flex-shrink: 0;
+          flex: 1 1 auto;
           display: flex;
           flex-direction: column;
           position: relative;
           box-sizing: border-box;
           background: #ffffff;
-          border-right: 1px solid #e5e7eb;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          overflow: hidden;
         }
 
         .filter-sidebar {
@@ -83,6 +89,39 @@ export default function FilterSidebar({
           overflow: hidden;
           background: #ffffff;
           box-sizing: border-box;
+        }
+
+        .filters-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 14px;
+          border-bottom: 1px solid #e5e7eb;
+          background: #ffffff;
+        }
+
+        .filters-toolbar h2 {
+          margin: 0;
+          color: #0f172a;
+          font-size: 17px;
+          font-weight: 600;
+        }
+
+        .filters-toolbar button {
+          padding: 4px 0;
+          border: 0;
+          background: transparent;
+          color: rgb(67, 56, 202);
+          font: inherit;
+          font-size: 16px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+
+        .filters-toolbar button:hover {
+          color: rgb(67, 56, 202);
+          text-decoration: underline;
         }
 
         .filter-header {
@@ -115,22 +154,27 @@ export default function FilterSidebar({
           border-radius: 6px;
           background: transparent;
           color: #64748b;
-          font-size: 13px;
+          font-size: 16px;
           font-weight: 500;
           cursor: pointer;
-          transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+          transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
         }
 
         .filter-tab:hover {
-          color: #174ea6;
-          background: #e8f0fb;
+          color: #334155;
+          background: #e8eaed;
         }
 
         .filter-tab.active {
-          background: #ffffff;
-          color: #174ea6;
+          background: #000000;
+          color: #ffffff;
           font-weight: 600;
-          box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+          box-shadow: 0 1px 3px rgba(16, 24, 40, 0.18);
+        }
+
+        .filter-tab.active:hover {
+          background: #000000;
+          color: #ffffff;
         }
 
         .filter-tab:focus-visible {
@@ -173,12 +217,12 @@ export default function FilterSidebar({
 
           {/* Header */}
           <div className="filter-header">
-            <div className="filter-tabs">
+            <div className="filter-tabs filter-tabs-track">
               <button
                 type="button"
                 className={`filter-tab ${
                   activeTab === "People" ? "active" : ""
-                }`}
+                } ${activeTab === "People" ? "filter-tab-selected" : ""}`}
                 onClick={() => onTabChange("People")}
                 aria-pressed={activeTab === "People"}
               >
@@ -189,7 +233,7 @@ export default function FilterSidebar({
                 type="button"
                 className={`filter-tab ${
                   activeTab === "Companies" ? "active" : ""
-                }`}
+                } ${activeTab === "Companies" ? "filter-tab-selected" : ""}`}
                 onClick={() => onTabChange("Companies")}
                 aria-pressed={activeTab === "Companies"}
               >
@@ -198,8 +242,15 @@ export default function FilterSidebar({
             </div>
           </div>
 
+          <div className="filters-toolbar">
+            <h2>Filters</h2>
+            <button type="button" onClick={() => clearFiltersRef.current()}>
+              Clear All
+            </button>
+          </div>
+
           {/* Scrollable filters */}
-          <div className="filter-scroll">
+          <div className="filter-scroll filter-options-scroll">
             {activeTab === "People" ? (
               <PeopleFilters
                 onResults={onPeopleResults}
@@ -207,6 +258,7 @@ export default function FilterSidebar({
                 onSearchError={onPeopleSearchError}
                 onSearchFailure={onPeopleSearchFailure}
                 onExcludeFilters={onPeopleExcludeFilters}
+                clearFiltersRef={clearFiltersRef}
                 restoredPayload={restoredPeoplePayload}
                 restorationKey={restorationKey}
               />
@@ -215,6 +267,7 @@ export default function FilterSidebar({
                 onSearch={onCompanySearch}
                 onExcludeFilters={onCompanyExcludeFilters}
                 onClear={onClearCompany}
+                clearFiltersRef={clearFiltersRef}
                 loading={companyLoading}
                 error={companyError}
                 restoredPayload={restoredCompanyPayload}

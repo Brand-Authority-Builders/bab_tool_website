@@ -384,21 +384,16 @@ function getProfileCompany(profile: ContactOutProfile) {
 }
 
 function getProfileLocation(profile: ContactOutProfile) {
-  if (typeof profile.location === "string") {
-    return profile.location;
-  }
-
   if (profile.location && typeof profile.location === "object") {
     return [
       profile.location.city,
-      profile.location.state_code,
       profile.location.country_code,
     ]
       .filter(Boolean)
       .join(", ");
   }
 
-  return profile.country || "";
+  return "";
 }
 
 function getProfiles(
@@ -747,6 +742,12 @@ function ProfileCard({
               <div className="people-result-title">{profile.headline}</div>
             )}
 
+            {getProfileLocation(profile) && (
+              <div className="people-result-location">
+                {getProfileLocation(profile)}
+              </div>
+            )}
+
             {/* Preserve the existing expandable profile detail control. */}
 
             {hasMoreDetails && (
@@ -973,7 +974,7 @@ function ProfileCard({
     <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "4px" }}>
       <button
         type="button"
-        className="people-reveal-button"
+        className="people-reveal-button people-phone-reveal-button"
         onClick={handlePhoneExtraction}
         disabled={
           phoneLoading ||
@@ -1003,7 +1004,7 @@ function ProfileCard({
         phoneCredits <= 0 &&
         phones.length === 0 &&
         !pendingPhoneEnrichmentId && (
-          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+          <small style={{ color: "#dc2626", fontSize: "14px" }}>
             Not enough phone credits
           </small>
         )}
@@ -1016,7 +1017,7 @@ function ProfileCard({
       <div style={{ display: "flex", flexDirection: "column", width: "100%", gap: "4px" }}>
         <button
           type="button"
-          className="people-reveal-button"
+          className="people-reveal-button people-email-reveal-button"
           onClick={handleEmailExtraction}
           disabled={
             emailLoading ||
@@ -1040,7 +1041,7 @@ function ProfileCard({
           emailCredits <= 0 &&
           displayedEmails.length === 0 &&
           !pendingEmailEnrichmentId && (
-            <small style={{ color: "#dc2626", fontSize: "11px" }}>
+            <small style={{ color: "#dc2626", fontSize: "14px" }}>
               Not enough email credits
             </small>
           )}

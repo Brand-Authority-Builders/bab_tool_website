@@ -147,7 +147,7 @@ if (data.user && data.user.identities?.length === 0) {
   <div
     style={{
       color: "#dc2626",
-      fontSize: "12px",
+      fontSize: "15px",
       marginTop: "-4px",
       marginBottom: "4px",
     }}

@@ -507,13 +507,13 @@ const hasLongDescription = description.length > 160;
       {phoneCredits !== null &&
         phoneCredits <= 0 &&
         !pendingPhoneEnrichmentId && (
-          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+          <small style={{ color: "#dc2626", fontSize: "14px" }}>
             Not enough phone credits
           </small>
         )}
 
       {phoneNotice && (
-        <small style={{ color: "#dc2626", fontSize: "11px" }}>
+        <small style={{ color: "#dc2626", fontSize: "14px" }}>
           {phoneNotice}
         </small>
       )}
@@ -555,13 +555,13 @@ const hasLongDescription = description.length > 160;
       {emailCredits !== null &&
         emailCredits <= 0 &&
         !pendingEmailEnrichmentId && (
-          <small style={{ color: "#dc2626", fontSize: "11px" }}>
+          <small style={{ color: "#dc2626", fontSize: "14px" }}>
             Not enough email credits
           </small>
         )}
 
       {emailNotice && (
-        <small style={{ color: "#dc2626", fontSize: "11px" }}>
+        <small style={{ color: "#dc2626", fontSize: "14px" }}>
           {emailNotice}
         </small>
       )}

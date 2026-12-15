@@ -76,7 +76,7 @@ export default function CopyContactButton({ value, type }: CopyContactButtonProp
         }
         .copy-contact-feedback {
           color: #16a34a;
-          font-size: 10px;
+          font-size: 13px;
           white-space: nowrap;
         }
         .copy-contact-error {

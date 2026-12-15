@@ -1617,7 +1617,7 @@ useEffect(() => {
           border-radius: 8px;
           background: #fef2f2;
           color: #b91c1c;
-          font-size: 13px;
+          font-size: 16px;
         }
 
         /* Success notification */
@@ -1636,7 +1636,7 @@ useEffect(() => {
           border-radius: 8px;
           background: #f0fdf4;
           color: #166534;
-          font-size: 13px;
+          font-size: 16px;
           font-weight: 500;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
@@ -1645,7 +1645,7 @@ useEffect(() => {
           border: none;
           background: transparent;
           color: #166534;
-          font-size: 20px;
+          font-size: 23px;
           cursor: pointer;
           line-height: 1;
         }
@@ -1689,7 +1689,7 @@ useEffect(() => {
 }
 
 .credits-header-title {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: #1f2937;
 }
@@ -1707,12 +1707,12 @@ useEffect(() => {
 }
 
 .credits-header-label {
-  font-size: 13px;
+  font-size: 16px;
   color: #64748b;
 }
 
 .credits-header-value {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: #111827;
 }
@@ -1724,7 +1724,7 @@ useEffect(() => {
 }
 
 .credits-header-error {
-  font-size: 12px;
+  font-size: 15px;
   color: #dc2626;
 }
 

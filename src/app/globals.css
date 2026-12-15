@@ -2,13 +2,13 @@
 @import "./reference-results-fonts.css";
 
 /* Scoped copy of the reference results surface's inline styles. */
-.results-section .people-results, .results-section .company-results { font-family: Inter, system-ui, sans-serif; color: #0f172a; font-size: 14px; line-height: 20px; }
+.results-section .people-results, .results-section .company-results { font-family: Inter, system-ui, sans-serif; color: #0f172a; font-size: 17px; line-height: 20px; }
 .results-section .people-results, .results-section .company-results { display: flex; flex-direction: column; gap: 16px; padding: 24px 32px; background: #f6f7f9; }
 .results-section .results-hero { padding: 0; background: transparent; border: 0; color: #0f172a; }
 .results-section .results-hero-content { align-items: flex-end; justify-content: flex-start; }
 .results-section .results-hero-icon, .results-section .results-hero-copy p, .results-section .results-hero-metrics { display: none; }
 .results-section .results-hero-title { gap: 0; }
-.results-section .results-hero-copy h2 { font-size: 22px; line-height: 28px; font-weight: 700; color: #0f172a; }
+.results-section .results-hero-copy h2 { font-size: 25px; line-height: 28px; font-weight: 700; color: #0f172a; }
 .results-section .people-results-toolbar, .results-section .company-selection-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border: 0; border-bottom: 1px solid #edeff2; background: #fbfbfc; }
 .results-section .people-results-list, .results-section .company-results-list { overflow: hidden; border: 1px solid #e6e8ec; border-radius: 14px; background: #fff; }
 .results-section .people-result-card { display: block; min-height: 0; border: 0; border-bottom: 1px solid #edeff2; background: #fff; }
@@ -22,15 +22,15 @@
 .results-section .people-result-person { flex: 1.3; min-width: 0; }
 .results-section .people-result-title { color: #5b6577; margin-top: 2px; }
 .results-section .people-result-name-row { display: flex; align-items: center; gap: 8px; }
-.results-section .people-result-name-row h3 { font-size: 15px; line-height: 20px; font-weight: 600; color: #0f172a; }
-.results-section .people-social-link { display: inline-flex; align-items: center; gap: 4px; color: #0a66c2; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #cfe0f3; border-radius: 6px; padding: 1px 6px; }
+.results-section .people-result-name-row h3 { font-size: 18px; line-height: 20px; font-weight: 600; color: #0f172a; }
+.results-section .people-social-link { display: inline-flex; align-items: center; gap: 4px; color: #0a66c2; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid #cfe0f3; border-radius: 6px; padding: 1px 6px; }
 .results-section .people-result-company-column { flex: 1; min-width: 0; }
 .results-section .people-result-company { min-width: 0; font-weight: 500; }
 .results-section .people-result-location { color: #5b6577; margin-top: 2px; }
 .results-section .people-result-details { flex: 1; min-width: 0; color: #5b6577; }
 .results-section .people-result-contact { display: flex; align-items: center; gap: 8px; flex: none; width: auto; }
 .results-section .people-result-contact > div { width: auto !important; }
-.results-section .people-result-contact .people-reveal-button { height: 40px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 13px; font-weight: 500; padding: 0 14px; }
+.results-section .people-result-contact .people-reveal-button { height: 40px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 16px; font-weight: 500; padding: 0 14px; }
 .results-section .people-expanded-content { padding: 12px 20px 16px 78px; border-top: 1px solid #edeff2; }
 .results-section .company-selectable-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-bottom: 1px solid #edeff2; background: #fff; }
 .results-section .company-select-card-content { flex: 1; min-width: 0; }
@@ -39,12 +39,12 @@
 .results-section .company-card-identity { display: flex; align-items: center; gap: 12px; flex: 1.3; min-width: 0; }
 .results-section .company-card-logo { width: 44px; height: 44px; flex: none; border-radius: 999px; }
 .results-section .company-card-content { flex: 1; min-width: 0; }
-.results-section .company-card-heading h3 { font-size: 15px; line-height: 20px; font-weight: 600; color: #0f172a; }
+.results-section .company-card-heading h3 { font-size: 18px; line-height: 20px; font-weight: 600; color: #0f172a; }
 .results-section .company-card-info { display: contents; }
 .results-section .company-card-location { flex: 1; min-width: 0; color: #5b6577; font-weight: 500; }
 .results-section .company-card-details { flex: 1; min-width: 0; color: #5b6577; }
 .results-section .company-card-contact { display: flex; gap: 8px; flex: none; }
-.results-section .company-card-contact button { height: 40px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 13px; font-weight: 500; padding: 0 14px; }
+.results-section .company-card-contact button { height: 40px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 16px; font-weight: 500; padding: 0 14px; }
 @media (max-width: 900px) { .results-section .people-result-main, .results-section .company-card-main { flex-wrap: wrap; } .results-section .people-result-person, .results-section .people-result-details, .results-section .people-result-contact, .results-section .company-card-content, .results-section .company-card-location, .results-section .company-card-details, .results-section .company-card-contact { flex: 1 1 100%; } }
 
 /* Keep compact controls and row spacing from the reference on the final cascade. */
@@ -53,7 +53,7 @@
 .results-section .people-result-contact { align-self: center; gap: 8px; padding: 0; border: 0; }
 .results-section .people-result-contact > div { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; width: auto !important; }
 .results-section .people-result-contact .people-reveal-button,
-.results-section .company-card-contact .company-contact-button { width: auto; min-width: 0; min-height: 40px; height: 40px; padding: 0 14px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.results-section .company-card-contact .company-contact-button { width: auto; min-width: 0; min-height: 40px; height: 40px; padding: 0 14px; border: 1px solid #d9dce2; border-radius: 10px; background: #fff; color: #0f172a; font-size: 16px; line-height: 20px; font-weight: 500; white-space: nowrap; }
 .results-section .people-result-contact .people-reveal-button > svg,
 .results-section .company-card-contact .company-contact-button > svg { display: none; }
 .results-section .company-selectable-card { gap: 16px; padding: 18px 20px; }
@@ -75,7 +75,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   color: #24242b;
   background: #fff;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 button,
@@ -188,7 +188,7 @@ button {
   border: none;
   background: none;
   color: #c8c8d0;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -215,7 +215,7 @@ button {
 
 .filter-field > label:first-child {
   display: block;
-  font-size: 16px;
+  font-size: 19px;
   margin-bottom: 5px;
   font-weight: 500;
 }
@@ -269,7 +269,7 @@ button {
   display: flex !important;
   align-items: center;
   gap: 7px;
-  font-size: 14px !important;
+  font-size: 17px !important;
   margin-top: 6px;
   color: #25252c;
 }
@@ -310,7 +310,7 @@ button {
   border-radius: 50%;
   text-align: center;
   line-height: 11px;
-  font-size: 10.5px;
+  font-size: 13.5px;
 }
 
 /* FILTER FOOTER */
@@ -344,7 +344,7 @@ button {
   justify-content: space-between;
   align-items: center;
   padding-top: 12px;
-  font-size: 14px;
+  font-size: 17px;
   color: #666675;
   font-weight: 600;
 }
@@ -360,7 +360,7 @@ button {
   border: 1px solid #dedee5;
   border-radius: 6px;
   padding: 3px 8px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: #aaa;
 }
 
@@ -435,7 +435,7 @@ button {
   gap: 7px;
   padding: 0 12px;
   color: #42424b;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .results-actions button:hover {
@@ -457,7 +457,7 @@ button {
 
 .selected-count {
   color: #777782;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .results-actions .decision-button {
@@ -540,7 +540,7 @@ button {
   background: white;
   color: #777780;
   outline: none;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .people-filters .filter-field > select {
@@ -551,7 +551,7 @@ button {
   border: none;
   background: transparent;
   color: #747481;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   padding: 5px 0 0;
   display: flex;
@@ -588,7 +588,7 @@ button {
 
 .people-landing h1 {
   text-align: center;
-  font-size: 28.5px;
+  font-size: 31.5px;
   font-weight: 700;
   color: #09090d;
   margin: 0 0 25px;
@@ -616,7 +616,7 @@ button {
 }
 
 .suggestion-content h3 {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 20px;
   margin: 0 0 5px;
@@ -624,7 +624,7 @@ button {
 }
 
 .suggestion-content p {
-  font-size: 14px;
+  font-size: 17px;
   margin: 0;
   color: #30303a;
 }
@@ -642,7 +642,7 @@ button {
   border-radius: 7px;
   color: #41414b;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 18px;
   box-shadow: 0 1px 2px #00000008;
   flex-shrink: 0;
 }
@@ -661,7 +661,7 @@ button {
   border: none;
   background: transparent;
   color: #3020d9;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 500;
 }
 
@@ -690,7 +690,7 @@ button {
 
 .or-divider p {
   color: #777782;
-  font-size: 16px;
+  font-size: 19px;
   margin: 0;
 }
 
@@ -706,7 +706,7 @@ button {
 
 .promo-section h2 {
   text-align: center;
-  font-size: 27.5px;
+  font-size: 30.5px;
   line-height: 32px;
   font-weight: 700;
   margin: 0 0 28px;
@@ -735,7 +735,7 @@ button {
   background: white;
   border: 1px solid #dedee5;
   box-shadow: 0 2px 10px #00000012;
-  font-size: 8px;
+  font-size: 11px;
   overflow: hidden;
 }
 
@@ -749,7 +749,7 @@ button {
 }
 
 .mini-sidebar strong {
-  font-size: 9px;
+  font-size: 12px;
   color: #222;
   margin-bottom: 5px;
 }
@@ -806,7 +806,7 @@ button {
 .people-filter-label {
   display: block !important;
   width: 100%;
-  font-size: 15px !important;
+  font-size: 18px !important;
   font-weight: 500 !important;
   line-height: 17px;
   color: #3c3c46 !important;
@@ -833,7 +833,7 @@ button {
   border-radius: 6px !important;
   background-color: #ffffff !important;
   color: #292933 !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   line-height: normal !important;
   outline: none !important;
   box-shadow: none !important;
@@ -872,7 +872,7 @@ button {
   border-radius: 6px !important;
   background-color: #ffffff !important;
   color: #777780 !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   outline: none !important;
   box-shadow: none !important;
   appearance: none !important;
@@ -910,7 +910,7 @@ button {
   border-radius: 6px !important;
   background: #fff !important;
   color: #555560 !important;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   outline: none !important;
   cursor: pointer;
   box-sizing: border-box !important;
@@ -941,7 +941,7 @@ button {
 
 .people-range-box span {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 17px;
   color: #666672;
 }
 
@@ -964,7 +964,7 @@ button {
   border: none;
   background: transparent;
   color: #666675;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -992,7 +992,7 @@ button {
 
 .company-filter-label {
   display: block !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   font-weight: 500 !important;
   line-height: 17px;
   color: #3c3c46 !important;
@@ -1019,7 +1019,7 @@ button {
   border-radius: 6px !important;
   background: #fff !important;
   color: #292933 !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   outline: none !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
@@ -1053,7 +1053,7 @@ button {
   border-radius: 6px !important;
   background: #fff !important;
   color: #777780 !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   outline: none !important;
   box-shadow: none !important;
   appearance: none !important;
@@ -1091,7 +1091,7 @@ button {
   border-radius: 6px !important;
   background: #fff !important;
   color: #555560 !important;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   outline: none !important;
   cursor: pointer;
   box-sizing: border-box !important;
@@ -1122,7 +1122,7 @@ button {
 
 .company-range-box span {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 17px;
   color: #666672;
 }
 
@@ -1139,7 +1139,7 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: 17px;
   color: #44444e;
   cursor: pointer;
   user-select: none;
@@ -1162,7 +1162,7 @@ button {
   border: 1px solid #aaaab5;
   border-radius: 50%;
   color: #777780;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 /* COMPANY FILTERS - ISOLATED STYLING */
@@ -1186,7 +1186,7 @@ button {
 .company-ui-filters .company-ui-label {
   display: block !important;
   color: #393943 !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   font-weight: 500 !important;
   margin: 0 !important;
 }
@@ -1211,7 +1211,7 @@ button {
   border-radius: 6px !important;
   background: #ffffff !important;
   color: #33333d !important;
-  font-size: 15px !important;
+  font-size: 18px !important;
   box-shadow: none !important;
   outline: none !important;
   box-sizing: border-box !important;
@@ -1267,7 +1267,7 @@ button {
   border-radius: 6px !important;
   background: #fff !important;
   color: #555560 !important;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   box-sizing: border-box !important;
   outline: none !important;
   cursor: pointer !important;
@@ -1297,7 +1297,7 @@ button {
 
 .company-ui-filters .company-ui-range span {
   color: #666672 !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
 }
 
 /* CHECKBOX */
@@ -1306,7 +1306,7 @@ button {
   display: flex !important;
   align-items: center !important;
   gap: 7px !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
   color: #44444e !important;
   cursor: pointer !important;
 }
@@ -1325,7 +1325,7 @@ button {
   height: 14px !important;
   border: 1px solid #aaaab5 !important;
   border-radius: 50% !important;
-  font-size: 10.5px !important;
+  font-size: 13.5px !important;
 }
 
 
@@ -1360,7 +1360,7 @@ button {
 
 .people-selected-count,
 .people-results-count {
-  font-size: 15px;
+  font-size: 18px;
   color: #71717c;
   white-space: nowrap;
 }
@@ -1384,7 +1384,7 @@ button {
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -1481,7 +1481,7 @@ button {
   align-items: center;
   justify-content: center;
   color: #4936bf;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -1505,7 +1505,7 @@ button {
 
 .people-result-name-row h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.4;
   font-weight: 650;
   color: #24242d;
@@ -1520,7 +1520,7 @@ button {
   align-items: center;
   gap: 5px;
   color: #777781;
-  font-size: 12.5px;
+  font-size: 15.5px;
   margin-top: 5px;
 }
 
@@ -1558,7 +1558,7 @@ button {
 
 .people-detail-content p {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.55;
   color: #383842;
   overflow-wrap: anywhere;
@@ -1576,7 +1576,7 @@ button {
 }
 
 .people-experience-item small {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: #777781;
   line-height: 1.5;
 }
@@ -1591,7 +1591,7 @@ button {
   border: none;
   background: transparent;
   color: #3728c0;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -1654,7 +1654,7 @@ button {
   min-width: 0;
   margin-top: 3px;
   color: #526174;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.4;
 }
 
@@ -1716,7 +1716,7 @@ button {
   background: #fff;
   color: #334155;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
@@ -1737,7 +1737,7 @@ button {
 .people-contact-result {
   overflow-wrap: anywhere;
   color: #475569;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 .people-expanded-content {
@@ -1798,7 +1798,7 @@ button {
 
 .people-extra-detail {
   padding-left: 47px;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.6;
   color: #50505a;
 }
@@ -1824,7 +1824,7 @@ button {
   border-radius: 5px;
   background: #f1efff;
   color: #4939b8;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 /* CONTACT DETAILS */
@@ -1853,7 +1853,7 @@ button {
 .people-contact-value {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: 17px;
   color: #555560;
   overflow-wrap: anywhere;
 }
@@ -1864,7 +1864,7 @@ button {
 
 .contact-available {
   color: #656570;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-reveal-button {
@@ -1874,7 +1874,7 @@ button {
   color: #3828bd;
   border-radius: 5px;
   padding: 6px 9px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -1884,7 +1884,7 @@ button {
 }
 
 .people-no-contact {
-  font-size: 14px;
+  font-size: 17px;
   color: #888893;
 }
 
@@ -1897,7 +1897,7 @@ button {
   justify-content: space-between;
   border-top: 1px solid #eeeef2;
   color: #777781;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-pagination-buttons {
@@ -1944,14 +1944,14 @@ button {
 
 .people-results-empty h3 {
   margin: 0;
-  font-size: 19.5px;
+  font-size: 22.5px;
   color: #292934;
 }
 
 .people-results-empty p,
 .people-results-loading p {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 
@@ -2027,18 +2027,18 @@ button {
 }
 
 .people-selected-count {
-  font-size: 15px;
+  font-size: 18px;
   color: #555b68;
 }
 
 .people-results-count {
-  font-size: 15px;
+  font-size: 18px;
   color: #737987;
 }
 
 .people-results-count strong {
   color: #171923;
-  font-size: 18.5px;
+  font-size: 21.5px;
 }
 
 .people-results-list {
@@ -2137,7 +2137,7 @@ button {
 }
 
 .people-result-avatar span {
-  font-size: 20.5px;
+  font-size: 23.5px;
   font-weight: 600;
   color: #596174;
 }
@@ -2157,7 +2157,7 @@ button {
 .people-result-name-row h3 {
   margin: 0;
   color: #171923;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -2165,7 +2165,7 @@ button {
 .people-result-title {
   margin: 5px 0;
   color: #4d5361;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -2179,7 +2179,7 @@ button {
   gap: 5px;
   margin-top: 7px;
   color: #858b98;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-result-location svg {
@@ -2218,7 +2218,7 @@ button {
 .people-detail-content p {
   margin: 0;
   color: #343a46;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -2239,7 +2239,7 @@ button {
   display: block;
   margin-top: 3px;
   color: #858b98;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -2252,7 +2252,7 @@ button {
   border: none;
   background: transparent;
   color: #ff5b4d;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2270,7 +2270,7 @@ button {
   flex-direction: column;
   gap: 5px;
   color: #555b68;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .people-extra-detail p {
@@ -2290,7 +2290,7 @@ button {
   background: #f3f4f7;
   border-radius: 5px;
   color: #505666;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 /* =========================================
@@ -2329,13 +2329,13 @@ button {
 .people-contact-value p {
   margin: 0 0 5px;
   color: #343a46;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
 .contact-available {
   color: #737987;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-reveal-button {
@@ -2345,7 +2345,7 @@ button {
   border-radius: 6px;
   background: #fff;
   color: #ff5b4d;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2361,7 +2361,7 @@ button {
 
 .people-no-contact {
   color: #9298a4;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 /* =========================================
@@ -2378,7 +2378,7 @@ button {
   border-radius: 10px;
   background: #fff;
   color: #737987;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .people-pagination-buttons {
@@ -2436,7 +2436,7 @@ button {
 
 .people-results-empty p,
 .people-results-loading p {
-  font-size: 15px;
+  font-size: 18px;
 }
 
 
@@ -2926,7 +2926,7 @@ body {
 }
 
 .people-no-contact {
-  font-size: 15px;
+  font-size: 18px;
   color: #8a8f98;
 }
 
@@ -2971,7 +2971,7 @@ body {
   border-radius: 7px;
   background: #fff;
   color: #333;
-  font-size: 15px;
+  font-size: 18px;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -2983,7 +2983,7 @@ body {
 }
 
 .people-multi-select-arrow {
-  font-size: 11.5px;
+  font-size: 14.5px;
   transition: transform 0.2s;
 }
 
@@ -3016,7 +3016,7 @@ body {
   border-radius: 5px;
   background: transparent;
   color: #333;
-  font-size: 15px;
+  font-size: 18px;
   text-align: left;
   cursor: pointer;
 }
@@ -3039,7 +3039,7 @@ body {
   justify-content: center;
   border: 1px solid #ccc;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-multi-select-checkbox.checked {
@@ -3064,7 +3064,7 @@ body {
   border-radius: 5px;
   background: transparent;
   color: #ff5b4d;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -3094,7 +3094,7 @@ body {
   border-radius: 6px;
   background: #fff0ed;
   color: #d94e42;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 500;
 }
 
@@ -3103,7 +3103,7 @@ body {
   background: transparent;
   color: #d94e42;
   cursor: pointer;
-  font-size: 19.5px;
+  font-size: 22.5px;
   line-height: 1;
   padding: 0;
 }
@@ -3125,7 +3125,7 @@ body {
   border-radius: 7px;
   background: #fff;
   color: #333;
-  font-size: 15px;
+  font-size: 18px;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -3165,7 +3165,7 @@ body {
   border-radius: 5px;
   background: transparent;
   color: #333;
-  font-size: 15px;
+  font-size: 18px;
   text-align: left;
   cursor: pointer;
 }
@@ -3185,7 +3185,7 @@ body {
   justify-content: center;
   border: 1px solid #ccc;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .company-multi-checkbox.checked {
@@ -3210,7 +3210,7 @@ body {
   border-radius: 5px;
   background: transparent;
   color: #ff5b4d;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -3370,7 +3370,7 @@ body {
 .saved-lists-heading h1 {
   margin: 0 0 8px;
   color: #171717;
-  font-size: 30px;
+  font-size: 33px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -3378,7 +3378,7 @@ body {
 .saved-lists-heading p {
   margin: 0;
   color: #737373;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.6;
 }
 
@@ -3397,14 +3397,14 @@ body {
 .saved-list-detail-heading h1 {
   margin: 0 0 8px;
   color: #171717;
-  font-size: 28.5px;
+  font-size: 31.5px;
   font-weight: 700;
 }
 
 .saved-list-detail-heading p {
   margin: 0;
   color: #737373;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .saved-lists-back,
@@ -3419,7 +3419,7 @@ body {
   border-radius: 8px;
   background: #ffffff;
   color: #333333;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -3492,7 +3492,7 @@ body {
   margin: 0 0 8px;
   overflow: hidden;
   color: #171717;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3504,12 +3504,12 @@ body {
   gap: 6px;
   margin: 0 0 6px;
   color: #666666;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .saved-list-card-content span {
   color: #999999;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .saved-list-open-icon {
@@ -3566,14 +3566,14 @@ body {
 .saved-profile-info h3 {
   margin: 0 0 5px;
   color: #171717;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .saved-profile-info > p {
   margin: 0 0 8px;
   color: #555555;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -3583,13 +3583,13 @@ body {
   gap: 7px;
   margin-bottom: 10px;
   color: #888888;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .saved-profile-info a {
   display: inline-block;
   color: #ff5b4d;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -3620,7 +3620,7 @@ body {
 .saved-lists-empty h3 {
   margin: 16px 0 8px;
   color: #333333;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 600;
 }
 
@@ -3628,7 +3628,7 @@ body {
 .saved-lists-state p {
   margin: 0;
   color: #888888;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -3642,7 +3642,7 @@ body {
   border-radius: 8px;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .saved-lists-error button {
@@ -3678,7 +3678,7 @@ body {
   background: #166534;
   color: #ffffff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 500;
 }
 
@@ -3686,7 +3686,7 @@ body {
   border: none;
   background: transparent;
   color: #ffffff;
-  font-size: 23px;
+  font-size: 26px;
   line-height: 1;
   cursor: pointer;
 }
@@ -3763,7 +3763,7 @@ body {
   border: 1px solid #dbeafe;
   color: #174ea6;
   border-radius: 11px;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 750;
   letter-spacing: -0.4px;
   margin-bottom: 24px;
@@ -3772,7 +3772,7 @@ body {
 .auth-card h1 {
   margin: 0 0 8px;
   color: #172b4d;
-  font-size: 27.5px;
+  font-size: 30.5px;
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.45px;
@@ -3781,7 +3781,7 @@ body {
 .auth-card > p {
   margin: 0 0 24px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -3794,7 +3794,7 @@ body {
 .auth-card label {
   margin-top: 5px;
   color: #344054;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -3807,7 +3807,7 @@ body {
   border-radius: 8px;
   outline: none;
   color: #263449;
-  font-size: 15px;
+  font-size: 18px;
   background: #fff;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -3835,7 +3835,7 @@ body {
 
 .auth-label-row a {
   color: #174ea6;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -3854,7 +3854,7 @@ body {
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.18s ease, box-shadow 0.18s ease;
@@ -3877,7 +3877,7 @@ body {
 
 .auth-footer {
   text-align: center;
-  font-size: 14px;
+  font-size: 17px;
   color: #64748b;
   margin-top: 22px;
 }
@@ -3893,7 +3893,7 @@ body {
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -3915,7 +3915,7 @@ body {
   }
 
   .auth-card h1 {
-    font-size: 25.5px;
+    font-size: 28.5px;
   }
 }
 
@@ -3968,7 +3968,7 @@ body {
   border-radius: 20px;
   background: #ffe8e6;
   color: #e34f43;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
 }
 
@@ -3993,7 +3993,7 @@ body {
 .saved-record-overview {
   margin-top: 9px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -4062,7 +4062,7 @@ body {
 .results-title {
   margin: 0;
   color: #172033;
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -4070,7 +4070,7 @@ body {
 .results-subtitle {
   margin: 0;
   color: #7b8494;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 400;
 }
 
@@ -4153,11 +4153,11 @@ body {
   }
 
   .results-title {
-    font-size: 19.5px;
+    font-size: 22.5px;
   }
 
   .results-subtitle {
-    font-size: 14px;
+    font-size: 17px;
   }
 }
 
@@ -4212,7 +4212,7 @@ body {
 .company-results-heading h2 {
   margin: 0;
   color: #172033;
-  font-size: 20.5px;
+  font-size: 23.5px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -4220,7 +4220,7 @@ body {
 .company-results-heading p {
   margin: 5px 0 0;
   color: #8992a2;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 400;
 }
 
@@ -4238,13 +4238,13 @@ body {
 
 .company-total-number {
   color: #172033;
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
 }
 
 .company-total-label {
   color: #8992a2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .company-selected-indicator {
@@ -4256,7 +4256,7 @@ body {
   background: #f5f7fa;
   border: 1px solid #e9edf3;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -4297,7 +4297,7 @@ body {
   gap: 9px;
   cursor: pointer;
   color: #475467;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -4346,7 +4346,7 @@ body {
 
 .company-selected-count {
   color: #8992a2;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .results-save-button:disabled {
@@ -4448,7 +4448,7 @@ body {
 
 .company-pagination span {
   color: #7b8494;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .company-pagination span strong {
@@ -4461,7 +4461,7 @@ body {
   background: #ffffff;
   border: 1px solid #e1e6ed;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -4492,7 +4492,7 @@ body {
   padding: 30px;
   color: #8992a2;
   background: #ffffff;
-  font-size: 15px;
+  font-size: 18px;
   text-align: center;
 }
 
@@ -4552,11 +4552,11 @@ body {
   }
 
   .company-results-heading h2 {
-    font-size: 18.5px;
+    font-size: 21.5px;
   }
 
   .company-results-heading p {
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
   .company-selection-toolbar {
@@ -4625,7 +4625,7 @@ body {
 .people-results-heading h2 {
   margin: 0;
   color: #172033;
-  font-size: 20.5px;
+  font-size: 23.5px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -4633,7 +4633,7 @@ body {
 .people-results-heading p {
   margin: 5px 0 0;
   color: #8992a2;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 400;
 }
 
@@ -4651,13 +4651,13 @@ body {
 
 .people-total-number {
   color: #172033;
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
 }
 
 .people-total-label {
   color: #8992a2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-selected-indicator {
@@ -4669,7 +4669,7 @@ body {
   background: #f5f7fa;
   border: 1px solid #e9edf3;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -4709,7 +4709,7 @@ body {
   align-items: center;
   gap: 9px;
   color: #475467;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -4772,7 +4772,7 @@ body {
 
 .people-selected-count {
   color: #8992a2;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-results-actions {
@@ -4789,7 +4789,7 @@ body {
   gap: 7px;
   padding: 8px 15px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -4897,7 +4897,7 @@ body {
   background: #fff0ee;
   border: 1px solid #ffe0dc;
   border-radius: 50%;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -4922,7 +4922,7 @@ body {
 .people-result-name-row h3 {
   margin: 0;
   color: #172033;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -4933,7 +4933,7 @@ body {
 .people-result-title {
   margin: 5px 0 0;
   color: #596579;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -4943,7 +4943,7 @@ body {
   gap: 5px;
   margin-top: 6px;
   color: #8992a2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-result-location svg {
@@ -4983,7 +4983,7 @@ body {
 .people-detail-content p {
   margin: 0;
   color: #596579;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.55;
 }
 
@@ -5000,7 +5000,7 @@ body {
 
 .people-experience-item small {
   color: #8992a2;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 
@@ -5009,7 +5009,7 @@ body {
   flex-direction: column;
   gap: 5px;
   color: #596579;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.6;
 }
 
@@ -5044,7 +5044,7 @@ body {
   background: #f5f7fa;
   border: 1px solid #e9edf3;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 .people-more-button {
@@ -5056,7 +5056,7 @@ body {
   color: #ff5b4d;
   background: transparent;
   border: none;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -5103,7 +5103,7 @@ body {
   flex: 1;
   min-width: 0;
   color: #475467;
-  font-size: 11.5px;
+  font-size: 14.5px;
   overflow-wrap: anywhere;
 }
 
@@ -5117,7 +5117,7 @@ body {
 
 .contact-available {
   color: #8992a2;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 .people-reveal-button {
@@ -5127,7 +5127,7 @@ body {
   background: #fff4f2;
   border: 1px solid #ffe0dc;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -5145,7 +5145,7 @@ body {
 
 .people-no-contact {
   color: #8992a2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 /* =========================================
@@ -5166,7 +5166,7 @@ body {
 
 .people-results-pagination > span {
   color: #7b8494;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-pagination-buttons {
@@ -5178,7 +5178,7 @@ body {
 .people-pagination-buttons > span {
   min-width: 28px;
   color: #172033;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   text-align: center;
 }
@@ -5238,14 +5238,14 @@ body {
 .people-results-empty h3 {
   margin: 4px 0 0;
   color: #344054;
-  font-size: 17px;
+  font-size: 20px;
 }
 
 .people-results-empty p,
 .people-results-loading p {
   margin: 0;
   color: #8992a2;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 
@@ -5324,11 +5324,11 @@ body {
   }
 
   .people-results-heading h2 {
-    font-size: 18.5px;
+    font-size: 21.5px;
   }
 
   .people-results-heading p {
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
   .people-results-toolbar {
@@ -5352,7 +5352,7 @@ body {
   }
   .people-export-button {
     padding: 7px 9px;
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
   .people-result-card {
@@ -5406,7 +5406,7 @@ body {
 .filter-heading {
   margin: 0;
   color: #171a21;
-  font-size: 19.5px;
+  font-size: 22.5px;
   font-weight: 700;
   letter-spacing: -0.35px;
   line-height: 1.3;
@@ -5415,7 +5415,7 @@ body {
 .filter-subheading {
   margin: 5px 0 0;
   color: #9299a5;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -5435,7 +5435,7 @@ body {
   border-radius: 7px;
   background: #fff8f7;
   color: #e45a50;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -5506,7 +5506,7 @@ body {
   background: #ffffff;
   color: #525b68;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 17.5px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -5538,11 +5538,11 @@ body {
   }
 
   .filter-heading {
-    font-size: 18.5px;
+    font-size: 21.5px;
   }
 
   .filter-subheading {
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
 }
@@ -5602,14 +5602,14 @@ body {
 .people-results-heading h2 {
   margin: 0;
   color: #202330;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 700;
 }
 
 .people-results-heading p {
   margin: 4px 0 0;
   color: #8a909c;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-results-stats {
@@ -5627,14 +5627,14 @@ body {
 
 .people-total-number {
   color: #202330;
-  font-size: 23px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .people-total-label {
   color: #8a909c;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-selected-indicator {
@@ -5642,7 +5642,7 @@ body {
   align-items: center;
   gap: 7px;
   color: #626978;
-  font-size: 14px;
+  font-size: 17px;
   white-space: nowrap;
 }
 
@@ -5682,7 +5682,7 @@ body {
   align-items: center;
   gap: 8px;
   color: #414653;
-  font-size: 14px;
+  font-size: 17px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -5707,7 +5707,7 @@ body {
 
 .people-selected-count {
   color: #858b98;
-  font-size: 14px;
+  font-size: 17px;
   white-space: nowrap;
 }
 
@@ -5725,7 +5725,7 @@ body {
   min-height: 33px;
   padding: 7px 12px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -5892,7 +5892,7 @@ body {
 
 .people-result-avatar span {
   color: #6546d7;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -5915,7 +5915,7 @@ body {
 .people-result-name-row h3 {
   margin: 0;
   color: #202330;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -5928,7 +5928,7 @@ body {
 .people-result-title {
   margin: 4px 0;
   color: #555d6b;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -5939,7 +5939,7 @@ body {
   gap: 7px;
   margin-top: 5px;
   color: #687080;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.4;
 }
 
@@ -5961,7 +5961,7 @@ body {
   gap: 5px;
   margin-top: 6px;
   color: #858c99;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-result-location svg {
@@ -6002,7 +6002,7 @@ body {
 .people-detail-content p {
   margin: 0;
   color: #515867;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -6011,7 +6011,7 @@ body {
   display: block;
   margin-top: 3px;
   color: #9298a4;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -6030,7 +6030,7 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   color: #626978;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-extra-detail > span {
@@ -6059,7 +6059,7 @@ body {
   color: #5c4ab1;
   background: #f2efff;
   border-radius: 5px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-more-button {
@@ -6073,7 +6073,7 @@ body {
   background: transparent;
   border: 0;
 
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -6114,7 +6114,7 @@ body {
   min-width: 0;
 
   color: #858b98;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-contact-item > svg {
@@ -6131,14 +6131,14 @@ body {
 .people-contact-value p {
   margin: 0 0 4px;
   color: #515867;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .contact-available {
   color: #16845b;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-reveal-button {
@@ -6150,7 +6150,7 @@ body {
   border: 1px solid #e8e1ff;
   border-radius: 5px;
 
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -6166,7 +6166,7 @@ body {
 
 .people-no-contact {
   color: #9298a4;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.5;
 }
 
@@ -6186,7 +6186,7 @@ body {
   border-top: 1px solid #eceef2;
 
   color: #737b89;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-pagination-buttons {
@@ -6256,14 +6256,14 @@ body {
 .people-results-state h3 {
   margin: 0;
   color: #252936;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 700;
 }
 
 .people-results-state p {
   margin: 0;
   color: #858b98;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -6481,7 +6481,7 @@ body {
   border-radius: 8px;
   background: #f7f8fa;
   color: #42485a;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -6507,7 +6507,7 @@ body {
 .company-card-heading h3 {
   margin: 0;
   color: #202534;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.4;
   font-weight: 650;
 }
@@ -6537,7 +6537,7 @@ body {
   gap: 4px;
   margin-top: 3px;
   color: #858b99;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .company-card-location svg {
@@ -6555,7 +6555,7 @@ body {
 .company-card-description p {
   margin: 0;
   color: #646b79;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.55;
 }
 
@@ -6567,7 +6567,7 @@ body {
   border: 0;
   background: transparent;
   color: #5551c9;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -6594,7 +6594,7 @@ body {
   align-items: center;
   gap: 5px;
   color: #555d6c;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .company-card-details svg {
@@ -6617,7 +6617,7 @@ body {
   border-radius: 5px;
   background: #f8f9fb;
   color: #606779;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.4;
 }
 
@@ -6682,14 +6682,14 @@ body {
 .account-eyebrow {
   margin: 0 0 8px;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
 
 .account-header h1 {
   margin: 0;
-  font-size: 32px;
+  font-size: 35px;
   font-weight: 700;
   letter-spacing: -0.6px;
 }
@@ -6697,7 +6697,7 @@ body {
 .account-subtitle {
   margin-top: 8px;
   color: #64748b;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .account-section {
@@ -6725,14 +6725,14 @@ body {
 
 .account-section-heading h2 {
   margin: 0;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
 }
 
 .account-section-heading p {
   margin: 4px 0 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 /* My Account */
@@ -6759,7 +6759,7 @@ body {
   align-items: center;
   gap: 13px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .account-detail-value,
@@ -6768,7 +6768,7 @@ body {
   align-items: center;
   gap: 18px;
   color: #172033;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -6789,7 +6789,7 @@ body {
   background: #fff;
   padding: 9px 13px;
   color: #334155;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
@@ -6813,18 +6813,18 @@ body {
 
 .account-form-heading h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .account-form-heading p {
   margin: 5px 0 12px;
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .account-password-form label {
   color: #475569;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -6838,7 +6838,7 @@ body {
   background: #fff;
   padding: 0 12px;
   color: #172033;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .account-input:focus,
@@ -6883,7 +6883,7 @@ body {
   background: #172033;
   padding: 10px 15px;
   color: #fff;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -6913,21 +6913,21 @@ body {
 
 .account-card-label {
   color: #94a3b8;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 1px;
 }
 
 .account-plan-card h3 {
   margin: 8px 0 5px;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
 }
 
 .account-plan-card p {
   margin: 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .account-plan-badge {
@@ -6937,7 +6937,7 @@ body {
   background: #eff6ff;
   padding: 7px 13px;
   color: #2563eb;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
 }
 
@@ -6968,7 +6968,7 @@ body {
   align-items: center;
   gap: 12px;
   color: #475569;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -6987,7 +6987,7 @@ body {
   display: block;
   margin-top: 22px;
   color: #172033;
-  font-size: 34.5px;
+  font-size: 37.5px;
   font-weight: 700;
   letter-spacing: -0.8px;
 }
@@ -6995,7 +6995,7 @@ body {
 .account-credit-card p {
   margin: 6px 0 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 /* Notifications */
@@ -7008,14 +7008,14 @@ body {
   border: 1px solid;
   border-radius: 9px;
   padding: 12px 14px;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .account-notice button {
   margin-left: auto;
   border: none;
   background: transparent;
-  font-size: 22px;
+  font-size: 25px;
   cursor: pointer;
 }
 
@@ -7158,7 +7158,7 @@ body {
   border: 1px solid #e5e7eb;
   border-radius: 9px;
 
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 500;
 
   cursor: pointer;
@@ -7310,14 +7310,14 @@ body {
 .saved-lists-heading h1 {
   margin: 0;
   color: #172033;
-  font-size: 28.5px;
+  font-size: 31.5px;
   font-weight: 700;
 }
 
 .saved-lists-heading p {
   margin: 6px 0 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .saved-list-detail-heading {
@@ -7328,7 +7328,7 @@ body {
 }
 
 .saved-list-detail-heading h1 {
-  font-size: 26.5px;
+  font-size: 29.5px;
 }
 
 .saved-lists-back,
@@ -7343,7 +7343,7 @@ body {
   border-radius: 9px;
   background: #fff;
   color: #475569;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
@@ -7429,7 +7429,7 @@ body {
   margin: 0 0 7px;
   overflow: hidden;
   color: #172033;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7441,12 +7441,12 @@ body {
   gap: 6px;
   margin: 0 0 5px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .saved-list-card-content span {
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .saved-list-open-icon {
@@ -7514,7 +7514,7 @@ body {
   align-items: center;
   gap: 9px;
   color: #475569;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -7565,7 +7565,7 @@ body {
 
 .saved-selection-count {
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
 }
 
@@ -7579,7 +7579,7 @@ body {
   border-radius: 9px;
   background: #fff;
   color: #dc2626;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
@@ -7672,7 +7672,7 @@ body {
 }
 
 .saved-avatar span {
-  font-size: 20.5px;
+  font-size: 23.5px;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
@@ -7698,7 +7698,7 @@ body {
 .saved-record-title h3 {
   margin: 0;
   color: #172033;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 650;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -7712,14 +7712,14 @@ body {
   border-radius: 20px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
 }
 
 .saved-profile-info > p {
   margin: 0 0 9px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -7729,7 +7729,7 @@ body {
   flex-wrap: wrap;
   gap: 7px;
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .saved-record-location,
@@ -7744,7 +7744,7 @@ body {
   overflow: hidden;
   margin-top: 10px !important;
   color: #64748b;
-  font-size: 14px !important;
+  font-size: 17px !important;
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -7756,7 +7756,7 @@ body {
   gap: 6px;
   margin-top: 12px;
   color: #6950c8;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -7827,14 +7827,14 @@ body {
 .saved-lists-empty h3 {
   margin: 5px 0 0;
   color: #334155;
-  font-size: 18.5px;
+  font-size: 21.5px;
 }
 
 .saved-lists-empty p {
   max-width: 400px;
   margin: 0;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -7849,7 +7849,7 @@ body {
   border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .saved-lists-error button {
@@ -7905,7 +7905,7 @@ body {
   }
 
   .saved-avatar span {
-    font-size: 17px;
+    font-size: 20px;
   }
 
   .saved-profile-info {
@@ -7942,7 +7942,7 @@ body {
 }
 
 .saved-avatar span {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
@@ -7970,7 +7970,7 @@ body {
   align-items: center;
   gap: 9px;
   color: #334155;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -7984,7 +7984,7 @@ body {
 
 .saved-selection-count {
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -8023,7 +8023,7 @@ body {
   border-radius: 8px;
   background: #fff;
   color: #dc2626;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -8146,7 +8146,7 @@ body {
   display: block;
   margin: 0;
   color: #334155;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -8154,7 +8154,7 @@ body {
 .company-filters small {
   display: block;
   color: var(--company-muted);
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -8176,7 +8176,7 @@ body {
   color: #1e293b;
 
   font-family: inherit;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 400;
   line-height: 1.4;
 
@@ -8213,7 +8213,7 @@ body {
   min-height: 110px;
   resize: vertical;
   font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.6;
 }
 
@@ -8237,7 +8237,7 @@ body {
   margin-top: 3px;
 
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -8274,7 +8274,7 @@ body {
   background: #eff6ff;
 
   color: #1d4ed8;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -8293,7 +8293,7 @@ body {
   background: transparent;
 
   color: #64748b;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1;
 
   cursor: pointer;
@@ -8439,7 +8439,7 @@ body {
 
   color: #475569;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 17px;
   text-align: left;
 
   cursor: pointer;
@@ -8469,7 +8469,7 @@ body {
   border-radius: 4px;
 
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 
@@ -8502,7 +8502,7 @@ body {
 
   color: #64748b;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
 
   cursor: pointer;
@@ -8542,7 +8542,7 @@ body {
   background: #fef2f2;
 
   color: #b91c1c;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -8575,7 +8575,7 @@ body {
 
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 
   cursor: pointer;
@@ -8669,7 +8669,7 @@ body {
   .company-filters .people-filter-actions button {
     min-height: 40px;
     padding: 0 12px;
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 }
 
@@ -8716,7 +8716,7 @@ body {
 }
 
 .company-filters .people-filter-label {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: #334155;
 }
@@ -8724,7 +8724,7 @@ body {
 .company-filters .people-filter-input {
   min-height: 38px !important;
   padding: 8px 10px !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
   border-radius: 7px !important;
 }
 
@@ -8817,7 +8817,7 @@ body {
 }
 
 .people-filters .people-filter-label {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: #334155;
 }
@@ -8832,7 +8832,7 @@ body {
   border-radius: 7px !important;
   background: #ffffff;
   color: #263449;
-  font-size: 14px !important;
+  font-size: 17px !important;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -8871,7 +8871,7 @@ body {
   margin: 0 !important;
   padding: 5px 0;
   color: #475569;
-  font-size: 12.5px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -8902,7 +8902,7 @@ body {
   border-radius: 5px;
   background: #f8fafc;
   color: #475569;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-filters .people-filter-value-chip button {
@@ -8913,7 +8913,7 @@ body {
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 17px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -8933,7 +8933,7 @@ body {
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -8962,7 +8962,7 @@ body {
   align-items: center;
   gap: 8px;
   color: #475569;
-  font-size: 12.5px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -8974,7 +8974,7 @@ body {
 
 .people-filters .people-filter-field small {
   color: #94a3b8;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 
@@ -8985,7 +8985,7 @@ body {
   margin: 0;
   padding: 9px 11px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-filters .people-filter-error {
@@ -9013,7 +9013,7 @@ body {
 .people-filters .people-filter-actions button {
   min-height: 38px;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -9315,13 +9315,13 @@ body {
 
 .people-filter-loading {
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
   margin: 12px 0;
 }
 
 .people-filter-error {
   color: #dc2626;
-  font-size: 15px;
+  font-size: 18px;
   margin: 12px 0;
 }
 
@@ -9570,7 +9570,7 @@ body {
 }
 
 .people-landing-message {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 400;
   color: #888888;
   white-space: nowrap;
@@ -9693,7 +9693,7 @@ body {
 
 .people-filter-label {
   color: #475467;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
@@ -9712,7 +9712,7 @@ body {
   border-radius: 5px;
   background: #ffffff;
   color: #344054;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   font-weight: 400;
   outline: none;
   box-shadow: none;
@@ -9721,7 +9721,7 @@ body {
 
 .people-filter-input::placeholder {
   color: #a0a7b2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-filter-input:focus {
@@ -9765,7 +9765,7 @@ select.people-filter-input {
   border-radius: 4px;
   background: #f9fafb;
   color: #475467;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.4;
 }
 
@@ -9774,7 +9774,7 @@ select.people-filter-input {
   padding: 0;
   background: transparent;
   color: #98a2b3;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1;
   cursor: pointer;
 }
@@ -9786,7 +9786,7 @@ select.people-filter-input {
   align-items: center;
   gap: 6px;
   color: #667085;
-  font-size: 11.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.4;
   cursor: pointer;
   margin: 2px 0 0;
@@ -9852,7 +9852,7 @@ select.people-filter-input {
   background: transparent;
   color: #475467;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -9870,7 +9870,7 @@ select.people-filter-input {
   justify-content: center;
   border: 1px solid #d0d5dd;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 13.5px;
 }
 
 .company-multi-checkbox.checked {
@@ -9893,7 +9893,7 @@ select.people-filter-input {
   border: none;
   background: transparent;
   color: #6366f1;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -9903,7 +9903,7 @@ select.people-filter-input {
 .people-filter-field small,
 .people-filters > .people-filter-field small {
   color: #98a2b3;
-  font-size: 11.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.4;
 }
 
@@ -9914,7 +9914,7 @@ select.people-filter-input {
 .people-filter-loading,
 .people-filter-help {
   margin: 8px 0;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   line-height: 1.5;
 }
 
@@ -9936,7 +9936,7 @@ select.people-filter-input {
   height: 34px;
   min-height: 34px;
   border-radius: 5px;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
   font-weight: 600;
   cursor: pointer;
 }
@@ -10216,7 +10216,7 @@ select.people-filter-input {
 
 .people-results-heading h2 {
   margin: 0;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
   color: #172033;
   letter-spacing: -0.3px;
@@ -10224,7 +10224,7 @@ select.people-filter-input {
 
 .people-results-heading p {
   margin: 3px 0 0;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.4;
   color: #8792a2;
 }
@@ -10243,14 +10243,14 @@ select.people-filter-input {
 }
 
 .people-total-number {
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
   color: #202c3d;
   line-height: 1.2;
 }
 
 .people-total-label {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: #8792a2;
 }
 
@@ -10258,7 +10258,7 @@ select.people-filter-input {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: 17px;
   color: #64748b;
   white-space: nowrap;
 }
@@ -10297,7 +10297,7 @@ select.people-filter-input {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 550;
   color: #475569;
 }
@@ -10338,7 +10338,7 @@ select.people-filter-input {
 }
 
 .people-selected-count {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: #8792a2;
 }
 
@@ -10356,7 +10356,7 @@ select.people-filter-input {
   justify-content: center;
   gap: 6px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -10496,7 +10496,7 @@ select.people-filter-input {
   justify-content: center;
   background: #f1f5f9;
   color: #475569;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
 }
 
@@ -10522,7 +10522,7 @@ select.people-filter-input {
 .people-result-name-row h3 {
   margin: 0;
   color: #1e293b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.45;
   font-weight: 650;
   letter-spacing: -0.15px;
@@ -10535,7 +10535,7 @@ select.people-filter-input {
 
 .people-result-title {
   margin: 4px 0 7px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.5;
   font-weight: 500;
   color: #475569;
@@ -10547,7 +10547,7 @@ select.people-filter-input {
   align-items: center;
   gap: 6px;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.45;
   color: #64748b;
   text-align: left;
@@ -10572,7 +10572,7 @@ select.people-filter-input {
   gap: 5px;
   margin-top: 7px;
   color: #8792a2;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.5;
   text-align: left;
 }
@@ -10618,7 +10618,7 @@ select.people-filter-input {
 .people-detail-content p {
   margin: 0;
   color: #475569;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 450;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -10641,7 +10641,7 @@ select.people-filter-input {
   display: block;
   margin-top: 3px;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -10667,14 +10667,14 @@ select.people-filter-input {
   border-radius: 5px;
   background: #f8fafc;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.3;
 }
 
 .people-extra-detail > strong {
   width: 100%;
   color: #475569;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
 }
 
@@ -10683,7 +10683,7 @@ select.people-filter-input {
   max-width: 650px;
   margin: 0;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 400;
   line-height: 1.7;
   text-align: left;
@@ -10705,7 +10705,7 @@ select.people-filter-input {
   border: 1px solid #e8edf3;
   background: #f8fafc;
   color: #526174;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.3;
 }
 
@@ -10723,7 +10723,7 @@ select.people-filter-input {
   border: none;
   background: transparent;
   color: #475569;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -10778,7 +10778,7 @@ select.people-filter-input {
 .people-contact-value p {
   margin: 0 0 4px;
   color: #475569;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -10789,7 +10789,7 @@ select.people-filter-input {
 
 .contact-available {
   color: #64748b;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .people-reveal-button {
@@ -10801,7 +10801,7 @@ select.people-filter-input {
   border: none;
   background: transparent;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -10818,7 +10818,7 @@ select.people-filter-input {
 
 .people-no-contact {
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -10836,7 +10836,7 @@ select.people-filter-input {
   background: #ffffff;
   border-top: 1px solid #e9edf2;
   color: #8792a2;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .people-pagination-buttons {
@@ -10870,7 +10870,7 @@ select.people-filter-input {
 .people-pagination-buttons > span {
   min-width: 25px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: #334155;
 }
@@ -10894,14 +10894,14 @@ select.people-filter-input {
 .people-results-state h3 {
   margin: 0;
   color: #334155;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
 }
 
 .people-results-state p {
   margin: 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 
@@ -11031,7 +11031,7 @@ select.people-filter-input {
 .people-results-heading h2 {
   margin: 0;
   color: #111827;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 750;
   line-height: 1.3;
 }
@@ -11040,7 +11040,7 @@ select.people-filter-input {
   margin: 3px 0 0;
   padding-left: 0;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -11061,14 +11061,14 @@ select.people-filter-input {
 
 .people-total-number {
   color: #111827;
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .people-total-label {
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 550;
 }
 
@@ -11081,7 +11081,7 @@ select.people-filter-input {
   border: 1px solid #e2e8f0;
   border-radius: 7px;
   color: #334155;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -11123,7 +11123,7 @@ select.people-filter-input {
   gap: 7px;
   cursor: pointer;
   color: #1f2937;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -11164,7 +11164,7 @@ select.people-filter-input {
 
 .people-selected-count {
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -11184,7 +11184,7 @@ select.people-filter-input {
   padding: 6px 11px;
   border-radius: 6px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   cursor: pointer;
   transition: 0.15s ease;
@@ -11355,7 +11355,7 @@ select.people-filter-input {
   border-radius: 8px;
   background: #f1f5f9;
   color: #334155;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 750;
 }
 
@@ -11383,7 +11383,7 @@ select.people-filter-input {
 .people-result-name-row h3 {
   margin: 0;
   color: #111827;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -11396,7 +11396,7 @@ select.people-filter-input {
 .people-result-title {
   margin: 3px 0;
   color: #1f2937;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: break-word;
@@ -11409,7 +11409,7 @@ select.people-filter-input {
   min-width: 0;
   margin-top: 3px;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -11433,7 +11433,7 @@ select.people-filter-input {
   min-width: 0;
   margin-top: 4px;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 550;
   line-height: 1.4;
 }
@@ -11484,7 +11484,7 @@ select.people-filter-input {
 .people-detail-content p {
   margin: 0;
   color: #1f2937;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
   white-space: normal;
@@ -11513,7 +11513,7 @@ select.people-filter-input {
   display: block;
   margin: 0;
   color: #64748b;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
   white-space: normal;
@@ -11541,7 +11541,7 @@ select.people-filter-input {
   border-radius: 5px;
   background: #f8fafc;
   color: #334155;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -11562,7 +11562,7 @@ select.people-filter-input {
   background: transparent;
   color: #1e293b;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 750;
   cursor: pointer;
   transition: color 0.15s ease;
@@ -11611,7 +11611,7 @@ select.people-filter-input {
 
 .people-expanded-section > strong {
   color: #111827;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.4;
 }
@@ -11622,7 +11622,7 @@ select.people-filter-input {
   max-width: 100%;
   margin: 0;
   color: #374151;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 450;
   line-height: 1.6;
   white-space: normal;
@@ -11656,7 +11656,7 @@ select.people-filter-input {
   border-radius: 5px;
   background: #f1f5f9;
   color: #273449;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -11708,7 +11708,7 @@ select.people-filter-input {
 .people-contact-value p {
   margin: 0 0 3px;
   color: #1f2937;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   white-space: normal;
@@ -11721,7 +11721,7 @@ select.people-filter-input {
 
 .contact-available {
   color: #334155;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 650;
 }
 
@@ -11734,7 +11734,7 @@ select.people-filter-input {
   background: transparent;
   color: #1e293b;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 750;
   cursor: pointer;
 }
@@ -11751,7 +11751,7 @@ select.people-filter-input {
 
 .people-no-contact {
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -11770,7 +11770,7 @@ select.people-filter-input {
   background: #ffffff;
   border-top: 1px solid #e5e7eb;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
 }
 
@@ -11836,14 +11836,14 @@ select.people-filter-input {
 .people-results-state h3 {
   margin: 0;
   color: #111827;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 750;
 }
 
 .people-results-state p {
   margin: 0;
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -11997,7 +11997,7 @@ select.people-filter-input {
 .people-results-heading h2 {
   margin: 0;
   color: #111827;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
   line-height: 1.3;
   letter-spacing: 0;
@@ -12006,7 +12006,7 @@ select.people-filter-input {
 .people-results-heading p {
   margin: 3px 0 0;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 400;
   line-height: 1.35;
   padding-left: 0;
@@ -12028,13 +12028,13 @@ select.people-filter-input {
 
 .people-total-number {
   color: #111827;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 700;
 }
 
 .people-total-label {
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 400;
 }
 
@@ -12047,7 +12047,7 @@ select.people-filter-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -12086,7 +12086,7 @@ select.people-filter-input {
   align-items: center;
   gap: 8px;
   color: #1f2937;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -12123,7 +12123,7 @@ select.people-filter-input {
 
 .people-selected-count {
   color: #475569;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -12140,7 +12140,7 @@ select.people-filter-input {
   gap: 6px;
   padding: 8px 12px;
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -12271,7 +12271,7 @@ select.people-filter-input {
   border-radius: 10px;
   background: #f1f5f9;
   color: #1e293b;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 750;
 }
 
@@ -12298,7 +12298,7 @@ select.people-filter-input {
 .people-result-name-row h3 {
   margin: 0;
   color: #111827;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.4;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -12311,7 +12311,7 @@ select.people-filter-input {
 .people-result-title {
   margin: 3px 0;
   color: #1f2937;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.4;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -12323,7 +12323,7 @@ select.people-filter-input {
   gap: 5px;
   margin-top: 4px;
   color: #334155;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -12342,7 +12342,7 @@ select.people-filter-input {
   gap: 4px;
   margin-top: 5px;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.4;
   font-weight: 550;
 }
@@ -12395,7 +12395,7 @@ select.people-filter-input {
 .people-detail-content p {
   margin: 0;
   color: #1f2937;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -12422,7 +12422,7 @@ select.people-filter-input {
   display: block;
   margin-top: 2px;
   color: #64748b;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
   font-weight: 500;
   white-space: normal;
@@ -12432,7 +12432,7 @@ select.people-filter-input {
 .people-experience-item .people-experience-summary {
   margin-top: 5px;
   color: #475569;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.6;
 }
 
@@ -12462,7 +12462,7 @@ select.people-filter-input {
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 5px;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -12482,7 +12482,7 @@ select.people-filter-input {
   color: #1e293b;
   background: transparent;
   border: none;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 750;
   cursor: pointer;
 }
@@ -12538,7 +12538,7 @@ select.people-filter-input {
   width: 100%;
   margin: 0;
   color: #111827;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 800;
   text-align: left;
 }
@@ -12550,7 +12550,7 @@ select.people-filter-input {
   margin: 0;
   padding: 0;
   color: #374151;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.65;
   text-align: left;
@@ -12602,7 +12602,7 @@ select.people-filter-input {
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -12621,7 +12621,7 @@ select.people-filter-input {
   border: 1px solid #e2e8f0;
   border-radius: 9px;
   color: #475569;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -12680,13 +12680,13 @@ select.people-filter-input {
 .people-results-state h3 {
   margin: 0;
   color: #111827;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 750;
 }
 
 .people-results-state p {
   margin: 0;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 
@@ -12753,11 +12753,11 @@ select.people-filter-input {
 
 @media (max-width: 480px) {
   .people-results-heading p {
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
   .people-total-number {
-    font-size: 18.5px;
+    font-size: 21.5px;
   }
 
   .people-result-main {
@@ -12840,7 +12840,7 @@ select.people-filter-input {
 }
 
 .brand-name {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -12848,7 +12848,7 @@ select.people-filter-input {
 }
 
 .brand-emoji {
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1;
 }
 
@@ -12865,7 +12865,7 @@ select.people-filter-input {
   background: #eff6ff;
   color: #174ea6;
 
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -12890,7 +12890,7 @@ select.people-filter-input {
   padding-left: 10px;
   margin-bottom: 3px;
   color: #8995a7;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 1px;
   white-space: nowrap;
@@ -12926,7 +12926,7 @@ select.people-filter-input {
   cursor: pointer;
 
   font-family: inherit;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
 
   text-align: left;
@@ -13035,7 +13035,7 @@ select.people-filter-input {
 /* LogoutButton compatibility */
 
 .sidebar-bottom button {
-  font-size: 15px;
+  font-size: 18px;
 }
 
 /* =========================================
@@ -13177,7 +13177,7 @@ select.people-filter-input {
   border: none;
   background: transparent;
   color: #7048e8;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -13227,7 +13227,7 @@ select.people-filter-input {
   white-space: nowrap;
   margin-left: 0;
   color: #2563eb;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 450;
   line-height: 1.25;
 }
@@ -13326,7 +13326,7 @@ select.people-filter-input {
 
 .company-results-heading h2 {
   color: #111827;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
   line-height: 1.3;
   letter-spacing: 0;
@@ -13335,7 +13335,7 @@ select.people-filter-input {
 .company-results-heading p {
   margin: 3px 0 0;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 400;
   line-height: 1.35;
 }
@@ -13351,13 +13351,13 @@ select.people-filter-input {
 
 .company-total-number {
   color: #111827;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 700;
 }
 
 .company-total-label {
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 400;
 }
 
@@ -13368,7 +13368,7 @@ select.people-filter-input {
   border-radius: 8px;
   background: #f8fafc;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -13378,7 +13378,7 @@ select.people-filter-input {
 
 .company-loading {
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 .company-selection-toolbar {
@@ -13407,7 +13407,7 @@ select.people-filter-input {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -13500,7 +13500,7 @@ select.people-filter-input {
   border-radius: 9px;
   background: #f8fafc;
   color: #334155;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -13521,7 +13521,7 @@ select.people-filter-input {
   min-width: 0;
   overflow: hidden;
   color: #1e293b;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.45;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -13545,7 +13545,7 @@ select.people-filter-input {
   gap: 5px;
   margin-top: 4px;
   color: #64748b;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -13565,7 +13565,7 @@ select.people-filter-input {
   display: block;
   margin: 0;
   color: #475569;
-  font-size: 12.5px;
+  font-size: 15.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -13576,7 +13576,7 @@ select.people-filter-input {
   gap: 4px;
   margin-top: 3px;
   color: #2563eb;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 450;
   line-height: 1.25;
   white-space: nowrap;
@@ -13610,7 +13610,7 @@ select.people-filter-input {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -13631,7 +13631,7 @@ select.people-filter-input {
   background: #f1f5f9;
   border-color: #e2e8f0;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .company-card-technologies .company-more-technologies {
@@ -13770,7 +13770,7 @@ select.people-filter-input {
   border: 1px solid #dbe2ea;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -13837,13 +13837,13 @@ select.people-filter-input {
   background-color: #fff7f7 !important;
   border: 1px solid #efc9cc !important;
   border-radius: 6px !important;
-  font-size: 12.5px !important;
+  font-size: 15.5px !important;
 }
 
 .exclude-filter-control .people-filter-input::placeholder,
 .company-filters .exclude-filter-control .people-filter-input::placeholder {
   color: #bf5b63 !important;
-  font-size: 12px !important;
+  font-size: 15px !important;
   opacity: 1;
 }
 
@@ -13864,7 +13864,7 @@ select.people-filter-input {
   color: #a3444d !important;
   background-color: #fff7f7 !important;
   border-color: #efc9cc !important;
-  font-size: 12px !important;
+  font-size: 15px !important;
 }
 
 .company-filters .exclude-filter-control .company-multi-select-trigger svg {
@@ -13888,7 +13888,7 @@ select.people-filter-input {
   border-radius: 4px;
   background: transparent;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   cursor: pointer;
 }
 
@@ -13948,7 +13948,7 @@ select.people-filter-input {
   display: block;
   margin: 0;
   color: #b42332 !important;
-  font-size: 11.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.35;
 }
 
@@ -13991,7 +13991,7 @@ select.people-filter-input {
 .company-filter-category-header .company-filter-category-title {
   min-width: 0;
   color: #172b4d;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -13999,7 +13999,7 @@ select.people-filter-input {
 .company-filter-category-header .company-filter-category-description {
   min-width: 0;
   color: #8992a2;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.35;
 }
 
@@ -14023,7 +14023,7 @@ select.people-filter-input {
   border-radius: 5px;
   color: #64748b;
   background: #f1f5f9;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1;
 }
@@ -14106,7 +14106,7 @@ select.people-filter-input {
   border-radius: 6px;
   background: #eff6ff;
   color: #174ea6;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -14167,8 +14167,8 @@ select.people-filter-input {
 }
 
 .saved-list-modal-heading { flex: 1; min-width: 0; }
-.saved-list-modal-heading h2 { margin: 0; color: #24242b; font-size: 18.5px; font-weight: 650; }
-.saved-list-modal-heading p { margin: 5px 0 0; color: #777780; font-size: 14px; }
+.saved-list-modal-heading h2 { margin: 0; color: #24242b; font-size: 21.5px; font-weight: 650; }
+.saved-list-modal-heading p { margin: 5px 0 0; color: #777780; font-size: 17px; }
 
 .saved-list-modal-close {
   display: grid;
@@ -14197,7 +14197,7 @@ select.people-filter-input {
   border-radius: 6px;
   color: #777780;
   background: transparent;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 .saved-list-modal-tabs button.active {
@@ -14208,7 +14208,7 @@ select.people-filter-input {
 
 .saved-list-modal-content { padding: 20px 24px 22px; }
 .saved-list-modal-label,
-.saved-list-contact-options legend { display: block; margin-bottom: 8px; color: #35353d; font-size: 14px; font-weight: 600; }
+.saved-list-contact-options legend { display: block; margin-bottom: 8px; color: #35353d; font-size: 17px; font-weight: 600; }
 .saved-list-modal-field {
   width: 100%;
   min-height: 40px;
@@ -14218,14 +14218,14 @@ select.people-filter-input {
   outline: none;
   color: #292933;
   background: #fff;
-  font-size: 14px;
+  font-size: 17px;
 }
 .saved-list-modal-field:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-.saved-list-modal-hint { margin: 8px 0 0; color: #777780; font-size: 12.5px; line-height: 1.5; }
+.saved-list-modal-hint { margin: 8px 0 0; color: #777780; font-size: 15.5px; line-height: 1.5; }
 
 .saved-list-contact-options { min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
 .saved-list-contact-options legend { width: 100%; margin-bottom: 0; }
-.saved-list-contact-options legend span { margin-left: 6px; color: #2563eb; font-size: 11.5px; font-weight: 500; }
+.saved-list-contact-options legend span { margin-left: 6px; color: #2563eb; font-size: 14.5px; font-weight: 500; }
 .saved-list-contact-option-list { display: grid; gap: 8px; margin-top: 12px; }
 .saved-list-contact-option {
   display: flex;
@@ -14244,13 +14244,13 @@ select.people-filter-input {
 .saved-list-contact-option input:focus-visible + .saved-list-contact-option-icon { outline: 2px solid #2563eb; outline-offset: 2px; }
 .saved-list-contact-option-icon { width: 32px; height: 32px; border-radius: 7px; }
 .saved-list-contact-option-copy { display: grid; flex: 1; gap: 3px; }
-.saved-list-contact-option-copy strong { color: #35353d; font-size: 14px; font-weight: 600; }
-.saved-list-contact-option-copy small { color: #85858b; font-size: 11.5px; }
-.saved-list-credit-error { color: #c2413a !important; font-size: 11px !important; }
+.saved-list-contact-option-copy strong { color: #35353d; font-size: 17px; font-weight: 600; }
+.saved-list-contact-option-copy small { color: #85858b; font-size: 14.5px; }
+.saved-list-credit-error { color: #c2413a !important; font-size: 14px !important; }
 .saved-list-contact-radio { width: 16px; height: 16px; border: 1px solid #c8c8d0; border-radius: 50%; }
 .saved-list-contact-option.selected .saved-list-contact-radio { border: 5px solid #2563eb; }
 
-.saved-list-modal-error { margin: 0 24px; color: #c2413a; font-size: 12.5px; }
+.saved-list-modal-error { margin: 0 24px; color: #c2413a; font-size: 15.5px; }
 .saved-list-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -14267,7 +14267,7 @@ select.people-filter-input {
   min-height: 38px;
   padding: 0 14px;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 .saved-list-modal-cancel { border: 1px solid #d3d3dc; color: #4a4a53; background: #fff; }
@@ -14299,7 +14299,7 @@ select.people-filter-input {
 }
 
 .csv-page-header h1 {
-  font-size: 30px;
+  font-size: 33px;
   font-weight: 700;
   margin: 0 0 8px;
 }
@@ -14308,7 +14308,7 @@ select.people-filter-input {
 .csv-column-card p,
 .csv-preview-header p {
   color: #64748b;
-  font-size: 16px;
+  font-size: 19px;
   margin: 0;
 }
 
@@ -14343,13 +14343,13 @@ select.people-filter-input {
 }
 
 .csv-upload-dropzone h2 {
-  font-size: 22px;
+  font-size: 25px;
   margin: 0 0 8px;
 }
 
 .csv-upload-dropzone p {
   color: #64748b;
-  font-size: 16px;
+  font-size: 19px;
   margin-bottom: 22px;
 }
 
@@ -14362,7 +14362,7 @@ select.people-filter-input {
   gap: 9px;
   border-radius: 8px;
   padding: 11px 17px;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -14391,7 +14391,7 @@ select.people-filter-input {
 .csv-upload-hint {
   margin-top: 16px;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .csv-error-message {
@@ -14400,7 +14400,7 @@ select.people-filter-input {
   align-items: center;
   color: #dc2626;
   margin-top: 18px;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-file-card,
@@ -14436,12 +14436,12 @@ select.people-filter-input {
 
 .csv-file-info strong {
   color: #172033;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .csv-file-info span {
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .csv-remove-button {
@@ -14459,7 +14459,7 @@ select.people-filter-input {
 
 .csv-column-card h3,
 .csv-preview-header h3 {
-  font-size: 17px;
+  font-size: 20px;
   margin: 0 0 6px;
 }
 
@@ -14491,11 +14491,11 @@ select.people-filter-input {
 
 .csv-stat-card > span {
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-stat-card strong {
-  font-size: 30px;
+  font-size: 33px;
 }
 
 .csv-stat-card > svg {
@@ -14526,7 +14526,7 @@ select.people-filter-input {
   background: #f0fdf4;
   border-radius: 20px;
   padding: 6px 10px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -14584,7 +14584,7 @@ select.people-filter-input {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-preview-table th,
@@ -14620,7 +14620,7 @@ select.people-filter-input {
 .csv-invalid-details {
   margin-top: 18px;
   color: #b45309;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-invalid-details summary {
@@ -14679,13 +14679,13 @@ select.people-filter-input {
 .csv-enrichment-loading strong {
   display: block;
   color: #1e293b;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .csv-enrichment-loading p {
   margin: 5px 0 0;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 
@@ -14696,7 +14696,7 @@ select.people-filter-input {
   background: #f8fafc;
   border-radius: 8px;
   color: #475569;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-result-values {
@@ -14710,13 +14710,13 @@ select.people-filter-input {
   align-items: center;
   gap: 7px;
   color: #15803d;
-  font-size: 15px;
+  font-size: 18px;
   overflow-wrap: anywhere;
 }
 
 .csv-result-muted {
   color: #94a3b8;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .csv-result-column-heading {
@@ -14735,7 +14735,7 @@ select.people-filter-input {
 }
 
 .csv-selected-actions > span {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   color: #555;
 }
@@ -14771,14 +14771,14 @@ select.people-filter-input {
   border-radius: 8px;
   background: #f0fdf4;
   color: #166534;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .saved-success-message button {
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 23px;
+  font-size: 26px;
   cursor: pointer;
 }
 
@@ -14802,7 +14802,7 @@ html,
 body {
   font-family: var(--bab-font-family);
   color: var(--bab-text);
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.45;
 }
 
@@ -14817,7 +14817,7 @@ h3 {
 
 :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   font-family: inherit;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.4;
   border-radius: var(--bab-radius-control);
 }
@@ -14835,7 +14835,7 @@ h3 {
 .sidebar-item {
   height: 42px;
   min-height: 42px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -14850,13 +14850,13 @@ h3 {
 }
 
 .sidebar-section-label {
-  font-size: 12.5px;
+  font-size: 15.5px;
   letter-spacing: 0.08em;
 }
 
 .filter-field > label:first-child,
 .checkbox-label {
-  font-size: 16px !important;
+  font-size: 19px !important;
   line-height: 1.4;
 }
 
@@ -14865,7 +14865,7 @@ h3 {
 .select-wrapper select,
 .range-inputs select {
   height: var(--bab-control-height);
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .csv-upload-page {
@@ -14887,12 +14887,12 @@ h3 {
 .csv-upload-dropzone p,
 .csv-file-info span,
 .csv-stat-card > span {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.5;
 }
 
 .csv-preview-table {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.45;
 }
 
@@ -14902,12 +14902,12 @@ h3 {
   min-height: 40px;
   padding: 0 16px;
   border-radius: var(--bab-radius-control);
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .auth-card h1,
 .bab-lv-page .bab-lv-heading h1 {
-  font-size: 30px;
+  font-size: 33px;
 }
 
 .auth-card label,
@@ -14915,30 +14915,30 @@ h3 {
 .auth-footer,
 .auth-label-row a,
 .auth-card button {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.45;
 }
 
 .auth-card input {
   min-height: 42px;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .people-results-heading h2,
 .company-results-heading h2 {
-  font-size: 19.5px;
+  font-size: 22.5px;
 }
 
 .people-results-heading p,
 .company-results-heading p {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.45;
 }
 
 .company-total-label,
 .company-selected-indicator,
 .company-loading {
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-results-count,
@@ -14946,11 +14946,11 @@ h3 {
 .people-results-actions button,
 .company-select-all,
 .results-save-button {
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .bab-lv-page :is(p, td, th, label, select, button, small) {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.45;
 }
 
@@ -15087,7 +15087,7 @@ body {
   min-height: 44px;
   border-radius: 9px;
   background: #315fc4;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 650;
   box-shadow: 0 1px 2px rgb(22 52 112 / 15%);
 }
@@ -15110,7 +15110,7 @@ body {
 .people-results-heading h2,
 .company-results-heading h2 {
   color: var(--ui-ink);
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.25px;
 }
@@ -15118,7 +15118,7 @@ body {
 .people-results-heading p,
 .company-results-heading p {
   color: var(--ui-muted);
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-results-toolbar,
@@ -15442,7 +15442,7 @@ body {
   border-radius: 9px;
   background: transparent;
   color: #536176;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 500;
   text-align: left;
   transition: background-color 160ms ease, color 160ms ease;
@@ -15566,7 +15566,7 @@ body {
   background: transparent;
   color: #222;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   padding: 5px 2px;
 }
 
@@ -15581,7 +15581,7 @@ body {
   max-width: 100%;
   padding: 5px 8px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -15757,13 +15757,13 @@ body {
 }
 
 .people-filters .company-filter-category-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .people-filters .company-filter-category-count {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -15779,7 +15779,7 @@ body {
 
 .people-filters .people-filter-label {
   color: #344256;
-  font-size: 14px !important;
+  font-size: 17px !important;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -15797,7 +15797,7 @@ body {
   min-height: 38px !important;
   padding: 8px 10px !important;
   border-radius: 7px !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
 }
 
 .people-filters .tag-input-control {
@@ -15814,7 +15814,7 @@ body {
   min-height: 36px;
   padding: 7px 0;
   color: #263449;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-filters .tag-input-tags {
@@ -15825,7 +15825,7 @@ body {
 .people-filters .filter-tag {
   gap: 6px;
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.35;
 }
 
@@ -15883,13 +15883,13 @@ body {
 
 .people-filters .tag-dropdown-option {
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
 .people-filters .tag-dropdown-empty {
   padding: 12px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .people-filters .people-filter-value-chip {
@@ -15971,7 +15971,7 @@ body {
   background: transparent;
   color: #303833;
   text-align: left;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -15983,7 +15983,7 @@ body {
 .tag-dropdown-empty {
   padding: 12px;
   color: #929a94;
-  font-size: 12px;
+  font-size: 15px;
   text-align: center;
 }
 
@@ -16026,7 +16026,7 @@ body {
   gap: 6px;
   padding: 5px 9px;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .filter-tag.green {
@@ -16128,7 +16128,7 @@ body {
   background: #fff !important;
   border: 1px solid #d9dedb !important;
   border-radius: 7px !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
   font-weight: 400 !important;
   line-height: 20px !important;
   box-shadow: none !important;
@@ -16283,7 +16283,7 @@ body {
   background: #fff;
   color: #64748b;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -16337,7 +16337,7 @@ body {
   min-height: 38px !important;
   max-height: 38px !important;
   padding: 8px 10px !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
   line-height: 20px !important;
 }
 
@@ -16389,7 +16389,7 @@ body {
 .people-results .people-results-heading h2,
 .company-results .company-results-heading h2 {
   color: #f8fafc;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.15px;
@@ -16399,7 +16399,7 @@ body {
 .company-results .company-results-heading p {
   margin-top: 2px;
   color: #aab9cc;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.35;
 }
 
@@ -16416,7 +16416,7 @@ body {
 .people-results .people-total-number,
 .company-results .company-total-number {
   color: #82e5d3;
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -16424,7 +16424,7 @@ body {
 .people-results .people-total-label,
 .company-results .company-total-label {
   color: #aab9cc;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
@@ -16435,7 +16435,7 @@ body {
   background: rgb(255 255 255 / 7%);
   border: 1px solid rgb(203 218 235 / 18%);
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 550;
 }
 
@@ -16447,7 +16447,7 @@ body {
 
 .company-results .company-loading {
   color: #c2d0e0;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 @media (max-width: 640px) {
@@ -16536,7 +16536,7 @@ body {
   align-items: center;
   gap: 8px;
   color: #eef5ff;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 750;
   letter-spacing: 0.015em;
   line-height: 1;
@@ -16557,7 +16557,7 @@ body {
   background: rgb(92 146 218 / 10%);
   border: 1px solid rgb(122 166 224 / 22%);
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.105em;
   line-height: 1;
@@ -16594,7 +16594,7 @@ body {
 .results-hero-copy h2 {
   margin: 0;
   color: #f8fbff;
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -16603,7 +16603,7 @@ body {
 .results-hero-copy p {
   margin: 3px 0 0;
   color: #a7b8ce;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 450;
   line-height: 1.35;
 }
@@ -16628,7 +16628,7 @@ body {
 
 .results-hero-count strong {
   color: #79e6dd;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -16636,7 +16636,7 @@ body {
 
 .results-hero-count span {
   color: #aabbd0;
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -16656,7 +16656,7 @@ body {
   background: rgb(5 14 27 / 30%);
   border: 1px solid rgb(195 215 241 / 13%);
   border-radius: 7px;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -16675,7 +16675,7 @@ body {
   align-items: center;
   gap: 5px;
   color: #bfd3ed;
-  font-size: 10px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -16725,7 +16725,7 @@ body {
   }
 
   .results-hero-copy h2 {
-    font-size: 19px;
+    font-size: 22px;
   }
 
   .results-hero-metrics {
@@ -16766,13 +16766,13 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .people-result-name-row h3,
 .company-card-heading h3 {
   color: #172536;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -16781,7 +16781,7 @@ body {
 .people-result-title {
   margin: 2px 0;
   color: #344256;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.45;
   font-weight: 550;
 }
@@ -16792,7 +16792,7 @@ body {
 .company-card-location,
 .company-card-description p {
   color: #68778a;
-  font-size: 11.5px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 
@@ -16810,8 +16810,22 @@ body {
   min-height: 31px;
   padding: 5px 8px;
   border-radius: 7px;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 550;
+}
+
+.results-section .people-result-card .people-email-reveal-button,
+.results-section .people-result-card .people-email-reveal-button:hover,
+.results-section .people-result-card .people-email-reveal-button:disabled {
+  color: rgb(67, 56, 202) !important;
+  border-color: rgb(67, 56, 202) !important;
+}
+
+.results-section .people-result-card .people-phone-reveal-button,
+.results-section .people-result-card .people-phone-reveal-button:hover,
+.results-section .people-result-card .people-phone-reveal-button:disabled {
+  color: #000 !important;
+  border-color: #000 !important;
 }
 
 .people-result-card > .people-expanded-content {
@@ -16933,7 +16947,7 @@ body {
 
 .results-section > .credits-header .credits-header-title {
   color: #0f172a;
-  font-size: 18px;
+  font-size: 21px;
   line-height: 24px;
   font-weight: 600;
 }
@@ -16945,8 +16959,8 @@ body {
   border: 1px solid #e6e8ec;
   border-radius: 10px;
 }
-.results-section > .credits-header .credits-header-label { color: #5b6577; font-size: 13px; }
-.results-section > .credits-header .credits-header-value { color: #0f172a; font-size: 14px; font-weight: 700; }
+.results-section > .credits-header .credits-header-label { color: #5b6577; font-size: 16px; }
+.results-section > .credits-header .credits-header-value { color: #0f172a; font-size: 17px; font-weight: 700; }
 .results-section > .credits-header .credits-header-divider { display: none; }
 
 .results-section .people-results {
@@ -16989,7 +17003,7 @@ body {
   border-radius: 10px;
   background: #0f172a;
   color: #fff;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 600;
 }
@@ -17009,7 +17023,7 @@ body {
   border-radius: 6px;
   background: transparent;
   color: #0a66c2;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 16px;
 }
 
@@ -17017,7 +17031,7 @@ body {
   .results-section > .credits-header { align-items: center; flex-direction: row; padding: 0 16px; }
   .results-section > .credits-header .credits-header-items { width: auto; gap: 6px; }
   .results-section > .credits-header .credits-header-item { gap: 5px; padding: 5px 7px; }
-  .results-section > .credits-header .credits-header-label { font-size: 11px; }
+  .results-section > .credits-header .credits-header-label { font-size: 14px; }
   .results-section .people-results { padding: 0 16px 20px; }
 }
 
@@ -17066,7 +17080,7 @@ body {
 
 .results-hero-copy h2 {
   color: #172b4d;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
@@ -17074,7 +17088,7 @@ body {
 .results-hero-copy p {
   margin-top: 2px;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 400;
 }
 
@@ -17094,13 +17108,13 @@ body {
 
 .results-hero-count strong {
   color: #315fc4;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .results-hero-count span {
   color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .results-hero-divider {
@@ -17115,7 +17129,7 @@ body {
   background: #ffffff;
   border-color: #e2e8f0;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .results-hero-status-dot {
@@ -17125,7 +17139,7 @@ body {
 
 .results-hero-loading {
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 
@@ -17170,7 +17184,7 @@ body {
 
 .job-type-validation-error {
   color: #dc2626;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 400;
   margin: 4px 0 10px;
   white-space: nowrap;
@@ -17223,27 +17237,27 @@ body {
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 26px;
+  font-size: 29px;
   cursor: pointer;
 }
 
 .bulk-select-modal h3 {
   margin: 0 0 8px;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 700;
   color: #172033;
 }
 
 .bulk-select-description {
   margin: 0 0 22px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
   color: #64748b;
 }
 
 .bulk-select-label {
   display: block;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   color: #334155;
   margin-bottom: 8px;
@@ -17256,7 +17270,7 @@ body {
   border: 1px solid #dbe2ea;
   border-radius: 8px;
   outline: none;
-  font-size: 15px;
+  font-size: 18px;
   color: #172033;
   background: #fff;
   box-sizing: border-box;
@@ -17270,14 +17284,14 @@ body {
 .bulk-select-hint {
   display: block;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 14px;
   color: #94a3b8;
   line-height: 1.5;
 }
 
 .bulk-select-error {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: 15px;
   color: #dc2626;
 }
 
@@ -17292,7 +17306,7 @@ body {
   min-height: 39px;
   padding: 0 16px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -17431,7 +17445,7 @@ body {
 .filter-sidebar-wrapper .filter-tab {
   color: #5b6577;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .filter-sidebar-wrapper .filter-tab.active {
@@ -17442,12 +17456,12 @@ body {
 .filter-sidebar-wrapper .company-filter-category-title {
   color: #5b6577 !important;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 12px !important;
+  font-size: 15px !important;
   font-weight: 500 !important;
 }
 .filter-sidebar-wrapper .company-filter-category-title {
   color: #0f172a !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
   font-weight: 600 !important;
 }
 .filter-sidebar-wrapper .company-filter-category-description,
@@ -17461,7 +17475,7 @@ body {
 .filter-sidebar-wrapper .company-multi-select-trigger {
   color: #0f172a !important;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 14px !important;
+  font-size: 17px !important;
   border-color: #d9dce2 !important;
 }
 .filter-sidebar-wrapper .people-filter-input::placeholder {
@@ -17475,7 +17489,7 @@ body {
 .filter-sidebar-wrapper .filter-clear-all {
   color: #4338ca;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .filter-sidebar-wrapper .company-filter-category-header {
@@ -17528,4 +17542,290 @@ body {
 }
 .dashboard-main > .filter-wrapper:not(.filters-collapsed) {
   overflow: hidden !important;
+}
+
+/* Unified filter panel and final sidebar width. */
+.dashboard-main > .filter-wrapper:not(.filters-collapsed) {
+  flex: 0 0 316px !important;
+  width: 316px !important;
+  min-width: 316px !important;
+  max-width: 316px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+
+.dashboard-main > .filter-wrapper:not(.filters-collapsed) .filter-sidebar-wrapper {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+}
+
+.dashboard-main > .filter-wrapper:not(.filters-collapsed) .filter-scroll {
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.filter-sidebar-wrapper .people-filters,
+.filter-sidebar-wrapper .company-filters {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.filter-sidebar-wrapper .people-filters .company-filter-categories,
+.filter-sidebar-wrapper .company-filters .company-filter-categories {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.filter-sidebar-wrapper .people-filters .company-filter-category,
+.filter-sidebar-wrapper .company-filters .company-filter-category,
+.filter-sidebar-wrapper .company-filters .company-filter-category.expanded {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.filter-sidebar-wrapper .people-filters .company-filter-category-header,
+.filter-sidebar-wrapper .company-filters .company-filter-category-header {
+  padding-top: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.filter-sidebar-wrapper .people-filters .company-filter-category-content,
+.filter-sidebar-wrapper .company-filters .company-filter-category-content {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-top: 0 !important;
+  background: transparent !important;
+}
+
+.filter-sidebar-wrapper .filter-tab.active,
+.filter-sidebar-wrapper .filter-tab.active:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease;
+}
+
+.filter-sidebar-wrapper .filter-tab:not(.active) {
+  color: #5b6577 !important;
+  background: transparent;
+  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease;
+}
+
+.filter-sidebar-wrapper .filter-tab:not(.active):hover {
+  color: #334155 !important;
+  background: #f8fafc !important;
+}
+
+.filter-sidebar-wrapper .filter-header,
+.filter-sidebar-wrapper .filter-tabs,
+.filter-sidebar-wrapper .filter-tab {
+  background-color: #ffffff !important;
+}
+
+.filter-sidebar-wrapper .people-filter-actions {
+  justify-content: center !important;
+}
+
+.filter-sidebar-wrapper .people-filter-actions .search-button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 140px;
+}
+
+/* Explicit final overrides for the live sidebar controls. */
+.dashboard-main .filter-wrapper:not(.filters-collapsed) .filter-sidebar-wrapper .filter-options-scroll {
+  padding: 0 8px !important;
+  padding-inline: 8px !important;
+  border: 0 !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-header,
+.dashboard-main .filter-sidebar-wrapper .filter-tabs-track,
+.dashboard-main .filter-sidebar-wrapper .filter-tab {
+  background: #ffffff !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-tab.filter-tab-selected,
+.dashboard-main .filter-sidebar-wrapper .filter-tab.filter-tab-selected:hover {
+  color: #000000 !important;
+  background: #ffffff !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-tab:not(.filter-tab-selected) {
+  color: #64748b !important;
+  background: #ffffff !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-search-actions {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-search-actions .search-button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 140px !important;
+  margin-inline: auto !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .company-filter-category-count {
+  color: #64748b !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .people-filters .company-filter-category-title,
+.dashboard-main .filter-sidebar-wrapper .company-filters .company-filter-category-title {
+  font-size: 16px !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filter-tab {
+  font-size: 18px !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .filters-toolbar h2 {
+  font-size: 19px !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .people-filter-label,
+.dashboard-main .filter-sidebar-wrapper .company-filter-category-description {
+  font-size: 15px !important;
+}
+
+.dashboard-main .filter-sidebar-wrapper .people-filter-input,
+.dashboard-main .filter-sidebar-wrapper .people-filter-select,
+.dashboard-main .filter-sidebar-wrapper .people-filter-options-trigger,
+.dashboard-main .filter-sidebar-wrapper .company-multi-select-trigger,
+.dashboard-main .filter-sidebar-wrapper .tag-input-control {
+  font-size: 17px !important;
+}
+
+.filter-sidebar-wrapper .filters-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filter-sidebar-wrapper .filters-toolbar h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.filter-sidebar-wrapper .filters-toolbar button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: rgb(67, 56, 202);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-sidebar-wrapper .people-filters .filter-tag.green,
+.filter-sidebar-wrapper .company-filters .include-filter-control .people-filter-value-chip,
+.filter-sidebar-wrapper .company-filters .people-filter-value-chip.company-filter-value-chip-include {
+  background: rgb(55, 48, 163) !important;
+  color: rgb(55, 48, 163) !important;
+}
+
+/* Keep the collapse handle aligned with the final sidebar width. */
+.dashboard-main {
+  --people-filter-width: 316px !important;
+}
+
+.dashboard-main > .filter-collapse-toggle {
+  left: var(--people-filter-width) !important;
+  transition: left 0.25s ease, transform 0.25s ease, color 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-main.filters-is-collapsed > .filter-collapse-toggle {
+  left: 0 !important;
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    --people-filter-width: min(316px, 42vw) !important;
+  }
+
+  .dashboard-main > .filter-wrapper:not(.filters-collapsed) {
+    flex-basis: min(316px, 42vw) !important;
+    width: min(316px, 42vw) !important;
+    min-width: min(316px, 42vw) !important;
+    max-width: min(316px, 42vw) !important;
+  }
+}
+
+/* Keep exclusion dropdown menus visible outside the animated reveal wrapper. */
+.filter-sidebar-wrapper .exclude-field-reveal.is-expanded {
+  position: relative !important;
+  z-index: 20 !important;
+  overflow: visible !important;
+}
+
+.filter-sidebar-wrapper .exclude-field-reveal.is-expanded .exclude-field-reveal-inner {
+  overflow: visible !important;
+}
+
+.filter-sidebar-wrapper .exclude-field-reveal.is-expanded .tag-dropdown-options,
+.filter-sidebar-wrapper .exclude-field-reveal.is-expanded .company-multi-select-menu {
+  z-index: 1000 !important;
+}
+
+.filter-sidebar-wrapper .exclude-field-reveal.is-expanded .tag-dropdown-options {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  width: 100% !important;
+}
+
+.filter-sidebar-wrapper .people-filters .filter-tag.green,
+.filter-sidebar-wrapper .company-filters .people-filter-value-chip.company-filter-value-chip-include,
+.filter-sidebar-wrapper .company-filters .include-filter-control .people-filter-value-chip {
+  background: rgb(238, 240, 255) !important;
+}
+
+.filter-sidebar-wrapper .company-filters .people-filter-value-chip.company-filter-value-chip-include,
+.filter-sidebar-wrapper .company-filters .people-filter-value-chip.company-filter-value-chip-exclude {
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-self: flex-start !important;
+  width: max-content !important;
+  max-width: min(220px, 100%) !important;
+}
+
+.filter-sidebar-wrapper .people-filters .filter-tag.green,
+.filter-sidebar-wrapper .people-filters .filter-tag.red {
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-self: flex-start !important;
+  width: max-content !important;
+  max-width: min(220px, 100%) !important;
 }

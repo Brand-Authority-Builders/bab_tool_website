@@ -2606,7 +2606,7 @@ const styles = `
 
   .bab-lv-heading h1 {
     margin: 0;
-    font-size: 23px;
+    font-size: 26px;
     font-weight: 600;
     line-height: 1.4;
     color: #222222;
@@ -2614,7 +2614,7 @@ const styles = `
 
   .bab-lv-heading p {
     margin: 5px 0 0;
-    font-size: 13px;
+    font-size: 16px;
     color: #777783;
   }
 
@@ -2634,7 +2634,7 @@ const styles = `
     border: 1px solid #e3e3e8;
     border-radius: 6px;
     color: #555563;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease;
@@ -2683,7 +2683,7 @@ const styles = `
     text-align: left;
     white-space: nowrap;
     color: #696977;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     border-bottom: 1px solid #e2e2e7;
   }
@@ -2752,7 +2752,7 @@ const styles = `
     padding: 10px 17px;
     border-bottom: 1px solid #eeeeF1;
     vertical-align: middle;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .bab-lv-table tbody tr:last-child td {
@@ -2791,7 +2791,7 @@ const styles = `
 
   .bab-lv-list-selection-count {
     color: #777783;
-    font-size: 12px;
+    font-size: 15px;
     white-space: nowrap;
   }
 
@@ -2843,7 +2843,7 @@ const styles = `
     border: none;
     background: transparent;
     color: #242424;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -2870,7 +2870,7 @@ const styles = `
 
   .bab-lv-profile-count {
     color: #646473;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
@@ -2881,7 +2881,7 @@ const styles = `
 
   .bab-lv-date {
     color: #777783;
-    font-size: 13px;
+    font-size: 16px;
     white-space: nowrap;
   }
 
@@ -2904,7 +2904,7 @@ const styles = `
     border-radius: 50%;
     background: #f5f5f7;
     color: #555563;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
   }
 
@@ -2922,7 +2922,7 @@ const styles = `
     border-radius: 50%;
     background: #f4f4f6;
     color: #646473;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 500;
   }
 
@@ -2982,7 +2982,7 @@ const styles = `
     border: none;
     background: transparent;
     color: #626272;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     cursor: pointer;
   }
@@ -2999,7 +2999,7 @@ const styles = `
   }
 
   .bab-lv-detail-heading h1 {
-    font-size: 23px;
+    font-size: 26px;
   }
 
   .bab-lv-selection-toolbar {
@@ -3039,7 +3039,7 @@ const styles = `
     background: #ffffff;
     color: #4c4b5b;
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
@@ -3088,7 +3088,7 @@ const styles = `
     background: transparent;
     color: #484856;
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
     text-align: left;
     cursor: pointer;
   }
@@ -3109,7 +3109,7 @@ const styles = `
     align-items: center;
     gap: 5px;
     color: #777783;
-    font-size: 11px;
+    font-size: 14px;
     white-space: nowrap;
   }
 
@@ -3128,7 +3128,7 @@ const styles = `
     background: #ffffff;
     color: #3f3d68;
     box-shadow: 0 5px 18px rgba(25, 25, 50, 0.14);
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .bab-lv-enrichment-toast-error {
@@ -3153,7 +3153,7 @@ const styles = `
     align-items: center;
     gap: 9px;
     color: #555563;
-    font-size: 13px;
+    font-size: 16px;
     cursor: pointer;
   }
 
@@ -3192,7 +3192,7 @@ const styles = `
 
   .bab-lv-selection-count {
     color: #777783;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .bab-lv-bulk-delete {
@@ -3206,7 +3206,7 @@ const styles = `
     border-radius: 5px;
     background: #fffafa;
     color: #c83e49;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 500;
     cursor: pointer;
   }
@@ -3255,7 +3255,7 @@ const styles = `
     border-radius: 50%;
     background: #f0f0f5;
     color: #626272;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 600;
   }
 
@@ -3284,7 +3284,7 @@ const styles = `
     align-items: flex-start;
     gap: 5px;
     color: #5550a8;
-    font-size: 11px;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
 
@@ -3341,7 +3341,7 @@ const styles = `
   .bab-lv-record-title h3 {
     margin: 0;
     color: #292933;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 600;
   }
 
@@ -3353,13 +3353,13 @@ const styles = `
     border-radius: 4px;
     background: #f4f4f7;
     color: #686876;
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .bab-lv-profile-info > p {
     margin: 5px 0;
     color: #666674;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .bab-lv-profile-meta {
@@ -3369,7 +3369,7 @@ const styles = `
     gap: 9px;
     margin-top: 7px;
     color: #777783;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .bab-lv-profile-meta span {
@@ -3384,7 +3384,7 @@ const styles = `
     align-items: center;
     gap: 5px;
     color: #5550a8;
-    font-size: 11px;
+    font-size: 14px;
     text-decoration: none;
   }
 
@@ -3445,7 +3445,7 @@ const styles = `
   .bab-lv-empty h3 {
     margin: 14px 0 5px;
     color: #33333d;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 600;
   }
 
@@ -3454,7 +3454,7 @@ const styles = `
     max-width: 420px;
     margin: 5px 0 0;
     color: #82828d;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.6;
   }
 
@@ -3474,7 +3474,7 @@ const styles = `
     border-radius: 6px;
     background: #fff6f6;
     color: #bb3945;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .bab-lv-error button {
@@ -3497,7 +3497,7 @@ const styles = `
     }
 
     .bab-lv-heading h1 {
-      font-size: 21px;
+      font-size: 24px;
     }
   }
 
@@ -3507,17 +3507,17 @@ const styles = `
     }
 
     .bab-lv-heading h1 {
-      font-size: 19px;
+      font-size: 22px;
     }
 
     .bab-lv-heading p {
-      font-size: 12px;
+      font-size: 15px;
     }
 
     .bab-lv-refresh {
       height: 33px;
       padding: 0 9px;
-      font-size: 12px;
+      font-size: 15px;
     }
 
     .bab-lv-selection-toolbar {
@@ -3574,7 +3574,7 @@ const styles = `
 
   .bab-lv-heading h1 {
     color: #172033;
-    font-size: 28px;
+    font-size: 31px;
     font-weight: 700;
     letter-spacing: -0.6px;
     line-height: 1.2;
@@ -3583,7 +3583,7 @@ const styles = `
   .bab-lv-heading p {
     margin-top: 7px;
     color: #64748b;
-    font-size: 15px;
+    font-size: 18px;
     line-height: 1.5;
   }
 
@@ -3593,7 +3593,7 @@ const styles = `
     border-color: #d7dee8;
     border-radius: 8px;
     color: #334155;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 600;
   }
 
@@ -3615,7 +3615,7 @@ const styles = `
   .bab-lv-table th {
     height: 48px;
     color: #526176;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 650;
     letter-spacing: 0.01em;
     border-bottom-color: #e5eaf1;
@@ -3632,13 +3632,13 @@ const styles = `
   .bab-lv-table td {
     height: 68px;
     color: #475569;
-    font-size: 14px;
+    font-size: 17px;
     border-bottom-color: #edf1f5;
   }
 
   .bab-lv-list-name-button {
     color: #172033;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 650;
   }
 
@@ -3649,7 +3649,7 @@ const styles = `
   .bab-lv-profile-count,
   .bab-lv-date {
     color: #526176;
-    font-size: 14px;
+    font-size: 17px;
   }
 
   .bab-lv-profile-count {
@@ -3662,7 +3662,7 @@ const styles = `
     border-radius: 999px;
     background: #f8fafc;
     color: #475569;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .bab-lv-download,
@@ -3697,19 +3697,19 @@ const styles = `
 
   .bab-lv-record-title h3 {
     color: #172033;
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 650;
   }
 
   .bab-lv-profile-info > p {
     color: #64748b;
-    font-size: 14px;
+    font-size: 17px;
     line-height: 1.5;
   }
 
   .bab-lv-contact-info {
     color: #334155;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .bab-lv-empty,
@@ -3722,20 +3722,20 @@ const styles = `
 
   .bab-lv-empty h3 {
     color: #172033;
-    font-size: 19px;
+    font-size: 22px;
     font-weight: 650;
   }
 
   .bab-lv-empty p {
     max-width: 480px;
     color: #64748b;
-    font-size: 15px;
+    font-size: 18px;
     line-height: 1.55;
   }
 
   @media (max-width: 600px) {
     .bab-lv-heading h1 {
-      font-size: 24px;
+      font-size: 27px;
     }
   }
 `;

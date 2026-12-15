@@ -1523,7 +1523,7 @@ await refreshCredits();
   </option>
 </select>
 
-<div style={{ marginTop: "12px", fontSize: "13px" }}>
+<div style={{ marginTop: "12px", fontSize: "16px" }}>
   {creditsLoading ? (
     <p>Checking your enrichment credits...</p>
   ) : creditsError ? (

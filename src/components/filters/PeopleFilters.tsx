@@ -18,6 +18,7 @@ interface PeopleFiltersProps {
   onSearchError: (code: string | null) => void;
   onSearchFailure: (message: string, code?: string) => void;
   onExcludeFilters: (filters: PeopleExcludeFilters) => void;
+  clearFiltersRef: { current: () => void };
   restoredPayload?: PeopleSearchPayload | null;
   restorationKey?: number;
 }
@@ -1030,6 +1031,7 @@ export default function PeopleFilters({
   onSearchError,
   onSearchFailure,
   onExcludeFilters,
+  clearFiltersRef,
   restoredPayload,
   restorationKey,
 }: PeopleFiltersProps) {
@@ -1219,6 +1221,13 @@ export default function PeopleFilters({
       },
     });
   }
+
+  useEffect(() => {
+    clearFiltersRef.current = clearFilters;
+    return () => {
+      clearFiltersRef.current = () => {};
+    };
+  });
 
   async function handleSearch(
     event: React.FormEvent<HTMLFormElement>
@@ -1748,16 +1757,7 @@ const response = await fetch(`${BACKEND_URL}/api/people/search`, {
         </p>
       )}
 
-      <div className="people-filter-actions">
-        <button
-          type="button"
-          className="clear-button"
-          onClick={clearFilters}
-          disabled={loading}
-        >
-          Clear all
-        </button>
-
+      <div className="people-filter-actions filter-search-actions">
         <button
           type="submit"
           className="search-button"

@@ -164,7 +164,7 @@ if (!workspaceId) {
         }
 
         .csv-credits-header > strong {
-          font-size: 14px;
+          font-size: 17px;
           color: #1f2937;
         }
 
@@ -181,12 +181,12 @@ if (!workspaceId) {
         }
 
         .csv-credit-items span {
-          font-size: 13px;
+          font-size: 16px;
           color: #64748b;
         }
 
         .csv-credit-items strong {
-          font-size: 15px;
+          font-size: 18px;
           color: #111827;
         }
 
@@ -198,7 +198,7 @@ if (!workspaceId) {
 
         .csv-credit-error {
           color: #dc2626;
-          font-size: 12px;
+          font-size: 15px;
         }
 
         .csv-dashboard-content {

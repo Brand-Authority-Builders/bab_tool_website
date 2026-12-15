@@ -19,14 +19,14 @@
 .eyebrow {
   margin: 0 0 8px;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
 
 .header h1 {
   margin: 0;
-  font-size: 32px;
+  font-size: 35px;
   font-weight: 700;
   letter-spacing: -0.6px;
 }
@@ -34,7 +34,7 @@
 .subtitle {
   margin-top: 8px;
   color: #64748b;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .section {
@@ -62,14 +62,14 @@
 
 .sectionHeading h2 {
   margin: 0;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
 }
 
 .sectionHeading p {
   margin: 4px 0 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 /* Account card */
@@ -96,7 +96,7 @@
   align-items: center;
   gap: 13px;
   color: #64748b;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .detailValue,
@@ -105,7 +105,7 @@
   align-items: center;
   gap: 18px;
   color: #172033;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -126,7 +126,7 @@
   background: #fff;
   padding: 9px 13px;
   color: #334155;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
@@ -150,18 +150,18 @@
 
 .formHeading h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .formHeading p {
   margin: 5px 0 12px;
   color: #64748b;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .passwordForm label {
   color: #475569;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -175,7 +175,7 @@
   background: #fff;
   padding: 0 12px;
   color: #172033;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .input:focus,
@@ -220,7 +220,7 @@
   background: #172033;
   padding: 10px 15px;
   color: #fff;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -250,21 +250,21 @@
 
 .cardLabel {
   color: #94a3b8;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 1px;
 }
 
 .planCard h3 {
   margin: 8px 0 5px;
-  font-size: 18.5px;
+  font-size: 21.5px;
   font-weight: 650;
 }
 
 .planCard p {
   margin: 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .planBadge {
@@ -274,7 +274,7 @@
   background: #eff6ff;
   padding: 7px 13px;
   color: #2563eb;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
 }
 
@@ -305,7 +305,7 @@
   align-items: center;
   gap: 12px;
   color: #475569;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -324,7 +324,7 @@
   display: block;
   margin-top: 22px;
   color: #172033;
-  font-size: 34.5px;
+  font-size: 37.5px;
   font-weight: 700;
   letter-spacing: -0.8px;
 }
@@ -332,7 +332,7 @@
 .creditCard p {
   margin: 6px 0 0;
   color: #94a3b8;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 /* Notifications */
@@ -345,14 +345,14 @@
   border: 1px solid;
   border-radius: 9px;
   padding: 12px 14px;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .notice button {
   margin-left: auto;
   border: none;
   background: transparent;
-  font-size: 22px;
+  font-size: 25px;
   cursor: pointer;
 }
 
